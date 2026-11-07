@@ -1,74 +1,95 @@
 @extends('layouts.app', ['pageTitle' => 'Profil Saya'])
 
 @section('content')
-<div style="max-width:540px; margin:0 auto;">
-  <div class="flex items-center justify-between mb-4" style="flex-wrap:wrap; gap:12px;">
+<div class="max-w-xl mx-auto space-y-6">
+
+  {{-- Header Halaman --}}
+  <div class="flex items-center justify-between flex-wrap gap-4 pb-2">
     <div>
-      <h1 style="font-size:22px; margin:0; display:flex; align-items:center; gap:8px;">
-        <x-icon name="user" :size="20" /> Profil Saya
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
+          <x-icon name="user" :size="18" />
+        </div>
+        Profil Saya
       </h1>
-      <p class="text-muted" style="margin:4px 0 0; font-size:13px;">Informasi data diri mahasiswa yang terdaftar di pangkalan data.</p>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Informasi data diri mahasiswa yang terdaftar di pangkalan data akademik.</p>
     </div>
-    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-      <span class="badge" style="background:#f1f5f9; color:#475569; border:1px solid #e2e8f0; font-size:11.5px; padding:4px 10px; font-weight:600;">
+    <div class="flex items-center gap-2.5 flex-wrap">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700">
         Read-Only
       </span>
-      <a href="{{ route('profile.index') }}" class="btn btn-primary btn-sm" style="display:inline-flex; align-items:center; gap:6px;">
-        <x-icon name="pencil" :size="15" /> Edit Profil & Avatar
+      <a href="{{ route('profile.index') }}" class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-xl text-white bg-emerald-600 hover:bg-emerald-500 shadow-sm shadow-emerald-600/20 transition duration-150 transform active:scale-[0.97]">
+        <x-icon name="pencil" :size="14" /> Edit Profil & Avatar
       </a>
     </div>
   </div>
 
-  <div class="card" style="margin-bottom:16px;">
-    <div class="card-header" style="border-bottom:1px solid #f1f5f9; padding-bottom:12px; margin-bottom:16px; display:flex; align-items:center; justify-content:space-between;">
-      <span class="card-title" style="font-size:15px; font-weight:600; display:flex; align-items:center; gap:6px;">
-        <x-icon name="user" :size="17" /> Data Mahasiswa
-      </span>
-      @if ($mahasiswa->avatar_url)
-        <img src="{{ $mahasiswa->avatar_url }}" alt="Avatar" style="width:40px; height:40px; border-radius:50%; object-fit:cover; border:2px solid #e2e8f0;">
-      @endif
+  {{-- Card Data Mahasiswa --}}
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm overflow-hidden relative">
+    <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 to-teal-400"></div>
+
+    <div class="flex items-center justify-between pb-5 border-b border-slate-100 dark:border-slate-800/80 mb-5">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-full overflow-hidden border-2 border-emerald-500/30 dark:border-emerald-500/50 flex items-center justify-center bg-slate-100 dark:bg-slate-800">
+          @if ($mahasiswa->avatar_url)
+            <img src="{{ $mahasiswa->avatar_url }}" alt="Avatar" class="w-full h-full object-cover">
+          @else
+            <span class="text-base font-bold text-emerald-700 dark:text-emerald-400">{{ strtoupper(substr($mahasiswa->nama ?: 'M', 0, 1)) }}</span>
+          @endif
+        </div>
+        <div>
+          <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">{{ $mahasiswa->nama }}</h2>
+          <span class="inline-flex items-center gap-1 font-mono text-xs text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-900">
+            {{ $mahasiswa->nim }}
+          </span>
+        </div>
+      </div>
     </div>
-    <dl class="data-list" style="display:grid; grid-template-columns: 140px 1fr; gap: 10px 16px; margin:0; font-size:13.5px;">
-      <dt style="color:#64748b; font-weight:500;">Nama Lengkap</dt>
-      <dd style="font-weight:600; color:#0f172a; margin:0;">{{ $mahasiswa->nama }}</dd>
 
-      <dt style="color:#64748b; font-weight:500;">NIM</dt>
-      <dd style="margin:0;"><code style="font-size:12.5px; background:#f1f5f9; padding:2px 8px; border-radius:6px; color:#1e293b;">{{ $mahasiswa->nim }}</code></dd>
+    <dl class="grid grid-cols-1 sm:grid-cols-[160px_1fr] gap-x-4 gap-y-3.5 text-sm">
+      <dt class="text-slate-500 dark:text-slate-400 font-medium text-xs sm:text-sm">Nama Lengkap</dt>
+      <dd class="font-semibold text-slate-900 dark:text-slate-100 m-0">{{ $mahasiswa->nama }}</dd>
 
-      <dt style="color:#64748b; font-weight:500;">Program Studi</dt>
-      <dd style="margin:0; color:#1e293b;">{{ $mahasiswa->program_studi }}</dd>
+      <dt class="text-slate-500 dark:text-slate-400 font-medium text-xs sm:text-sm">NIM</dt>
+      <dd class="m-0"><code class="text-xs bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 px-2 py-0.5 rounded font-mono border border-slate-200 dark:border-slate-700">{{ $mahasiswa->nim }}</code></dd>
 
-      <dt style="color:#64748b; font-weight:500;">Fakultas</dt>
-      <dd style="margin:0; color:#1e293b;">{{ $mahasiswa->fakultas }}</dd>
+      <dt class="text-slate-500 dark:text-slate-400 font-medium text-xs sm:text-sm">Program Studi</dt>
+      <dd class="m-0 text-slate-800 dark:text-slate-200 font-medium">{{ $mahasiswa->program_studi }}</dd>
 
-      <dt style="color:#64748b; font-weight:500;">Email Akun</dt>
-      <dd style="margin:0; color:#1e293b;">{{ auth()->user()->email }}</dd>
+      <dt class="text-slate-500 dark:text-slate-400 font-medium text-xs sm:text-sm">Fakultas</dt>
+      <dd class="m-0 text-slate-800 dark:text-slate-200">{{ $mahasiswa->fakultas }}</dd>
 
-      <dt style="color:#64748b; font-weight:500;">No. HP / WhatsApp</dt>
-      <dd style="margin:0; color:#1e293b;">{{ $mahasiswa->no_whatsapp ?: '-' }}</dd>
+      <dt class="text-slate-500 dark:text-slate-400 font-medium text-xs sm:text-sm">Email Akun</dt>
+      <dd class="m-0 text-slate-800 dark:text-slate-200 font-mono text-xs">{{ auth()->user()->email }}</dd>
 
-      <dt style="color:#64748b; font-weight:500;">Alamat Domisili</dt>
-      <dd style="margin:0; color:#1e293b;">{{ $mahasiswa->alamat ?: '-' }}</dd>
+      <dt class="text-slate-500 dark:text-slate-400 font-medium text-xs sm:text-sm">No. HP / WhatsApp</dt>
+      <dd class="m-0 text-slate-800 dark:text-slate-200">{{ $mahasiswa->no_whatsapp ?: '-' }}</dd>
 
-      <dt style="color:#64748b; font-weight:500;">Dosen Pembimbing Akademik (PA)</dt>
-      <dd style="margin:0; color:#1e293b;">
+      <dt class="text-slate-500 dark:text-slate-400 font-medium text-xs sm:text-sm">Alamat Domisili</dt>
+      <dd class="m-0 text-slate-800 dark:text-slate-200">{{ $mahasiswa->alamat ?: '-' }}</dd>
+
+      <dt class="text-slate-500 dark:text-slate-400 font-medium text-xs sm:text-sm">Dosen Pembimbing (PA)</dt>
+      <dd class="m-0 text-slate-800 dark:text-slate-200">
         @if($mahasiswa->nama_dosen_pa)
-          <span style="font-weight:600;">{{ $mahasiswa->nama_dosen_pa }}</span>
+          <span class="font-semibold block text-slate-900 dark:text-slate-100">{{ $mahasiswa->nama_dosen_pa }}</span>
           @if($mahasiswa->nip_dosen_pa)
-            <br><span style="font-size:12px; color:#64748b;">NIP. {{ $mahasiswa->nip_dosen_pa }}</span>
+            <span class="text-xs text-slate-500 dark:text-slate-400 font-mono">NIP. {{ $mahasiswa->nip_dosen_pa }}</span>
           @endif
         @else
-          <span style="color:#94a3b8; font-style:italic;">Belum tercatat — hubungi TU atau perbarui via portal akademik</span>
+          <span class="text-slate-400 dark:text-slate-500 italic text-xs">Belum tercatat — hubungi TU atau perbarui via portal akademik</span>
         @endif
       </dd>
     </dl>
   </div>
 
-  <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px 16px; font-size:12.5px; color:#64748b; display:flex; align-items:flex-start; gap:10px; line-height:1.5;">
-    <x-icon name="check-circle" :size="16" style="color:#065F46; flex-shrink:0; margin-top:2px;" />
-    <div>
-      <span style="font-weight:600; color:#334155; display:block; margin-bottom:2px;">Data Terintegrasi Akademik</span>
-      Biodata mahasiswa disinkronisasi langsung dari sistem pangkalan data akademik kampus. Apabila terdapat ketidaksesuaian data diri, silakan hubungi bagian Tata Usaha / Akademik Fakultas.
+  {{-- Info Integrasi Akademik --}}
+  <div class="rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 p-4 text-xs text-slate-600 dark:text-slate-400 flex items-start gap-3 shadow-sm">
+    <div class="w-6 h-6 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+      <x-icon name="check-circle" :size="14" />
+    </div>
+    <div class="space-y-1">
+      <span class="font-bold text-slate-800 dark:text-slate-200 block">Data Terintegrasi Pangkalan Akademik</span>
+      <p class="leading-relaxed">Biodata mahasiswa disinkronisasi langsung dari sistem informasi pangkalan data akademik kampus FITK UIN. Apabila terdapat ketidaksesuaian data diri, silakan hubungi bagian Tata Usaha / Bagian Akademik Fakultas.</p>
     </div>
   </div>
 </div>

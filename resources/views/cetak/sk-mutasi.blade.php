@@ -147,15 +147,15 @@
     </tr>
   </table>
 
-  <p style="margin-top: 15px; margin-bottom: 15px; line-height: 1.35;">
+  {{-- Tujuan Surat & Salam Pembuka (Indentasi Proporsional di Bawah Baris Hal) --}}
+  <div style="margin-left: 38px; margin-top: 15px; margin-bottom: 14px; line-height: 1.4;">
     Kepada:<br>
-    Yth. Rektor<br>
-    UIN Siber Syekh Nurjati Cirebon<br>
+    Yth. <strong>Rektor UIN Siber Syekh Nurjati Cirebon</strong><br>
     di<br>
-    Cirebon
-  </p>
+    &nbsp;&nbsp;&nbsp;&nbsp;Cirebon
+  </div>
 
-  <p style="margin-top: 15px; margin-bottom: 10px;"><i>Assalamu’alaikum Wr. Wb.</i></p>
+  <p style="margin-left: 38px; margin-top: 14px; margin-bottom: 10px;"><i>Assalamu’alaikum Wr. Wb.</i></p>
 
   @if (!empty($jenisSurat->template_isi))
     <div class="body-text">
@@ -181,10 +181,13 @@
 
   <div class="ttd-wrap">
     <div class="ttd">
-      Dekan,<br>
+      Dekan Fakultas Ilmu Tarbiyah dan Keguruan,<br>
       <div class="qr-box">{!! $qrSvg !!}</div>
-      <br>
-      <b><u>{{ $namaPejabat }}</u></b>
+      <div style="font-size: 8pt; font-family: 'Courier New', Courier, monospace; color: #222; margin: 2px 0 4px;">
+        Token : {{ $suratModel->token ?? $suratModel->qr_kode ?? ($surat->token ?? $kodeVerifikasi) }}
+      </div>
+      <b><u>{{ $namaPejabat }}</u></b><br>
+      NIP. {{ $nipPejabat ?? '197201072003121001' }}
     </div>
   </div>
 
@@ -202,6 +205,10 @@
     @endif
   </div>
   @endif
+
+  <div class="catatan-token-bawah" style="margin-top: 14px; padding-top: 6px; border-top: 0.5px solid #bbb; font-size: 7.5pt; font-style: italic; color: #444; font-family: 'Times New Roman', Times, serif; line-height: 1.35;">
+    Surat ini diproses melalui Aplikasi Layanan Akademik dan Kemahasiswaan Mahasiswa Fakultas Ilmu Tarbiyah dan Keguruan. Untuk penelusuran gunakan Token : <span style="font-family: 'Courier New', Courier, monospace; font-weight: bold; font-style: normal;">{{ $suratModel->token ?? ($surat->token ?? ($suratModel->qr_kode ?? ($surat->qr_kode ?? '-'))) }}</span>
+  </div>
 </div>
 
 </body>

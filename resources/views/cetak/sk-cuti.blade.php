@@ -205,8 +205,11 @@
       <div class="ttd">
         Ditetapkan di Cirebon<br>
         pada tanggal {{ $tglResmi }}<br><br>
-        <strong>DEKAN,</strong>
+        <strong>DEKAN FAKULTAS ILMU TARBIYAH DAN KEGURUAN,</strong>
         <div class="qr-box">{!! $qrSvg !!}</div>
+        <div style="font-size:7.5pt; font-family:'Courier New',Courier,monospace; color:#222; margin:2px 0 4px;">
+          Token : {{ $suratModel->token ?? $suratModel->qr_kode ?? ($surat->token ?? $kodeVerifikasi) }}
+        </div>
         <b><u>{{ $namaPejabat }}</u></b>
       </div>
     </div>
@@ -229,6 +232,10 @@
         @endif
     </div>
   @endif
+
+  <div class="catatan-token-bawah" style="margin-top: 14px; padding-top: 6px; border-top: 0.5px solid #bbb; font-size: 7.5pt; font-style: italic; color: #444; font-family: 'Times New Roman', Times, serif; line-height: 1.35;">
+    Surat ini diproses melalui Aplikasi Layanan Akademik dan Kemahasiswaan Mahasiswa Fakultas Ilmu Tarbiyah dan Keguruan. Untuk penelusuran gunakan Token : <span style="font-family: 'Courier New', Courier, monospace; font-weight: bold; font-style: normal;">{{ $suratModel->token ?? ($surat->token ?? ($suratModel->qr_kode ?? ($surat->qr_kode ?? '-'))) }}</span>
+  </div>
 </div>
 
 </body>

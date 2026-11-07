@@ -133,7 +133,7 @@
           <span id="periodeClosedText" style="flex:1;"></span>
         </div>
 
-        {{-- Card Integrasi DocuSign & 3 Lembar Persetujuan --}}
+        {{-- Card Integrasi DocuSign & 3 Draf Prasyarat SK --}}
         <div id="docusignCard" style="display:none; background:#f0fdf4; border:1px solid #bbf7d0; margin-top:16px; padding:18px; border-radius:12px;">
           {{-- Kolom Input Alasan Wajib (Khusus Cuti & Mutasi) --}}
           <div id="boxAlasanPersetujuan" class="field" style="margin-bottom:14px; background:#ffffff; border:1px solid #bbf7d0; padding:12px 14px; border-radius:10px;">
@@ -144,7 +144,7 @@
                       placeholder="Tuliskan alasan pengajuan secara jelas (misal: kondisi kesehatan / kendala ekonomi / urusan keluarga / keperluan studi)..."
                       style="width:100%; font-size:13px; line-height:1.5; padding:8px 10px; border:1.5px solid #a7f3d0; border-radius:8px;"></textarea>
             <span class="hint" style="color:#166534; font-size:11.5px; margin-top:4px; display:block;">
-              Keterangan alasan ini wajib diisi untuk permohonan Cuti Akademik dan Mutasi Mahasiswa, serta otomatis terekam ke dalam draf dokumen lembar persetujuan yang Anda unduh.
+              Keterangan alasan ini wajib diisi untuk permohonan Cuti Akademik dan Mutasi Mahasiswa, serta otomatis terekam ke dalam draf prasyarat SK yang Anda unduh.
             </span>
           </div>
 
@@ -153,7 +153,7 @@
           <div style="display:flex; flex-wrap:wrap; gap:10px;">
             <a id="btnDownloadTemplate" href="#" target="_blank" class="btn btn-sm btn-primary"
                style="background:#16a34a; border-color:#16a34a; display:inline-flex; align-items:center; gap:6px; opacity:0.5; pointer-events:none; transition:all 0.2s;">
-              <x-icon name="download" :size="14" /> Unduh Draf Lembar Persetujuan (PDF)
+              <x-icon name="download" :size="14" /> Unduh Draf Prasyarat SK (PDF)
             </a>
             <a href="https://ssc.uinssc.ac.id" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline" style="color:#0f766e; border-color:#99f6e4; background:#fff; display:inline-flex; align-items:center; gap:6px;">
               <x-icon name="external-link" :size="14" /> Buka DocuSign UIN SSC
@@ -428,15 +428,15 @@ function validateStep2ThenGo() {
   const isAktif  = namaLower.includes('aktif') || (namaLower.includes('cuti') && namaLower.includes('setelah'));
   const isMutasi = namaLower.includes('mutasi') || namaLower.includes('keluar');
 
-  if (isCuti   && PERIODE_CUTI   === '0') return showError('Layanan Lembar Persetujuan Cuti Kuliah sedang DITUTUP / bukan periode cuti sesuai Kalender Akademik Universitas.');
-  if (isAktif  && PERIODE_AKTIF  === '0') return showError('Layanan Lembar Persetujuan Aktif Kembali sedang DITUTUP / bukan periode aktif kembali sesuai Kalender Akademik Universitas.');
-  if (isMutasi && PERIODE_MUTASI === '0') return showError('Layanan Lembar Persetujuan Mutasi / Pindah Kuliah sedang DITUTUP sesuai Kalender Akademik Universitas.');
+  if (isCuti   && PERIODE_CUTI   === '0') return showError('Layanan Draf Prasyarat SK Cuti Kuliah sedang DITUTUP / bukan periode cuti sesuai Kalender Akademik Universitas.');
+  if (isAktif  && PERIODE_AKTIF  === '0') return showError('Layanan Draf Prasyarat SK Aktif Kembali sedang DITUTUP / bukan periode aktif kembali sesuai Kalender Akademik Universitas.');
+  if (isMutasi && PERIODE_MUTASI === '0') return showError('Layanan Draf Prasyarat SK Mutasi / Pindah Kuliah sedang DITUTUP sesuai Kalender Akademik Universitas.');
 
-  // Cek Alasan untuk Lembar Persetujuan (Wajib untuk Cuti & Mutasi, Aktif Kuliah TIDAK butuh alasan)
+  // Cek Alasan untuk Draf Prasyarat SK (Wajib untuk Cuti & Mutasi, Aktif Kuliah TIDAK butuh alasan)
   if (isCuti || isMutasi) {
     const alasanInp = $('alasan_persetujuan');
     if (!alasanInp || !alasanInp.value.trim()) {
-      return showError('Alasan pengajuan wajib diisi untuk permohonan lembar persetujuan ini.', alasanInp);
+      return showError('Alasan pengajuan wajib diisi untuk permohonan draf prasyarat SK ini.', alasanInp);
     }
   }
 
@@ -568,7 +568,7 @@ function updateJenisSurat() {
       if (htTujuan) { htTujuan.textContent = 'Isi dengan nama perguruan tinggi tujuan pindah kuliah.'; htTujuan.style.display = 'block'; }
     } else if (isObservasiMagang) {
       lbTujuan.textContent = j.labelTujuan !== 'Tujuan Surat' ? j.labelTujuan : 'Nama Instansi / Sekolah / Lembaga Tujuan';
-      inTujuan.placeholder = 'mis. SDN 1 Cirebon / PT. XYZ / Dinas Pendidikan Kab. Cirebon';
+      inTujuan.placeholder = 'mis. Kepala Sekolah SDN 1 Cirebon / Direktur PT Djarum';
       if (htTujuan) { htTujuan.textContent = 'Isi dengan nama instansi, sekolah, atau lembaga tempat observasi/magang/penelitian.'; htTujuan.style.display = 'block'; }
     } else {
       lbTujuan.textContent = j.labelTujuan || 'Tujuan Surat';
@@ -671,9 +671,9 @@ function updateJenisSurat() {
   }
 
   let isClosed = false, closedMsg = '', tmplType = 'cuti';
-  if (isCuti)   { tmplType = 'cuti';   if (PERIODE_CUTI   === '0') { isClosed = true; closedMsg = 'Layanan Lembar Persetujuan Cuti Kuliah sedang DITUTUP / bukan periode cuti sesuai Kalender Akademik Universitas.'; } }
-  if (isAktif)  { tmplType = 'aktif';  if (PERIODE_AKTIF  === '0') { isClosed = true; closedMsg = 'Layanan Lembar Persetujuan Aktif Kembali sedang DITUTUP / bukan periode aktif kembali sesuai Kalender Akademik Universitas.'; } }
-  if (isMutasi) { tmplType = 'mutasi'; if (PERIODE_MUTASI === '0') { isClosed = true; closedMsg = 'Layanan Lembar Persetujuan Mutasi / Pindah Kuliah sedang DITUTUP sesuai Kalender Akademik Universitas.'; } }
+  if (isCuti)   { tmplType = 'cuti';   if (PERIODE_CUTI   === '0') { isClosed = true; closedMsg = 'Layanan Draf Prasyarat SK Cuti Kuliah sedang DITUTUP / bukan periode cuti sesuai Kalender Akademik Universitas.'; } }
+  if (isAktif)  { tmplType = 'aktif';  if (PERIODE_AKTIF  === '0') { isClosed = true; closedMsg = 'Layanan Draf Prasyarat SK Aktif Kembali sedang DITUTUP / bukan periode aktif kembali sesuai Kalender Akademik Universitas.'; } }
+  if (isMutasi) { tmplType = 'mutasi'; if (PERIODE_MUTASI === '0') { isClosed = true; closedMsg = 'Layanan Draf Prasyarat SK Mutasi / Pindah Kuliah sedang DITUTUP sesuai Kalender Akademik Universitas.'; } }
 
   if (isDocuSign) {
     docCard.style.display = 'block';
@@ -924,9 +924,9 @@ $('pengajuanForm').addEventListener('submit', function (e) {
   }
 
   const namaLower = (j.nama || '').toLowerCase();
-  if (namaLower.includes('cuti') && !namaLower.includes('setelah') && PERIODE_CUTI   === '0') { e.preventDefault(); return showError('Layanan Lembar Persetujuan Cuti Kuliah sedang DITUTUP sesuai Kalender Akademik Universitas.'); }
-  if ((namaLower.includes('aktif') || (namaLower.includes('cuti') && namaLower.includes('setelah'))) && PERIODE_AKTIF === '0') { e.preventDefault(); return showError('Layanan Lembar Persetujuan Aktif Kembali sedang DITUTUP sesuai Kalender Akademik Universitas.'); }
-  if ((namaLower.includes('mutasi') || namaLower.includes('keluar')) && PERIODE_MUTASI === '0') { e.preventDefault(); return showError('Layanan Lembar Persetujuan Mutasi / Pindah Kuliah sedang DITUTUP sesuai Kalender Akademik Universitas.'); }
+  if (namaLower.includes('cuti') && !namaLower.includes('setelah') && PERIODE_CUTI   === '0') { e.preventDefault(); return showError('Layanan Draf Prasyarat SK Cuti Kuliah sedang DITUTUP sesuai Kalender Akademik Universitas.'); }
+  if ((namaLower.includes('aktif') || (namaLower.includes('cuti') && namaLower.includes('setelah'))) && PERIODE_AKTIF === '0') { e.preventDefault(); return showError('Layanan Draf Prasyarat SK Aktif Kembali sedang DITUTUP sesuai Kalender Akademik Universitas.'); }
+  if ((namaLower.includes('mutasi') || namaLower.includes('keluar')) && PERIODE_MUTASI === '0') { e.preventDefault(); return showError('Layanan Draf Prasyarat SK Mutasi / Pindah Kuliah sedang DITUTUP sesuai Kalender Akademik Universitas.'); }
 
   if (!$('checkPernyataan').checked) {
     e.preventDefault();

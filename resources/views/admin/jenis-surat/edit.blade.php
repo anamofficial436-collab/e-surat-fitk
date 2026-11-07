@@ -174,8 +174,8 @@
             @if ($isApprovalType)
               <button type="button" onclick="insertApprovalSection()"
                 style="font-size:11.5px; padding:4px 10px; background:#ECFDF5; border:1px solid #A7F3D0; color:#065F46; font-weight:700; border-radius:6px; cursor:pointer;"
-                title="Sisipkan blok Lembar Persetujuan di bawah naskah">
-                ✓ + Lembar Persetujuan
+                title="Sisipkan blok Draf Prasyarat SK di bawah naskah">
+                ✓ + Draf Prasyarat SK
               </button>
             @endif
             <button type="button" onclick="resetToOfficialDefault()"
@@ -237,15 +237,15 @@
     </div>{{-- .word-app-container --}}
 
     @if ($isApprovalType)
-    {{-- ===== KARTU LEMBAR PERSETUJUAN (hanya untuk SK Cuti, SK Aktif, Mutasi) ===== --}}
+    {{-- ===== KARTU DRAF PRASYARAT SK (hanya untuk SK Cuti, SK Aktif, Mutasi) ===== --}}
     <div class="card" style="padding:22px 24px; border:1.5px solid #065F46; border-radius:14px; margin-bottom:20px; background:#F0FDF4;">
       <div style="display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
         <div>
           <h2 style="font-size:16px; margin:0; font-weight:800; color:#064E3B;">
-            ✓ Pengaturan Lembar Persetujuan &amp; Alur Portal TTD
+            ✓ Pengaturan Draf Prasyarat SK &amp; Alur Portal TTD
           </h2>
           <p style="font-size:12.5px; color:#047857; margin:3px 0 0;">
-            Atur apakah permohonan surat ini memerlukan draf lembar persetujuan dan tentukan pejabat yang memvalidasi.
+            Atur apakah permohonan surat ini memerlukan draf prasyarat SK dan tentukan pejabat yang memvalidasi.
           </p>
         </div>
         <span class="badge" style="background:#DCFCE7; color:#166534; border:1px solid #86EFAC; font-weight:700; padding:4px 10px;">
@@ -258,7 +258,7 @@
           <input type="checkbox" name="butuh_persetujuan" id="chk_butuh_persetujuan" value="1"
                  {{ old('butuh_persetujuan', $jenis->requiresApproval()) ? 'checked' : '' }}
                  style="width:18px; height:18px;" onchange="toggleApprovalFlow(this.checked)">
-          Aktifkan Lembar Persetujuan / Validasi Bertingkat Sebelum SK Terbit
+          Aktifkan Draf Prasyarat SK / Validasi Bertingkat Sebelum SK Terbit
         </label>
         <p style="font-size:12px; color:#475569; margin:4px 0 0 28px;">
           Wajib untuk <strong>SK Cuti Kuliah, SK Aktif Kuliah, dan Surat Pengantar Mutasi</strong>.
@@ -513,18 +513,18 @@
   };
 
   // ——————————————————————————————————————————————
-  // 8. Sisipkan blok Lembar Persetujuan
+  // 8. Sisipkan blok Draf Prasyarat SK
   // ——————————————————————————————————————————————
   window.insertApprovalSection = function () {
-    if (quill.root.innerHTML.includes('LEMBAR PERSETUJUAN')) {
-      alert('Lembar Persetujuan sudah ada di dalam naskah surat.');
+    if (quill.root.innerHTML.includes('DRAF PRASYARAT SK') || quill.root.innerHTML.includes('LEMBAR PERSETUJUAN')) {
+      alert('Draf Prasyarat SK sudah ada di dalam naskah surat.');
       return;
     }
     var approvalHtml = `
 <div style="page-break-before:always; margin-top:35px; padding-top:25px; border-top:2px dashed #94A3B8;">
   <div style="text-align:center; margin-bottom:12px;">
     <h3 style="margin:0; font-size:12pt; text-transform:uppercase; text-decoration:underline; font-weight:bold;">
-      LEMBAR PERSETUJUAN / VALIDASI PENERBITAN SK
+      DRAF PRASYARAT SK / PERSETUJUAN AWAL
     </h3>
   </div>
   <p style="font-size:10.5pt; margin:6px 0;">Yang bertanda tangan di bawah ini menerangkan permohonan mahasiswa:</p>

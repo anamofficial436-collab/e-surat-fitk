@@ -1,135 +1,156 @@
 @extends('layouts.app', ['pageTitle' => 'Pengaturan'])
 
 @section('content')
-<h1 style="font-size:22px; margin-bottom:16px; display:flex; align-items:center; gap:8px;">
-  <x-icon name="settings" :size="20" /> Pengaturan
-</h1>
+<div class="max-w-4xl mx-auto space-y-6">
 
-<div style="max-width:900px; display:flex; flex-direction:column; gap:20px;">
+  {{-- Top Header --}}
+  <div class="pb-2">
+    <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
+        <x-icon name="settings" :size="18" />
+      </div>
+      Pengaturan Sistem
+    </h1>
+    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+      Kelola logo resmi kop surat, kontrol buka/tutup periode layanan mandiri, dan data pejabat penandatangan resmi.
+    </p>
+  </div>
 
-  {{-- === LOGO KOP === --}}
-  <div class="card">
-    <div class="card-header"><span class="card-title"><x-icon name="image" :size="17" /> Logo Kop Surat</span></div>
-    <p class="text-muted" style="margin-top:0;">Logo muncul di kop surat dan di sidebar aplikasi. {{ $logoCustom ? 'Saat ini memakai logo kustom.' : 'Saat ini memakai logo bawaan kampus.' }}</p>
-    <div style="display:flex; align-items:center; gap:14px; margin-bottom:16px; padding:14px; border:1px solid rgba(21,52,42,0.1); border-radius:var(--radius-sm);">
-      <img src="{{ $logoUrl }}" alt="Logo saat ini" style="width:56px; height:56px; object-fit:contain; border-radius:8px; background:var(--surface);">
+  {{-- === LOGO KOP SURAT === --}}
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+    <div class="flex items-center gap-2 pb-3 border-b border-slate-100 dark:border-slate-800 mb-4">
+      <x-icon name="image" :size="16" class="text-emerald-600 dark:text-emerald-400" />
+      <h2 class="text-sm font-bold text-slate-900 dark:text-slate-100">Logo Kop Surat &amp; Identitas Lembaga</h2>
+    </div>
+    <p class="text-xs text-slate-500 dark:text-slate-400 mb-4 leading-relaxed">
+      Logo ini tampil di bagian kop seluruh dokumen resmi surat dekanat dan di panel navigasi aplikasi.
+      <span class="font-medium text-emerald-700 dark:text-emerald-400">{{ $logoCustom ? 'Saat ini memakai logo kustom institusi.' : 'Saat ini memakai logo bawaan kampus.' }}</span>
+    </p>
+
+    <div class="flex items-center gap-4 p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 mb-5">
+      <div class="w-14 h-14 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-1.5 flex items-center justify-center shadow-xs shrink-0">
+        <img src="{{ $logoUrl }}" alt="Logo saat ini" class="w-full h-full object-contain">
+      </div>
       <div>
-        <p style="margin:0; font-weight:500; font-size:13px;">{{ $logoCustom ? 'Logo yang Anda unggah' : 'Logo bawaan' }}</p>
-        <p class="text-muted" style="margin:0; font-size:12px;">Unggah gambar baru di bawah untuk menggantinya.</p>
+        <p class="text-xs font-bold text-slate-900 dark:text-slate-100">{{ $logoCustom ? 'Logo Kustom Terunggah' : 'Logo Bawaan Kampus' }}</p>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Unggah gambar baru di bawah untuk mengganti logo secara otomatis di seluruh sistem.</p>
       </div>
     </div>
-    <form method="POST" action="{{ route('admin.pengaturan.logo') }}" enctype="multipart/form-data">
+
+    <form method="POST" action="{{ route('admin.pengaturan.logo') }}" enctype="multipart/form-data" class="space-y-4">
       @csrf
-      <div class="field">
-        <label>Pilih File Logo</label>
-        <input type="file" name="logo" accept=".png,.jpg,.jpeg" required>
-        <span class="hint">PNG atau JPG, maks. 2MB. Disarankan gambar dengan latar transparan/putih.</span>
+      <div class="space-y-1.5">
+        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+          Pilih File Logo Baru
+        </label>
+        <input type="file" name="logo" accept=".png,.jpg,.jpeg" required class="block w-full text-xs text-slate-500 dark:text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 dark:file:bg-emerald-950/60 dark:file:text-emerald-300 cursor-pointer">
+        <span class="block text-[11px] text-slate-400 dark:text-slate-500">Format PNG atau JPG, ukuran maks. 2MB. Disarankan berlatar transparan atau putih.</span>
       </div>
-      <button type="submit" class="btn btn-primary"><x-icon name="upload" :size="15" /> Simpan Logo</button>
+      <button type="submit" class="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-xl text-white bg-emerald-600 hover:bg-emerald-500 shadow-sm shadow-emerald-600/20 transition active:scale-[0.97]">
+        <x-icon name="upload" :size="13" /> Simpan Logo Baru
+      </button>
     </form>
   </div>
 
-
-
   {{-- === KONTROL PERIODE 3 JENIS SURAT MANDIRI === --}}
-  <div class="card" style="border-top:4px solid #065F46;">
-    <div class="card-header" style="margin-bottom:12px;">
-      <span class="card-title" style="display:flex; align-items:center; gap:8px; font-size:16px;">
-        <x-icon name="calendar" :size="18" /> Kontrol Periode Layanan Akademik (3 Surat Mandiri)
-      </span>
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm relative overflow-hidden">
+    <div class="absolute top-0 left-0 right-0 h-1 bg-emerald-600"></div>
+
+    <div class="flex items-center gap-2 pb-3 border-b border-slate-100 dark:border-slate-800 mb-4">
+      <x-icon name="calendar" :size="16" class="text-emerald-600 dark:text-emerald-400" />
+      <h2 class="text-sm font-bold text-slate-900 dark:text-slate-100">Kontrol Periode Layanan Mandiri Mahasiswa (3 Jenis Surat)</h2>
     </div>
-    <p class="text-muted" style="margin-top:0; font-size:13px; line-height:1.5;">
-      Atur jadwal buka/tutup pengajuan mahasiswa secara mandiri untuk masing-masing dari 3 jenis layanan akademik. 
-      Jika periode suatu surat ditutup, mahasiswa <strong>tidak dapat mengajukan surat tersebut</strong> dan <strong>tidak dapat mengunduh lembar persetujuannya</strong>.
+    <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-5">
+      Atur jadwal buka/tutup pengajuan mahasiswa secara independen. Jika periode suatu surat ditutup, mahasiswa <strong class="text-slate-700 dark:text-slate-300">tidak dapat mengajukan surat tersebut</strong> dan formulir tidak dapat diakses.
     </p>
 
-    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:16px; margin-top:16px;">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
       
       {{-- 1. SK Cuti Kuliah --}}
-      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-top:3px solid {{ ($periodeCuti ?? '1') == '1' ? '#16a34a' : '#dc2626' }}; border-radius:10px; padding:16px; display:flex; flex-direction:column; justify-content:space-between;">
+      <div class="rounded-xl border p-4 flex flex-col justify-between transition {{ ($periodeCuti ?? '1') == '1' ? 'border-emerald-200 bg-emerald-50/30 dark:border-emerald-900/40 dark:bg-emerald-950/20' : 'border-rose-200 bg-rose-50/30 dark:border-rose-900/40 dark:bg-rose-950/20' }}">
         <div>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <span style="font-weight:700; font-size:14px; color:#0f172a;">SK Cuti Kuliah</span>
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-bold text-xs text-slate-900 dark:text-slate-100">SK Cuti Kuliah</span>
             @if (($periodeCuti ?? '1') == '1')
-              <span class="badge" style="background:#dcfce7; color:#15803d; border:1px solid #86efac; font-weight:700; font-size:10.5px; padding:2px 8px;">DIBUKA</span>
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-emerald-900/60 dark:text-emerald-300 dark:border-emerald-700">DIBUKA</span>
             @else
-              <span class="badge" style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; font-weight:700; font-size:10.5px; padding:2px 8px;">DITUTUP</span>
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-300 dark:bg-rose-900/60 dark:text-rose-300 dark:border-rose-700">DITUTUP</span>
             @endif
           </div>
-          <p class="text-muted" style="font-size:12px; margin:0 0 14px; line-height:1.4;">
-            Permohonan cuti akademik semester dan pengunduhan Lembar Persetujuan Cuti DocuSign.
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed mb-4">
+            Permohonan cuti akademik semester dan template draf prasyarat SK DocuSign.
           </p>
         </div>
-        <form method="POST" action="{{ route('admin.pengaturan.update') }}" style="margin:0;">
+        <form method="POST" action="{{ route('admin.pengaturan.update') }}" class="m-0">
           @csrf
           <input type="hidden" name="toggle_periode_cuti" value="1">
           @if (($periodeCuti ?? '1') == '1')
-            <button type="submit" class="btn btn-outline btn-sm w-full" style="color:#b91c1c; border-color:#fca5a5; font-weight:600; width:100%; justify-content:center;">
-              <x-icon name="lock" :size="13" /> Tutup Periode Cuti
+            <button type="submit" class="w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-semibold text-rose-700 dark:text-rose-300 bg-white dark:bg-slate-900 border border-rose-300 dark:border-rose-800 hover:bg-rose-50 transition active:scale-[0.97]">
+              <x-icon name="lock" :size="12" /> Tutup Periode Cuti
             </button>
           @else
-            <button type="submit" class="btn btn-primary btn-sm w-full" style="background:#16a34a; border-color:#16a34a; font-weight:600; width:100%; justify-content:center;">
-              <x-icon name="check-circle" :size="13" /> Buka Periode Cuti
+            <button type="submit" class="w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-500 shadow-sm transition active:scale-[0.97]">
+              <x-icon name="check-circle" :size="12" /> Buka Periode Cuti
             </button>
           @endif
         </form>
       </div>
 
       {{-- 2. SK Aktif Kembali Setelah Cuti --}}
-      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-top:3px solid {{ ($periodeAktif ?? '1') == '1' ? '#16a34a' : '#dc2626' }}; border-radius:10px; padding:16px; display:flex; flex-direction:column; justify-content:space-between;">
+      <div class="rounded-xl border p-4 flex flex-col justify-between transition {{ ($periodeAktif ?? '1') == '1' ? 'border-emerald-200 bg-emerald-50/30 dark:border-emerald-900/40 dark:bg-emerald-950/20' : 'border-rose-200 bg-rose-50/30 dark:border-rose-900/40 dark:bg-rose-950/20' }}">
         <div>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <span style="font-weight:700; font-size:14px; color:#0f172a;">SK Aktif Setelah Cuti</span>
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-bold text-xs text-slate-900 dark:text-slate-100">SK Aktif Setelah Cuti</span>
             @if (($periodeAktif ?? '1') == '1')
-              <span class="badge" style="background:#dcfce7; color:#15803d; border:1px solid #86efac; font-weight:700; font-size:10.5px; padding:2px 8px;">DIBUKA</span>
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-emerald-900/60 dark:text-emerald-300 dark:border-emerald-700">DIBUKA</span>
             @else
-              <span class="badge" style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; font-weight:700; font-size:10.5px; padding:2px 8px;">DITUTUP</span>
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-300 dark:bg-rose-900/60 dark:text-rose-300 dark:border-rose-700">DITUTUP</span>
             @endif
           </div>
-          <p class="text-muted" style="font-size:12px; margin:0 0 14px; line-height:1.4;">
-            Permohonan aktif kembali kuliah setelah masa cuti berakhir dan lembar persetujuan aktif.
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed mb-4">
+            Permohonan aktif kuliah kembali setelah berakhirnya masa cuti akademik.
           </p>
         </div>
-        <form method="POST" action="{{ route('admin.pengaturan.update') }}" style="margin:0;">
+        <form method="POST" action="{{ route('admin.pengaturan.update') }}" class="m-0">
           @csrf
           <input type="hidden" name="toggle_periode_aktif" value="1">
           @if (($periodeAktif ?? '1') == '1')
-            <button type="submit" class="btn btn-outline btn-sm w-full" style="color:#b91c1c; border-color:#fca5a5; font-weight:600; width:100%; justify-content:center;">
-              <x-icon name="lock" :size="13" /> Tutup Periode Aktif
+            <button type="submit" class="w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-semibold text-rose-700 dark:text-rose-300 bg-white dark:bg-slate-900 border border-rose-300 dark:border-rose-800 hover:bg-rose-50 transition active:scale-[0.97]">
+              <x-icon name="lock" :size="12" /> Tutup Periode Aktif
             </button>
           @else
-            <button type="submit" class="btn btn-primary btn-sm w-full" style="background:#16a34a; border-color:#16a34a; font-weight:600; width:100%; justify-content:center;">
-              <x-icon name="check-circle" :size="13" /> Buka Periode Aktif
+            <button type="submit" class="w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-500 shadow-sm transition active:scale-[0.97]">
+              <x-icon name="check-circle" :size="12" /> Buka Periode Aktif
             </button>
           @endif
         </form>
       </div>
 
       {{-- 3. Surat Pengantar Mutasi / Keluar --}}
-      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-top:3px solid {{ ($periodeMutasi ?? '1') == '1' ? '#16a34a' : '#dc2626' }}; border-radius:10px; padding:16px; display:flex; flex-direction:column; justify-content:space-between;">
+      <div class="rounded-xl border p-4 flex flex-col justify-between transition {{ ($periodeMutasi ?? '1') == '1' ? 'border-emerald-200 bg-emerald-50/30 dark:border-emerald-900/40 dark:bg-emerald-950/20' : 'border-rose-200 bg-rose-50/30 dark:border-rose-900/40 dark:bg-rose-950/20' }}">
         <div>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <span style="font-weight:700; font-size:14px; color:#0f172a;">Mutasi / Keluar</span>
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-bold text-xs text-slate-900 dark:text-slate-100">Mutasi / Keluar</span>
             @if (($periodeMutasi ?? '1') == '1')
-              <span class="badge" style="background:#dcfce7; color:#15803d; border:1px solid #86efac; font-weight:700; font-size:10.5px; padding:2px 8px;">DIBUKA</span>
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-emerald-900/60 dark:text-emerald-300 dark:border-emerald-700">DIBUKA</span>
             @else
-              <span class="badge" style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; font-weight:700; font-size:10.5px; padding:2px 8px;">DITUTUP</span>
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-300 dark:bg-rose-900/60 dark:text-rose-300 dark:border-rose-700">DITUTUP</span>
             @endif
           </div>
-          <p class="text-muted" style="font-size:12px; margin:0 0 14px; line-height:1.4;">
-            Permohonan rekomendasi / pengantar mutasi pindah kuliah ke perguruan tinggi lain.
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed mb-4">
+            Permohonan surat pengantar mutasi pindah kuliah ke kampus lain.
           </p>
         </div>
-        <form method="POST" action="{{ route('admin.pengaturan.update') }}" style="margin:0;">
+        <form method="POST" action="{{ route('admin.pengaturan.update') }}" class="m-0">
           @csrf
           <input type="hidden" name="toggle_periode_mutasi" value="1">
           @if (($periodeMutasi ?? '1') == '1')
-            <button type="submit" class="btn btn-outline btn-sm w-full" style="color:#b91c1c; border-color:#fca5a5; font-weight:600; width:100%; justify-content:center;">
-              <x-icon name="lock" :size="13" /> Tutup Periode Mutasi
+            <button type="submit" class="w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-semibold text-rose-700 dark:text-rose-300 bg-white dark:bg-slate-900 border border-rose-300 dark:border-rose-800 hover:bg-rose-50 transition active:scale-[0.97]">
+              <x-icon name="lock" :size="12" /> Tutup Periode Mutasi
             </button>
           @else
-            <button type="submit" class="btn btn-primary btn-sm w-full" style="background:#16a34a; border-color:#16a34a; font-weight:600; width:100%; justify-content:center;">
-              <x-icon name="check-circle" :size="13" /> Buka Periode Mutasi
+            <button type="submit" class="w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-500 shadow-sm transition active:scale-[0.97]">
+              <x-icon name="check-circle" :size="12" /> Buka Periode Mutasi
             </button>
           @endif
         </form>
@@ -139,68 +160,69 @@
   </div>
 
   {{-- === PEJABAT PENANDATANGAN === --}}
-  <div class="card p-0">
-    <div style="padding:20px 20px 0; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between flex-wrap gap-3">
       <div>
-        <span class="card-title" style="display:flex; align-items:center; gap:7px; font-size:15px; font-weight:600;">
-          <x-icon name="user" :size="17" /> Pejabat Penandatangan
+        <span class="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+          <x-icon name="user" :size="16" class="text-emerald-600 dark:text-emerald-400" />
+          Pejabat Penandatangan Resmi
         </span>
-        <p class="text-muted" style="margin:4px 0 0; font-size:12.5px;">Nama pejabat yang tercetak di surat. Kode digunakan saat memilih penandatangan di Jenis Surat.</p>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Nama pejabat yang tercetak pada berkas surat. Kode penandatangan dipilih di Jenis Surat.</p>
       </div>
-      <button type="button" class="btn btn-primary btn-sm" onclick="openModal('modalTambahPejabat')" style="flex-shrink:0;">
-        <x-icon name="plus" :size="14" /> Tambah Pejabat
+      <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-500 shadow-sm transition active:scale-[0.97]" onclick="openModal('modalTambahPejabat')">
+        <x-icon name="plus" :size="13" /> Tambah Pejabat
       </button>
     </div>
 
-    <div class="table-responsive" style="margin-top:16px;">
-      <table>
-        <thead>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs">
+        <thead class="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-semibold border-b border-slate-200 dark:border-slate-800">
           <tr>
-            <th style="min-width:220px;">Nama &amp; Jabatan</th>
-            <th style="min-width:140px;">NIP</th>
-            <th style="min-width:130px;">Pangkat/Gol</th>
-            <th style="min-width:90px;">Kode</th>
-            <th style="min-width:90px;">Status</th>
-            <th style="text-align:right; min-width:200px;">Aksi</th>
+            <th class="py-3 px-4">Nama &amp; Jabatan</th>
+            <th class="py-3 px-4">NIP</th>
+            <th class="py-3 px-4">Pangkat/Gol</th>
+            <th class="py-3 px-4">Kode</th>
+            <th class="py-3 px-4">Status</th>
+            <th class="py-3 px-4 text-right">Aksi</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
           @forelse ($pejabatList as $p)
-            <tr>
-              <td>
-                <p class="pejabat-title">{{ $p->nama }}</p>
-                <p class="pejabat-subtitle">{{ $p->jabatan }}</p>
+            <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+              <td class="py-3 px-4">
+                <p class="font-bold text-slate-900 dark:text-slate-100 text-xs">{{ $p->nama }}</p>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">{{ $p->jabatan }}</p>
               </td>
-              <td style="font-size:12.5px; color:#475569; font-variant-numeric:tabular-nums;">{{ $p->nip ?: '-' }}</td>
-              <td style="font-size:12.5px; color:#475569;">{{ $p->pangkat ?: '-' }}</td>
-              <td>
+              <td class="py-3 px-4 font-mono text-slate-600 dark:text-slate-300 text-[11px]">{{ $p->nip ?: '-' }}</td>
+              <td class="py-3 px-4 text-slate-600 dark:text-slate-300">{{ $p->pangkat ?: '-' }}</td>
+              <td class="py-3 px-4">
                 @if($p->kode)
-                  <code class="pejabat-code">{{ $p->kode }}</code>
+                  <code class="text-[11px] font-mono font-bold bg-slate-100 dark:bg-slate-800 text-emerald-700 dark:text-emerald-400 px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700">{{ $p->kode }}</code>
                 @else
-                  <span class="text-muted">-</span>
+                  <span class="text-slate-400">-</span>
                 @endif
               </td>
-              <td>
-                <span class="badge {{ $p->aktif ? 'badge-disetujui' : 'badge-diajukan' }}" style="font-size:11px; font-weight:700; padding:4px 9px;">
+              <td class="py-3 px-4">
+                <span class="badge {{ $p->aktif ? 'badge-disetujui' : 'badge-diajukan' }}">
                   {{ $p->aktif ? 'Aktif' : 'Nonaktif' }}
                 </span>
               </td>
-              <td style="text-align:right;">
-                <div class="table-actions">
-                  <button type="button" class="btn-table-action btn-table-action-edit" onclick="openModal('modalEditPejabat{{ $p->id }}')" title="Edit Data Pejabat">
-                    <x-icon name="file" :size="12" /> Edit
+              <td class="py-3 px-4 text-right">
+                <div class="inline-flex items-center gap-1.5 justify-end">
+                  <button type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 transition active:scale-[0.97]" onclick="openModal('modalEditPejabat{{ $p->id }}')">
+                    <x-icon name="file" :size="11" /> Edit
                   </button>
-                  <form method="POST" action="{{ route('admin.pejabat.toggle', $p->id) }}">
+                  <form method="POST" action="{{ route('admin.pejabat.toggle', $p->id) }}" class="inline m-0">
                     @csrf
-                    <button type="submit" class="btn-table-action {{ $p->aktif ? 'btn-table-action-toggle-off' : 'btn-table-action-toggle' }}" title="{{ $p->aktif ? 'Nonaktifkan Pejabat' : 'Aktifkan Pejabat' }}">
+                    <button type="submit" class="inline-flex items-center px-2 py-1 rounded-lg text-xs font-semibold transition active:scale-[0.97] {{ $p->aktif ? 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800' : 'text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40' }}">
                       {{ $p->aktif ? 'Nonaktifkan' : 'Aktifkan' }}
                     </button>
                   </form>
-                  <form method="POST" action="{{ route('admin.pejabat.destroy', $p->id) }}" onsubmit="return confirm('Hapus pejabat ini?')">
+                  <form method="POST" action="{{ route('admin.pejabat.destroy', $p->id) }}" onsubmit="return confirm('Hapus pejabat ini?')" class="inline m-0">
                     @csrf
                     @method('DELETE')
-                    <button type="submit" class="btn-table-action btn-table-action-delete" title="Hapus Pejabat">
-                      <x-icon name="trash" :size="12" /> Hapus
+                    <button type="submit" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 transition active:scale-[0.97]">
+                      <x-icon name="trash" :size="11" /> Hapus
                     </button>
                   </form>
                 </div>
@@ -208,7 +230,7 @@
             </tr>
           @empty
             <tr>
-              <td colspan="6" style="text-align:center; color:#94a3b8; padding:32px;">Belum ada pejabat penandatangan.</td>
+              <td colspan="6" class="text-center text-slate-400 dark:text-slate-500 py-8 text-xs">Belum ada pejabat penandatangan yang ditambahkan.</td>
             </tr>
           @endforelse
         </tbody>
@@ -221,45 +243,45 @@
 {{-- ===== MODAL TAMBAH PEJABAT ===== --}}
 <div class="modal-overlay" id="modalTambahPejabat">
   <div class="modal-box" style="max-width:580px;">
-    <h2 style="font-size:17px; margin-bottom:16px; display:flex; align-items:center; gap:8px;">
-      <x-icon name="plus" :size="16" /> Tambah Pejabat Penandatangan
-    </h2>
-    <form method="POST" action="{{ route('admin.pejabat.store') }}">
+    <div class="flex items-center gap-2 pb-3 border-b border-slate-100 dark:border-slate-800 mb-4">
+      <x-icon name="plus" :size="16" class="text-emerald-600 dark:text-emerald-400" />
+      <h2 class="text-sm font-bold text-slate-900 dark:text-slate-100">Tambah Pejabat Penandatangan</h2>
+    </div>
+    <form method="POST" action="{{ route('admin.pejabat.store') }}" class="space-y-4">
       @csrf
-      <div class="grid-2">
-        <div class="field" style="grid-column:1/-1;">
-          <label>Nama & Gelar <span class="text-danger">*</span></label>
-          <input type="text" name="nama" placeholder="mis. Dr. H. Ahmad Fauzi, M.Ag" required>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+        <div class="sm:col-span-2 space-y-1">
+          <label class="block font-semibold text-slate-700 dark:text-slate-300">Nama &amp; Gelar Lengkap <span class="text-rose-500">*</span></label>
+          <input type="text" name="nama" placeholder="mis. Dr. H. Ahmad Fauzi, M.Ag" required class="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-slate-900 dark:text-slate-100 focus:border-emerald-500 outline-none transition">
         </div>
-        <div class="field" style="grid-column:1/-1;">
-          <label>Jabatan <span class="text-danger">*</span></label>
-          <input type="text" name="jabatan" placeholder="mis. Dekan Fakultas Ilmu Tarbiyah dan Keguruan" required>
+        <div class="sm:col-span-2 space-y-1">
+          <label class="block font-semibold text-slate-700 dark:text-slate-300">Jabatan <span class="text-rose-500">*</span></label>
+          <input type="text" name="jabatan" placeholder="mis. Dekan Fakultas Ilmu Tarbiyah dan Keguruan" required class="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-slate-900 dark:text-slate-100 focus:border-emerald-500 outline-none transition">
         </div>
-        <div class="field">
-          <label>NIP</label>
-          <input type="text" name="nip" placeholder="mis. 19720107 200312 1 001">
+        <div class="space-y-1">
+          <label class="block font-semibold text-slate-700 dark:text-slate-300">NIP</label>
+          <input type="text" name="nip" placeholder="mis. 19720107 200312 1 001" class="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-slate-900 dark:text-slate-100 focus:border-emerald-500 outline-none transition">
         </div>
-        <div class="field">
-          <label>Pangkat / Golongan</label>
-          <input type="text" name="pangkat" placeholder="mis. Lektor Kepala (IV/b)">
+        <div class="space-y-1">
+          <label class="block font-semibold text-slate-700 dark:text-slate-300">Pangkat / Golongan</label>
+          <input type="text" name="pangkat" placeholder="mis. Pembina Utama Muda (IV/c)" class="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-slate-900 dark:text-slate-100 focus:border-emerald-500 outline-none transition">
         </div>
-        <div class="field">
-          <label>Kode Penandatangan</label>
-          <input type="text" name="kode" placeholder="mis. DEKAN, WADEK1, WADEK2" style="text-transform:uppercase;">
-          <span class="hint">Kode unik yang dipilih di menu Jenis Surat. Contoh: DEKAN, WADEK1.</span>
+        <div class="space-y-1">
+          <label class="block font-semibold text-slate-700 dark:text-slate-300">Kode Penandatangan</label>
+          <input type="text" name="kode" placeholder="mis. DEKAN, WADEK1" style="text-transform:uppercase;" class="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-slate-900 dark:text-slate-100 focus:border-emerald-500 outline-none transition font-mono">
         </div>
-        <div class="field">
-          <label>Email</label>
-          <input type="email" name="email" placeholder="mis. fitk@syekhnurjati.ac.id">
+        <div class="space-y-1">
+          <label class="block font-semibold text-slate-700 dark:text-slate-300">Email Lembaga</label>
+          <input type="email" name="email" placeholder="mis. fitk@syekhnurjati.ac.id" class="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-slate-900 dark:text-slate-100 focus:border-emerald-500 outline-none transition">
         </div>
-        <div class="field" style="grid-column:1/-1;">
-          <label>Alamat Lembaga</label>
-          <input type="text" name="alamat" placeholder="mis. Jl. Perjuangan By Pass Sunyaragi Kota Cirebon">
+        <div class="sm:col-span-2 space-y-1">
+          <label class="block font-semibold text-slate-700 dark:text-slate-300">Alamat Lembaga</label>
+          <input type="text" name="alamat" placeholder="mis. Jl. Perjuangan By Pass Sunyaragi Kota Cirebon" class="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-slate-900 dark:text-slate-100 focus:border-emerald-500 outline-none transition">
         </div>
       </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-outline" onclick="closeModal('modalTambahPejabat')">Batal</button>
-        <button type="submit" class="btn btn-primary"><x-icon name="check" :size="14" /> Simpan Pejabat</button>
+      <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
+        <button type="button" class="px-4 py-2 text-xs font-semibold rounded-xl text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 transition active:scale-[0.97]" onclick="closeModal('modalTambahPejabat')">Batal</button>
+        <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-xl text-white bg-emerald-600 hover:bg-emerald-500 shadow-sm transition active:scale-[0.97]">Simpan Pejabat</button>
       </div>
     </form>
   </div>
@@ -269,44 +291,46 @@
 @foreach ($pejabatList as $p)
   <div class="modal-overlay" id="modalEditPejabat{{ $p->id }}">
     <div class="modal-box" style="max-width:580px; max-height:88vh; overflow-y:auto;">
-      <h2 style="font-size:17px; margin-bottom:16px;">Edit — {{ $p->nama }}</h2>
-      <form method="POST" action="{{ route('admin.pejabat.update', $p->id) }}">
+      <div class="flex items-center gap-2 pb-3 border-b border-slate-100 dark:border-slate-800 mb-4">
+        <x-icon name="pencil" :size="16" class="text-emerald-600 dark:text-emerald-400" />
+        <h2 class="text-sm font-bold text-slate-900 dark:text-slate-100">Edit Data — {{ $p->nama }}</h2>
+      </div>
+      <form method="POST" action="{{ route('admin.pejabat.update', $p->id) }}" class="space-y-4">
         @csrf
         @method('PUT')
-        <div class="grid-2">
-          <div class="field" style="grid-column:1/-1;">
-            <label>Nama & Gelar <span class="text-danger">*</span></label>
-            <input type="text" name="nama" value="{{ $p->nama }}" required>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+          <div class="sm:col-span-2 space-y-1">
+            <label class="block font-semibold text-slate-700 dark:text-slate-300">Nama &amp; Gelar Lengkap <span class="text-rose-500">*</span></label>
+            <input type="text" name="nama" value="{{ $p->nama }}" required class="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-slate-900 dark:text-slate-100 focus:border-emerald-500 outline-none transition">
           </div>
-          <div class="field" style="grid-column:1/-1;">
-            <label>Jabatan <span class="text-danger">*</span></label>
-            <input type="text" name="jabatan" value="{{ $p->jabatan }}" required>
+          <div class="sm:col-span-2 space-y-1">
+            <label class="block font-semibold text-slate-700 dark:text-slate-300">Jabatan <span class="text-rose-500">*</span></label>
+            <input type="text" name="jabatan" value="{{ $p->jabatan }}" required class="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-slate-900 dark:text-slate-100 focus:border-emerald-500 outline-none transition">
           </div>
-          <div class="field">
-            <label>NIP</label>
-            <input type="text" name="nip" value="{{ $p->nip }}">
+          <div class="space-y-1">
+            <label class="block font-semibold text-slate-700 dark:text-slate-300">NIP</label>
+            <input type="text" name="nip" value="{{ $p->nip }}" class="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-slate-900 dark:text-slate-100 focus:border-emerald-500 outline-none transition">
           </div>
-          <div class="field">
-            <label>Pangkat / Golongan</label>
-            <input type="text" name="pangkat" value="{{ $p->pangkat }}">
+          <div class="space-y-1">
+            <label class="block font-semibold text-slate-700 dark:text-slate-300">Pangkat / Golongan</label>
+            <input type="text" name="pangkat" value="{{ $p->pangkat }}" class="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-slate-900 dark:text-slate-100 focus:border-emerald-500 outline-none transition">
           </div>
-          <div class="field">
-            <label>Kode Penandatangan</label>
-            <input type="text" name="kode" value="{{ $p->kode }}" style="text-transform:uppercase;">
-            <span class="hint">Kode unik. Contoh: DEKAN, WADEK1.</span>
+          <div class="space-y-1">
+            <label class="block font-semibold text-slate-700 dark:text-slate-300">Kode Penandatangan</label>
+            <input type="text" name="kode" value="{{ $p->kode }}" style="text-transform:uppercase;" class="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-slate-900 dark:text-slate-100 focus:border-emerald-500 outline-none transition font-mono">
           </div>
-          <div class="field">
-            <label>Email</label>
-            <input type="email" name="email" value="{{ $p->email }}">
+          <div class="space-y-1">
+            <label class="block font-semibold text-slate-700 dark:text-slate-300">Email Lembaga</label>
+            <input type="email" name="email" value="{{ $p->email }}" class="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-slate-900 dark:text-slate-100 focus:border-emerald-500 outline-none transition">
           </div>
-          <div class="field" style="grid-column:1/-1;">
-            <label>Alamat Lembaga</label>
-            <input type="text" name="alamat" value="{{ $p->alamat }}">
+          <div class="sm:col-span-2 space-y-1">
+            <label class="block font-semibold text-slate-700 dark:text-slate-300">Alamat Lembaga</label>
+            <input type="text" name="alamat" value="{{ $p->alamat }}" class="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-slate-900 dark:text-slate-100 focus:border-emerald-500 outline-none transition">
           </div>
         </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-outline" onclick="closeModal('modalEditPejabat{{ $p->id }}')">Batal</button>
-          <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+        <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
+          <button type="button" class="px-4 py-2 text-xs font-semibold rounded-xl text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 transition active:scale-[0.97]" onclick="closeModal('modalEditPejabat{{ $p->id }}')">Batal</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-xl text-white bg-emerald-600 hover:bg-emerald-500 shadow-sm transition active:scale-[0.97]">Simpan Perubahan</button>
         </div>
       </form>
     </div>

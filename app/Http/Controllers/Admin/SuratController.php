@@ -41,9 +41,33 @@ class SuratController extends Controller
         }
 
         if ($jenis !== '' && $jenis !== null) {
-            $query->whereHas('pengajuan', function ($p) use ($jenis) {
-                $p->where('jenis_surat_id', $jenis);
-            });
+            if ($jenis === 'sk_cuti') {
+                $query->whereHas('pengajuan.jenisSurat', function ($js) {
+                    $js->where('layout_surat', 'SK_CUTI')
+                       ->orWhere('nama', 'like', '%Cuti Kuliah%')
+                       ->orWhere('kode_jenis', 'like', '%CUTI%');
+                })->whereHas('pengajuan.jenisSurat', function ($js) {
+                    $js->where('nama', 'not like', '%Aktif Setelah Cuti%');
+                });
+            } elseif ($jenis === 'mutasi') {
+                $query->whereHas('pengajuan.jenisSurat', function ($js) {
+                    $js->where('layout_surat', 'SK_MUTASI')
+                       ->orWhere('nama', 'like', '%Mutasi%')
+                       ->orWhere('nama', 'like', '%Pindah%')
+                       ->orWhere('kode_jenis', 'like', '%MUTASI%');
+                });
+            } elseif ($jenis === 'sk_aktif' || $jenis === 'aktif') {
+                $query->whereHas('pengajuan.jenisSurat', function ($js) {
+                    $js->where('layout_surat', 'SK_AKTIF')
+                       ->orWhere('nama', 'like', '%Aktif Setelah Cuti%')
+                       ->orWhere('nama', 'like', '%Aktif Kembali%')
+                       ->orWhere('kode_jenis', 'like', '%AKTIF%');
+                });
+            } else {
+                $query->whereHas('pengajuan', function ($p) use ($jenis) {
+                    $p->where('jenis_surat_id', $jenis);
+                });
+            }
         }
 
         if ($jurusan !== '' && $jurusan !== null) {
@@ -158,19 +182,31 @@ class SuratController extends Controller
     public function cetak($id)
     {
         $user = Auth::user();
+        $pengajuan = null;
 
-        // 1. Coba cari pengajuan langsung via pengajuan_id
-        $pengajuan = Pengajuan::with([
+        // 1. Coba cari Pengajuan berdasarkan ID
+        $pengajuanCandidate = Pengajuan::with([
             'mahasiswa.user', 'jenisSurat', 'anggota', 'surat.pejabat'
         ])->find($id);
 
-        // 2. Jika tidak ditemukan atau belum punya relasi surat, coba cari $id sebagai surat_id
-        if (!$pengajuan || !$pengajuan->surat) {
-            $surat = Surat::find($id);
-            if ($surat && $surat->pengajuan_id) {
-                $pengajuan = Pengajuan::with([
-                    'mahasiswa.user', 'jenisSurat', 'anggota', 'surat.pejabat'
-                ])->find($surat->pengajuan_id);
+        // 2. Coba cari Surat berdasarkan ID
+        $suratCandidate = Surat::with([
+            'pengajuan.mahasiswa.user', 'pengajuan.jenisSurat', 'pengajuan.anggota', 'pejabat'
+        ])->find($id);
+
+        // Jika user adalah Mahasiswa, prioritaskan berkas milik mahasiswa yang sedang login
+        if ($user && $user->isMahasiswa()) {
+            if ($pengajuanCandidate && $pengajuanCandidate->mahasiswa && $pengajuanCandidate->mahasiswa->user_id === $user->id && $pengajuanCandidate->surat) {
+                $pengajuan = $pengajuanCandidate;
+            } elseif ($suratCandidate && $suratCandidate->pengajuan && $suratCandidate->pengajuan->mahasiswa && $suratCandidate->pengajuan->mahasiswa->user_id === $user->id) {
+                $pengajuan = $suratCandidate->pengajuan;
+            }
+        } else {
+            // Admin / Petugas: jika $pengajuanCandidate ditemukan dan ada surat, gunakan itu
+            if ($pengajuanCandidate && $pengajuanCandidate->surat) {
+                $pengajuan = $pengajuanCandidate;
+            } elseif ($suratCandidate && $suratCandidate->pengajuan) {
+                $pengajuan = $suratCandidate->pengajuan;
             }
         }
 
@@ -191,6 +227,12 @@ class SuratController extends Controller
         $tglSurat = $surat->tanggal_surat ? $surat->tanggal_surat->translatedFormat('j F Y') : Carbon::now()->translatedFormat('j F Y');
         $tahunSurat = $surat->tanggal_surat ? $surat->tanggal_surat->format('Y') : date('Y');
         $pejabat = SuratService::getPejabat($pengajuan->jenisSurat->penandatangan ?? 'DEKAN');
+        if (empty($pejabat['alamat'])) {
+            $pejabat['alamat'] = $surat->lembaga_alamat ?? (Pengaturan::get('kop_alamat_kampus') ?: 'Jl. Perjuangan By Pass Sunyaragi Cirebon 45132');
+        }
+        if (empty($pejabat['email'])) {
+            $pejabat['email'] = Pengaturan::get('email_kampus') ?: 'fitk@syekhnurjati.ac.id';
+        }
         $prodi = SuratService::prodiResmi($pengajuan->mahasiswa->program_studi ?? '');
         $namaBesar = mb_strtoupper($pengajuan->mahasiswa->nama ?? '', 'UTF-8');
 
@@ -257,9 +299,11 @@ class SuratController extends Controller
             $tabelMhsHtml = '<em>(Daftar mahasiswa terlampir pada lembar ke-2)</em>';
         }
 
-        $namaPejabat = $pejabat['nama'] ?? 'SAIFUDDIN';
+        $namaPejabat = $pejabat['nama'] ?? 'Dr. H. Saifuddin, M.Ag';
         $nipPejabat = $pejabat['nip'] ?? '197201072003121001';
-        $jabatanPejabat = $pejabat['jabatan'] ?? 'Dekan';
+        $jabatanPejabat = (strcasecmp(trim($pejabat['jabatan'] ?? ''), 'Dekan') === 0 || empty($pejabat['jabatan']))
+            ? 'Dekan Fakultas Ilmu Tarbiyah dan Keguruan'
+            : $pejabat['jabatan'];
 
         $renderData = array_merge($pengajuan->toArray(), [
             'nomor_surat'        => $surat->nomor_surat,
@@ -301,7 +345,9 @@ class SuratController extends Controller
 
         $renderedNaskahHtml = null;
         if (!empty($pengajuan->jenisSurat->content_template)) {
-            $renderedNaskahHtml = SuratService::renderNaskahSurat($pengajuan->jenisSurat->content_template, $renderData);
+            $renderedNaskahHtml = SuratService::cleanLembarPersetujuanFromNaskah(
+                SuratService::renderNaskahSurat($pengajuan->jenisSurat->content_template, $renderData)
+            );
         }
 
         $compactData = compact(
@@ -314,19 +360,46 @@ class SuratController extends Controller
         $namaSurat = strtolower($pengajuan->jenisSurat->nama ?? '');
         $kodeJenis = strtoupper($pengajuan->jenisSurat->kode_jenis ?? '');
 
-        // 1. SK Aktif Kuliah (Prioritas pertama agar "SK Aktif Setelah Cuti" tidak kena filter 'cuti')
-        if ($layout === 'SK_AKTIF' || str_contains($namaSurat, 'aktif') || str_contains($kodeJenis, 'AKTIF')) {
-            return view('cetak.sk-aktif', $compactData);
+        // 1. Surat Izin Observasi Mata Kuliah / Penelitian (Prioritas Cetak Observasi Resmi)
+        if ($layout === 'IZIN_OBSERVASI' || str_contains($namaSurat, 'observasi') || str_contains($kodeJenis, 'OBSER') || str_contains($namaSurat, 'penelitian')) {
+            $compactData['layout'] = 'IZIN_OBSERVASI';
+            return view('cetak.surat-observasi', $compactData);
         }
 
-        // 2. SK Cuti Kuliah
-        if ($layout === 'SK_CUTI' || str_contains($namaSurat, 'cuti') || str_contains($kodeJenis, 'CUTI')) {
+        // 2. SK Cuti Kuliah (WAJIB dipisah agar tidak kena filter 'aktif' atau sebaliknya)
+        if (($layout === 'SK_CUTI' || str_contains($namaSurat, 'cuti') || str_contains($kodeJenis, 'CUTI')) && !str_contains($namaSurat, 'aktif')) {
+            $compactData['layout'] = 'SK_CUTI';
             return view('cetak.sk-cuti', $compactData);
         }
 
-        // 3. Surat Pengantar Mutasi Kuliah
-        if ($layout === 'SK_MUTASI' || str_contains($namaSurat, 'mutasi') || str_contains($kodeJenis, 'MUTASI') || str_contains($namaSurat, 'pindah')) {
+        // 3. SK Aktif Kuliah / Aktif Setelah Cuti
+        if ($layout === 'SK_AKTIF' || str_contains($namaSurat, 'aktif') || str_contains($kodeJenis, 'AKTIF')) {
+            $compactData['layout'] = 'SK_AKTIF';
+            return view('cetak.sk-aktif', $compactData);
+        }
+
+        // 4. Surat Pengantar Mutasi Kuliah
+        if ($layout === 'SK_MUTASI' || str_contains($namaSurat, 'mutasi') || str_contains($kodeJenis, 'MUTASI') || str_contains($namaSurat, 'pindah') || str_contains($namaSurat, 'keluar')) {
+            $compactData['layout'] = 'SK_MUTASI';
             return view('cetak.sk-mutasi', $compactData);
+        }
+
+        // 5. Surat Keterangan Lulus (SKL)
+        if ($layout === 'KETERANGAN_LULUS' || str_contains($namaSurat, 'lulus') || str_contains($namaSurat, 'skl') || str_contains($kodeJenis, 'LULUS') || str_contains($kodeJenis, 'SKL')) {
+            $compactData['layout'] = 'KETERANGAN_LULUS';
+            return view('cetak.sk-lulus', $compactData);
+        }
+
+        // 6. SK Pembimbing Skripsi
+        if ($layout === 'SK_PEMBIMBING' || str_contains($namaSurat, 'pembimbing') || str_contains($namaSurat, 'skripsi') || str_contains($kodeJenis, 'PEMBIMBING') || str_contains($kodeJenis, 'SKRIPSI')) {
+            $compactData['layout'] = 'SK_PEMBIMBING';
+            return view('cetak.sk-pembimbing', $compactData);
+        }
+
+        // 7. Surat Rekomendasi Beasiswa
+        if ($layout === 'BEASISWA' || str_contains($namaSurat, 'beasiswa') || str_contains($kodeJenis, 'BEASISWA')) {
+            $compactData['layout'] = 'BEASISWA';
+            return view('cetak.surat-beasiswa', $compactData);
         }
 
         return view('surat.cetak', $compactData);

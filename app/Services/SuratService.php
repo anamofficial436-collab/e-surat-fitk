@@ -130,6 +130,8 @@ class SuratService
                 'nip'     => $pejabat->nip,
                 'jabatan' => $pejabat->jabatan,
                 'pangkat' => $pejabat->pangkat,
+                'alamat'  => $pejabat->alamat ?? (Pengaturan::get('kop_alamat_kampus') ?: 'Jl. Perjuangan By Pass Sunyaragi Cirebon 45132'),
+                'email'   => $pejabat->email ?? (Pengaturan::get('email_kampus') ?: 'fitk@syekhnurjati.ac.id'),
             ];
         }
 
@@ -139,6 +141,8 @@ class SuratService
             'nip'     => '197201072003121001',
             'jabatan' => 'Dekan Fakultas Ilmu Tarbiyah dan Keguruan',
             'pangkat' => 'Pembina Tingkat I (IV/b)',
+            'alamat'  => Pengaturan::get('kop_alamat_kampus') ?: 'Jl. Perjuangan By Pass Sunyaragi Cirebon 45132',
+            'email'   => Pengaturan::get('email_kampus') ?: 'fitk@syekhnurjati.ac.id',
         ];
     }
 
@@ -291,7 +295,7 @@ class SuratService
   <div style="width:260px; font-size:10.5pt; line-height:1.35;">
     Ditetapkan di Cirebon<br>
     Pada tanggal {tanggal_surat}<br>
-    DEKAN,<br>
+    DEKAN FAKULTAS ILMU TARBIYAH DAN KEGURUAN,<br>
     <div style="height:55px;">{qr_code}</div>
     <strong><u>{nama_pejabat}</u></strong><br>
     NIP. {nip_pejabat}
@@ -349,52 +353,38 @@ class SuratService
     a.n. Dekan<br>
     {jabatan_pejabat},<br>
     <div style="height:55px;">{qr_code}</div>
+    <div style="font-size:7.5pt; font-family:\'Courier New\',Courier,monospace; color:#222; margin:2px 0 4px;">
+      Token : {token}
+    </div>
     <strong><u>{nama_pejabat}</u></strong><br>
     NIP. {nip_pejabat}
   </div>
 </div>';
 
-        if ($jenis->requiresApproval()) {
-            $nonSkHtml .= '
-<div style="page-break-before:always; margin-top:35px; padding-top:25px; border-top:2px dashed #94A3B8;">
-  <div style="text-align:center; margin-bottom:12px;">
-    <h3 style="margin:0; font-size:12pt; text-transform:uppercase; text-decoration:underline; font-weight:bold;">LEMBAR PERSETUJUAN / VALIDASI</h3>
-    <p style="margin:3px 0 0; font-size:9.5pt; color:#475569;">Draf &amp; Berkas Persyaratan Administrasi Penerbitan Dokumen Resmi</p>
-  </div>
-  <p style="font-size:10.5pt; margin:6px 0;">Yang bertanda tangan di bawah ini menerangkan permohonan mahasiswa:</p>
-  <table style="width:100%; border-collapse:collapse; margin-bottom:12px; font-size:10.5pt;">
-    <tr><td style="width:25%; padding:3px 0;">Nama Mahasiswa</td><td style="width:2%;">:</td><td style="padding:3px 0;"><strong>{nama}</strong></td></tr>
-    <tr><td style="padding:3px 0;">NIM</td><td>:</td><td style="padding:3px 0;">{nim}</td></tr>
-    <tr><td style="padding:3px 0;">Jurusan / Program Studi</td><td>:</td><td style="padding:3px 0;">{program_studi}</td></tr>
-    <tr><td style="padding:3px 0;">Fakultas</td><td>:</td><td style="padding:3px 0;">Ilmu Tarbiyah dan Keguruan</td></tr>
-  </table>
-  <p style="font-size:10.5pt; margin:6px 0;">Telah disetujui oleh pihak-pihak berwenang:</p>
-  <table style="width:100%; border-collapse:collapse; margin-top:14px; font-size:10.5pt;">
-    <tr>
-      <td style="width:50%; vertical-align:top; text-align:left; padding:4px 8px;">
-        Menyetujui,<br><strong>Dosen Pembimbing Akademik</strong>
-        <div style="height:55px;"></div>
-        ( <strong>{dosen_pa_nama}</strong> )<br>NIP. {dosen_pa_nip}
-      </td>
-      <td style="width:50%; vertical-align:top; text-align:right; padding:4px 8px;">
-        Cirebon, {tanggal_surat}<br>
-        Menyetujui,<br><strong>Ketua Jurusan / Program Studi</strong>
-        <div style="height:55px;"></div>
-        ( <strong>{kajur_nama}</strong> )<br>NIP. {kajur_nip}
-      </td>
-    </tr>
-    <tr>
-      <td colspan="2" style="text-align:center; vertical-align:top; padding-top:18px;">
-        Mengetahui,<br><strong>Dekan Fakultas Ilmu Tarbiyah dan Keguruan</strong>
-        <div style="height:55px;"></div>
-        ( <strong>{nama_pejabat}</strong> )<br>NIP. {nip_pejabat}
-      </td>
-    </tr>
-  </table>
-</div>';
+        return $nonSkHtml;
+    }
+
+    /**
+     * Bersihkan total bagian Lembar Persetujuan / Validasi dan catatan bawah agar dokumen PDF murni naskah resmi
+     */
+    public static function cleanLembarPersetujuanFromNaskah(string $html): string
+    {
+        // 1. Potong blok div dengan page-break-before:always yang memuat LEMBAR PERSETUJUAN / VALIDASI
+        $cleaned = preg_replace('/<div[^>]*style="[^"]*page-break-before:\s*always[^"]*"[^>]*>[\s\S]*?(LEMBAR PERSETUJUAN|Lembar Persetujuan)[\s\S]*?<\/div>\s*$/i', '', $html);
+
+        // 2. Jika masih tersisa blok lembar persetujuan tanpa div penutup di ujung
+        if (str_contains($cleaned, 'LEMBAR PERSETUJUAN') || str_contains($cleaned, 'Lembar Persetujuan')) {
+            $cleaned = preg_replace('/<div[^>]*style="[^"]*page-break-before:\s*always[^"]*"[^>]*>[\s\S]*?(LEMBAR PERSETUJUAN|Lembar Persetujuan)[\s\S]*/i', '', $cleaned);
         }
 
-        return $nonSkHtml;
+        // 3. Potong include atau custom tag draf persetujuan jika ada
+        $cleaned = preg_replace('/\[LEMBAR_PERSETUJUAN\][\s\S]*?\[\/LEMBAR_PERSETUJUAN\]/i', '', $cleaned);
+
+        // 4. Bersihkan catatan kaki token bawah "Surat ini diproses melalui Aplikasi Layanan Akademik..."
+        $cleaned = preg_replace('/<div[^>]*>\s*Surat ini diproses melalui Aplikasi Layanan Akademik[\s\S]*?<\/div>/i', '', $cleaned);
+        $cleaned = preg_replace('/<i>\s*<b>\s*Surat ini diproses melalui Aplikasi Layanan Akademik[\s\S]*?<\/b>\s*<\/i>/i', '', $cleaned);
+
+        return trim($cleaned);
     }
 
     /**
@@ -406,6 +396,8 @@ class SuratService
      */
     public static function renderNaskahSurat(string $template, array $data): string
     {
+        // Bersihkan total bagian Lembar Persetujuan agar cetak PDF murni naskah keputusan/pengantar resmi
+        $template = self::cleanLembarPersetujuanFromNaskah($template);
         // Build placeholder map
         $map = [
             '{nomor_surat}'         => $data['nomor_surat'] ?? '',
@@ -433,7 +425,7 @@ class SuratService
             '{ttl}'                 => $data['ttl'] ?? '',
             '{nama_pejabat}'        => $data['nama_pejabat'] ?? 'SAIFUDDIN',
             '{nip_pejabat}'         => $data['nip_pejabat'] ?? '197201072003121001',
-            '{jabatan_pejabat}'     => $data['jabatan_pejabat'] ?? 'Dekan',
+            '{jabatan_pejabat}'     => (isset($data['jabatan_pejabat']) && strcasecmp(trim($data['jabatan_pejabat']), 'Dekan') === 0) ? 'Dekan Fakultas Ilmu Tarbiyah dan Keguruan' : ($data['jabatan_pejabat'] ?? 'Dekan Fakultas Ilmu Tarbiyah dan Keguruan'),
             '{dosen_pa_nama}'       => $data['dosen_pa_nama'] ?? ($data['mahasiswa']->nama_dosen_pa ?? '........................................'),
             '{dosen_pa_nip}'        => $data['dosen_pa_nip'] ?? ($data['mahasiswa']->nip_dosen_pa ?? '........................................'),
             '{kajur_nama}'          => $data['kajur_nama'] ?? ($data['mahasiswa']->prodi->nama_kaprodi ?? 'Ketua Jurusan / Kaprodi'),

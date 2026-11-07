@@ -1,66 +1,72 @@
 @extends('layouts.guest', ['pageTitle' => 'Masuk — E-Surat FITK'])
 
 @section('content')
-<div class="login-wrap">
-  <div class="login-card">
-    {{-- Logo & Judul --}}
-    <div style="text-align:center;margin-bottom:28px;">
-      <div class="login-logo">
-        <img src="{{ asset('img/logo-default.png') }}" alt="Logo FITK" onerror="this.style.display='none'">
-      </div>
-      <h1 style="font-size:26px;font-weight:700;color:#0F172A;margin:0;font-family:'Lora',Georgia,serif;letter-spacing:-0.02em;">
-        E-Surat FITK
-      </h1>
-      <p class="text-muted" style="margin-top:6px;font-size:13.5px;">
-        Layanan Pengajuan Surat Rekomendasi &amp; Akademik
-      </p>
-    </div>
+<div class="login-outer">
 
-    {{-- Kartu Form --}}
-    <div class="card" style="background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:28px;box-shadow:0 4px 20px -2px rgba(15,23,42,0.06),0 2px 6px -1px rgba(15,23,42,0.04);">
+  {{-- Main Card --}}
+  <div class="login-card-new">
+
+    {{-- Emerald accent top strip --}}
+    <div class="login-accent-strip"></div>
+
+    <div class="login-card-body">
+
+      {{-- Logo & Header --}}
+      <div class="login-header">
+        <div class="login-logo-wrap">
+          <div class="login-logo-circle">
+            <img src="{{ asset('img/logo-default.png') }}" alt="Logo FITK"
+                 onerror="this.style.display='none'">
+          </div>
+        </div>
+        <h1 class="login-title">E-Surat FITK</h1>
+        <p class="login-subtitle">
+          Layanan Pengajuan Surat Rekomendasi &amp; Akademik
+        </p>
+      </div>
+
+      {{-- Error Banners --}}
       @if (session('error'))
-        <div class="banner banner-error" style="border-radius:8px;margin-bottom:18px;">
+        <div class="banner banner-error login-banner">
           <x-icon name="x-circle" :size="16" /> <span>{{ session('error') }}</span>
         </div>
       @endif
 
       @if ($errors->any())
-        <div class="banner banner-error" style="border-radius:8px;margin-bottom:18px;">
+        <div class="banner banner-error login-banner">
           <x-icon name="x-circle" :size="16" /> <span>{{ $errors->first() }}</span>
         </div>
       @endif
 
+      {{-- Form --}}
       <form method="POST" action="{{ route('login') }}">
         @csrf
 
         {{-- Identifier --}}
-        <div class="field" style="margin-bottom:18px;">
-          <label for="login" style="font-size:13px;font-weight:600;color:#1E293B;margin-bottom:6px;display:block;">
-            NIM / Username
-          </label>
+        <div class="field login-field">
+          <label for="login" class="login-label">NIM / Username</label>
           <input type="text" id="login" name="login"
                  value="{{ old('login', old('email')) }}"
                  placeholder="Masukkan NIM atau Username"
                  required autofocus
-                 style="height:44px;border-radius:10px;font-size:13.5px;">
-          <span class="hint" style="font-size:11.5px;color:#94A3B8;margin-top:4px;">
+                 class="login-input">
+          <span class="hint login-hint">
             Mahasiswa masukkan NIM (contoh: 2388010001) — gunakan password portal akademik Anda.
           </span>
         </div>
 
         {{-- Password --}}
-        <div class="field" style="margin-bottom:22px;">
-          <label for="password" style="font-size:13px;font-weight:600;color:#1E293B;margin-bottom:6px;display:block;">
-            Password Portal
-          </label>
+        <div class="field login-field" style="margin-bottom:24px;">
+          <label for="password" class="login-label">Password Portal</label>
           <div style="position:relative;display:flex;align-items:center;width:100%;">
             <input type="password" id="password" name="password"
                    placeholder="Masukkan kata sandi Anda"
                    required
-                   style="height:44px;border-radius:10px;font-size:13.5px;width:100%;padding-right:44px;box-sizing:border-box;">
+                   class="login-input"
+                   style="padding-right:48px;">
             <button type="button" id="togglePasswordBtn"
                     aria-label="Tampilkan kata sandi"
-                    style="position:absolute;right:2px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:none;background:transparent;color:#64748B;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:8px;padding:0;outline:none;transition:color .15s,background-color .15s;">
+                    class="pwd-toggle-btn">
               <span id="iconEye" style="display:flex;align-items:center;">
                 <x-icon name="eye" :size="18" />
               </span>
@@ -72,24 +78,256 @@
         </div>
 
         {{-- Submit --}}
-        <button type="submit" class="btn btn-primary btn-block"
-                style="height:44px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;">
+        <button type="submit" class="btn btn-primary btn-block login-submit-btn">
           <x-icon name="arrow-right" :size="16" /> Masuk ke Sistem
         </button>
       </form>
-    </div>
 
-    <p style="text-align:center;font-size:12px;color:#94A3B8;margin-top:24px;line-height:1.5;">
-      Fakultas Ilmu Tarbiyah dan Keguruan<br>
-      Sistem Informasi Layanan Akademik
-    </p>
+      {{-- Footer note --}}
+      <p class="login-footer-note">
+        Fakultas Ilmu Tarbiyah dan Keguruan<br>
+        Sistem Informasi Layanan Akademik
+      </p>
+    </div>
   </div>
+
 </div>
 
 <style>
-  #password::-ms-reveal, #password::-ms-clear { display: none; }
-  #togglePasswordBtn:hover { color: #1E293B; background-color: #F1F5F9; }
-  #togglePasswordBtn:active { background-color: #E2E8F0; }
+  /* ── Layout ── */
+  .login-outer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+  }
+
+  /* ── Card ── */
+  .login-card-new {
+    background: #ffffff;
+    border-radius: 20px;
+    box-shadow:
+      0 0 0 1px rgba(16,185,129,0.10),
+      0 8px 32px -4px rgba(15,23,42,0.10),
+      0 2px 8px -2px rgba(15,23,42,0.06);
+    width: 100%;
+    max-width: 420px;
+    overflow: hidden;
+    position: relative;
+    transition: box-shadow 0.2s ease;
+  }
+
+  .login-card-new:hover {
+    box-shadow:
+      0 0 0 1px rgba(16,185,129,0.18),
+      0 12px 40px -6px rgba(15,23,42,0.13),
+      0 4px 12px -2px rgba(15,23,42,0.07);
+  }
+
+  /* ── Emerald accent strip ── */
+  .login-accent-strip {
+    height: 5px;
+    background: linear-gradient(90deg, #059669 0%, #10b981 50%, #34d399 100%);
+    width: 100%;
+  }
+
+  /* ── Card body padding ── */
+  .login-card-body {
+    padding: 32px 32px 28px;
+  }
+
+  /* ── Logo & Header ── */
+  .login-header {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+
+  .login-logo-wrap {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 14px;
+  }
+
+  .login-logo-circle {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 40%, #6ee7b7 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow:
+      0 0 0 4px rgba(16,185,129,0.12),
+      0 4px 14px -2px rgba(16,185,129,0.25);
+    overflow: hidden;
+    padding: 10px;
+  }
+
+  .login-logo-circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .login-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: #0F172A;
+    font-family: 'Lora', Georgia, serif;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+
+  .login-subtitle {
+    font-size: 13px;
+    color: #64748B;
+    line-height: 1.5;
+  }
+
+  /* ── Error banners ── */
+  .login-banner {
+    border-radius: 10px;
+    margin-bottom: 18px;
+  }
+
+  /* ── Form fields ── */
+  .login-field {
+    margin-bottom: 18px;
+  }
+
+  .login-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1E293B;
+    margin-bottom: 7px;
+    display: block;
+    letter-spacing: 0.01em;
+  }
+
+  .login-input {
+    display: block;
+    width: 100%;
+    height: 44px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-family: inherit;
+    color: #0F172A;
+    background: #F8FAFC;
+    border: 1.5px solid #E2E8F0;
+    padding: 0 14px;
+    outline: none;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    box-sizing: border-box;
+  }
+
+  .login-input::placeholder {
+    color: #94A3B8;
+  }
+
+  .login-input:hover {
+    border-color: #CBD5E1;
+    background: #fff;
+  }
+
+  .login-input:focus {
+    border-color: #10b981;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(16,185,129,0.15);
+  }
+
+  .login-hint {
+    font-size: 11.5px;
+    color: #94A3B8;
+    margin-top: 5px;
+    display: block;
+    line-height: 1.5;
+  }
+
+  /* ── Password toggle ── */
+  #password::-ms-reveal,
+  #password::-ms-clear { display: none; }
+
+  .pwd-toggle-btn {
+    position: absolute;
+    right: 2px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    border: none;
+    background: transparent;
+    color: #64748B;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    padding: 0;
+    outline: none;
+    transition: color 0.15s, background-color 0.15s;
+  }
+
+  .pwd-toggle-btn:hover {
+    color: #10b981;
+    background-color: #F0FDF4;
+  }
+
+  .pwd-toggle-btn:active {
+    background-color: #D1FAE5;
+  }
+
+  /* ── Submit button ── */
+  .login-submit-btn {
+    height: 46px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    border: none;
+    color: #fff;
+    letter-spacing: 0.01em;
+    box-shadow: 0 4px 14px -2px rgba(16,185,129,0.4);
+    transition:
+      transform 0.12s ease,
+      box-shadow 0.15s ease,
+      filter 0.15s ease;
+  }
+
+  .login-submit-btn:hover {
+    filter: brightness(1.06);
+    box-shadow: 0 6px 18px -2px rgba(16,185,129,0.5);
+  }
+
+  .login-submit-btn:active {
+    transform: scale(0.97);
+    box-shadow: 0 2px 8px -2px rgba(16,185,129,0.35);
+  }
+
+  /* ── Footer note ── */
+  .login-footer-note {
+    text-align: center;
+    font-size: 11.5px;
+    color: #94A3B8;
+    margin-top: 24px;
+    line-height: 1.6;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 480px) {
+    .login-card-body {
+      padding: 28px 20px 24px;
+    }
+    .login-title {
+      font-size: 21px;
+    }
+  }
 </style>
 
 <script>

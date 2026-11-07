@@ -37,6 +37,11 @@ class Surat extends Model
         });
     }
 
+    public function getTokenAttribute()
+    {
+        return $this->attributes['token'] ?? $this->qr_kode ?? $this->qr_code_hash ?? null;
+    }
+
     public function pengajuan()
     {
         return $this->belongsTo(Pengajuan::class, 'pengajuan_id');

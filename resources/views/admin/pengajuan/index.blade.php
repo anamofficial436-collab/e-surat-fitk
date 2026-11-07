@@ -5,176 +5,248 @@
   $statusLabels = config('surat.status_label', []);
 @endphp
 
-<div class="flex items-center justify-between mb-4" style="flex-wrap:wrap; gap:8px;">
-  <div>
-    <h1 style="font-size:22px; margin:0;">
-      {{ $kategori === 'persetujuan' ? 'Arsip Lembar Persetujuan (DocuSign)' : 'Pengajuan Masuk' }}
-    </h1>
-    <p class="text-muted" style="font-size:13px; margin:4px 0 0;">
-      {{ $kategori === 'persetujuan' ? 'Daftar permohonan lembar persetujuan mahasiswa sebagai syarat awal penerbitan SK' : 'Daftar seluruh permohonan surat masuk yang perlu diproses dan diverifikasi' }}
-    </p>
-  </div>
-  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-    <a href="{{ route('admin.pengajuan.index', array_merge(request()->except(['kategori', 'page']), [])) }}"
-       class="btn btn-sm {{ $kategori !== 'persetujuan' ? 'btn-primary' : 'btn-outline' }}">
-      Semua Pengajuan
-    </a>
-    <a href="{{ route('admin.pengajuan.index', array_merge(request()->except(['page']), ['kategori' => 'persetujuan'])) }}"
-       class="btn btn-sm {{ $kategori === 'persetujuan' ? 'btn-primary' : 'btn-outline' }}"
-       style="{{ $kategori === 'persetujuan' ? '' : 'color:#065f46; border-color:#a7f3d0; background:#f0fdf4;' }}">
-      <x-icon name="file-text" :size="13" /> Lembar Persetujuan (Syarat SK)
-    </a>
-  </div>
-</div>
-
-<div class="card" style="margin-bottom:16px;">
-  <form method="GET" action="{{ route('admin.pengajuan.index') }}" id="filterForm">
-    <div class="filter-grid" style="display:grid; gap:12px; grid-template-columns:1fr;">
-      <div style="position:relative;">
-        <span style="position:absolute; left:13px; top:50%; transform:translateY(-50%); color:rgba(21,52,42,0.4); pointer-events:none;">
-          <x-icon name="search" :size="16" />
-        </span>
-        <input type="text" name="q" placeholder="Cari nomor, nama, atau NIM..." value="{{ $q }}" style="padding-left:38px;">
-      </div>
-
-      <select name="status">
-        <option value="">Semua Status</option>
-        <option value="DIAJUKAN_DIPROSES" {{ in_array($status, ['DIAJUKAN_DIPROSES', 'DIAJUKAN', 'SEDANG_DIVERIFIKASI']) ? 'selected' : '' }}>Diajukan / Diproses</option>
-        <option value="PERLU_REVISI" {{ $status === 'PERLU_REVISI' ? 'selected' : '' }}>Perlu Revisi</option>
-        <option value="DISETUJUI" {{ $status === 'DISETUJUI' ? 'selected' : '' }}>Disetujui</option>
-        <option value="SELESAI" {{ $status === 'SELESAI' ? 'selected' : '' }}>Selesai</option>
-      </select>
-
-      <select name="jenis">
-        <option value="">Semua Jenis Surat</option>
-        @foreach ($jenisSuratList as $j)
-          <option value="{{ $j->id }}" {{ (string)$jenis === (string)$j->id ? 'selected' : '' }}>{{ $j->nama }}</option>
-        @endforeach
-      </select>
-
-      <select name="jurusan">
-        <option value="">Semua Jurusan</option>
-        @foreach ($prodiList as $p)
-          <option value="{{ $p->nama }}" {{ $jurusan === $p->nama ? 'selected' : '' }}>{{ $p->nama }}</option>
-        @endforeach
-      </select>
-
-      <input type="hidden" name="periode" value="{{ $periode }}">
-      @if ($kategori)
-        <input type="hidden" name="kategori" value="{{ $kategori }}">
-      @endif
-      <button type="submit" class="btn btn-primary"><x-icon name="search" :size="15" /> Terapkan</button>
-    </div>
-
-    <div class="flex items-center gap-2" style="margin-top:14px; flex-wrap:wrap;">
-      <span class="text-muted" style="font-size:12.5px; font-weight:600;">Periode:</span>
-      <a href="{{ request()->fullUrlWithQuery(['periode' => '', 'page' => 1]) }}"
-         class="btn btn-sm {{ $periode === '' ? 'btn-primary' : 'btn-outline' }}">Semua Waktu</a>
-      <a href="{{ request()->fullUrlWithQuery(['periode' => 'hari_ini', 'page' => 1]) }}"
-         class="btn btn-sm {{ $periode === 'hari_ini' ? 'btn-primary' : 'btn-outline' }}">
-        <x-icon name="clock" :size="13" /> Hari Ini
-      </a>
-      <a href="{{ request()->fullUrlWithQuery(['periode' => 'bulan_ini', 'page' => 1]) }}"
-         class="btn btn-sm {{ $periode === 'bulan_ini' ? 'btn-primary' : 'btn-outline' }}">
-        <x-icon name="history" :size="13" /> Bulan Ini
-      </a>
-    </div>
-  </form>
-</div>
-
 <style>
-  @media (min-width: 900px) { .filter-grid { grid-template-columns: 1.4fr 1fr 1fr 1fr auto; } }
+  /* Shimmer Animation */
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+  .animate-shimmer {
+    background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+  }
+  .dark .animate-shimmer {
+    background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%);
+    background-size: 200% 100%;
+  }
 </style>
 
-<div class="card p-0">
-  @if ($rows->isEmpty())
-    <div class="empty-state">
-      <div class="icon-wrap"><x-icon name="inbox" :size="22" /></div>
-      <p class="title">Tidak ada pengajuan</p>
-      <p class="desc">Coba ubah kata kunci atau filter pencarian Anda.</p>
-    </div>
-  @else
-    <div class="table-responsive has-mobile-cards">
-      <table>
-        <thead>
-          <tr>
-            <th>No</th>
-            <th>Nomor Pengajuan</th>
-            <th>Nama Mahasiswa</th>
-            <th>NIM</th>
-            <th>Jurusan</th>
-            <th>Jenis Surat</th>
-            <th>Tanggal</th>
-            <th>Status</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          @foreach ($rows as $i => $p)
-            <tr>
-              <td class="text-muted">{{ $rows->firstItem() + $i }}</td>
-              <td style="font-weight:500;">{{ $p->nomor_pengajuan }}</td>
-              <td>{{ $p->mahasiswa->nama ?? '-' }}</td>
-              <td class="text-muted">{{ $p->mahasiswa->nim ?? '-' }}</td>
-              <td class="text-muted">{{ $p->mahasiswa->program_studi ?? '-' }}</td>
-              <td>
-                <div style="font-weight:500;">{{ $p->jenisSurat->nama ?? '-' }}</div>
-                @if ($p->isLembarPersetujuan())
-                  <span class="badge" style="background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; font-size:10px; font-weight:600; margin-top:2px; display:inline-block;">
-                    Lembar Persetujuan (Syarat SK)
-                  </span>
-                @endif
-              </td>
-              <td class="text-muted">{{ $p->created_at->translatedFormat('j F Y') }}</td>
-              <td><span class="badge {{ $p->status_badge_class }}">{{ $p->status_label }}</span></td>
-              <td style="text-align:right;">
-                <a href="{{ route('admin.pengajuan.show', $p->id) }}" class="btn btn-outline btn-sm" style="display:inline-flex; align-items:center; gap:6px;">
-                  <span>Detail</span>
-                  <x-icon name="arrow-right" :size="13" />
-                </a>
-              </td>
-            </tr>
-          @endforeach
-        </tbody>
-      </table>
+<div class="space-y-6">
+  {{-- Header & Sub-Category Tabs --}}
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/80 dark:border-slate-800">
+    <div>
+      <h1 class="text-2xl font-black text-slate-900 dark:text-slate-100 tracking-tight font-['Plus_Jakarta_Sans',sans-serif]">
+        {{ $kategori === 'persetujuan' ? 'Arsip Draf Prasyarat SK (DocuSign)' : 'Daftar Pengajuan Masuk' }}
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+        {{ $kategori === 'persetujuan' ? 'Daftar permohonan draf prasyarat SK mahasiswa sebagai syarat awal penerbitan SK' : 'Daftar seluruh permohonan surat masuk yang perlu diproses, diverifikasi, dan diterbitkan' }}
+      </p>
     </div>
 
-    <div class="mobile-cards">
-      @foreach ($rows as $p)
-        <a href="{{ route('admin.pengajuan.show', $p->id) }}" class="list-row" style="display:flex; flex-direction:column; align-items:stretch; gap:4px; padding:14px 16px;">
-          <div class="flex items-center justify-between">
-            <span style="font-weight:500; font-size:13px;">{{ $p->nomor_pengajuan }}</span>
-            <span class="badge {{ $p->status_badge_class }}">{{ $p->status_label }}</span>
-          </div>
-          <p style="margin:0; font-size:13px;">{{ $p->mahasiswa->nama ?? '-' }} · {{ $p->mahasiswa->nim ?? '-' }}</p>
-          <p class="text-muted" style="margin:0; font-size:12px;">{{ $p->mahasiswa->program_studi ?? '-' }}</p>
-          <p class="text-muted" style="margin:0; font-size:12px;">
-            {{ $p->jenisSurat->nama ?? '-' }} · {{ $p->created_at->translatedFormat('j F Y') }}
-            @if ($p->isLembarPersetujuan())
-              · <span style="color:#065f46; font-weight:600;">(Lembar Persetujuan)</span>
-            @endif
-          </p>
-        </a>
-      @endforeach
+    <div class="flex items-center gap-2 self-start sm:self-center">
+      <a href="{{ route('admin.pengajuan.index', array_merge(request()->except(['kategori', 'page']), [])) }}"
+         class="inline-flex items-center px-4 py-2 rounded-xl text-xs font-bold transition-all active:scale-[0.97] {{ $kategori !== 'persetujuan' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700' }}">
+        Semua Pengajuan
+      </a>
+      <a href="{{ route('admin.pengajuan.index', array_merge(request()->except(['page']), ['kategori' => 'persetujuan'])) }}"
+         class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all active:scale-[0.97] {{ $kategori === 'persetujuan' ? 'bg-emerald-600 text-white shadow-sm' : 'text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900' }}">
+        <x-icon name="file-text" :size="13" />
+        <span>Draf Prasyarat SK (Syarat SK)</span>
+      </a>
     </div>
+  </div>
 
-    @if ($rows->hasPages())
-      <div class="pagination">
-        @if ($rows->onFirstPage())
-          <span class="btn btn-outline btn-sm" style="pointer-events:none; opacity:.4;">&larr; Sebelumnya</span>
-        @else
-          <a href="{{ $rows->previousPageUrl() }}" class="btn btn-outline btn-sm">&larr; Sebelumnya</a>
-        @endif
+  {{-- Filter Toolbar Card --}}
+  <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs space-y-4">
+    <form method="GET" action="{{ route('admin.pengajuan.index') }}" id="filterForm">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        {{-- Search Input --}}
+        <div class="relative lg:col-span-2">
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
+            <x-icon name="search" :size="16" />
+          </span>
+          <input type="text" name="q" placeholder="Cari nomor, nama, atau NIM..." value="{{ $q }}" 
+                 class="w-full h-11 pl-10 pr-4 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all">
+        </div>
 
-        <span class="text-muted">Halaman {{ $rows->currentPage() }} dari {{ $rows->lastPage() }}</span>
+        {{-- Status Filter --}}
+        <div>
+          <select name="status" class="w-full h-11 px-3 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all">
+            <option value="">Semua Status</option>
+            <option value="DIAJUKAN_DIPROSES" {{ in_array($status, ['DIAJUKAN_DIPROSES', 'DIAJUKAN', 'SEDANG_DIVERIFIKASI']) ? 'selected' : '' }}>Diajukan / Diproses</option>
+            <option value="PERLU_REVISI" {{ $status === 'PERLU_REVISI' ? 'selected' : '' }}>Perlu Revisi</option>
+            <option value="DISETUJUI" {{ $status === 'DISETUJUI' ? 'selected' : '' }}>Disetujui</option>
+            <option value="SELESAI" {{ $status === 'SELESAI' ? 'selected' : '' }}>Selesai</option>
+          </select>
+        </div>
 
-        @if ($rows->hasMorePages())
-          <a href="{{ $rows->nextPageUrl() }}" class="btn btn-outline btn-sm">Selanjutnya &rarr;</a>
-        @else
-          <span class="btn btn-outline btn-sm" style="pointer-events:none; opacity:.4;">Selanjutnya &rarr;</span>
+        {{-- Jenis Surat Filter --}}
+        <div>
+          <select name="jenis" class="w-full h-11 px-3 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all">
+            <option value="">Semua Jenis Surat</option>
+            @foreach ($jenisSuratList as $j)
+              <option value="{{ $j->id }}" {{ (string)$jenis === (string)$j->id ? 'selected' : '' }}>{{ $j->nama }}</option>
+            @endforeach
+          </select>
+        </div>
+
+        {{-- Jurusan Filter --}}
+        <div class="flex gap-2">
+          <select name="jurusan" class="flex-1 h-11 px-3 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all">
+            <option value="">Semua Jurusan</option>
+            @foreach ($prodiList as $p)
+              <option value="{{ $p->nama }}" {{ $jurusan === $p->nama ? 'selected' : '' }}>{{ $p->nama }}</option>
+            @endforeach
+          </select>
+          <button type="submit" class="h-11 px-4 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition-all active:scale-[0.97] flex items-center gap-1.5 flex-shrink-0">
+            <x-icon name="search" :size="14" />
+            <span class="hidden sm:inline">Cari</span>
+          </button>
+        </div>
+
+        <input type="hidden" name="periode" value="{{ $periode }}">
+        @if ($kategori)
+          <input type="hidden" name="kategori" value="{{ $kategori }}">
         @endif
       </div>
-    @endif
-  @endif
+
+      {{-- Periode Shortcuts --}}
+      <div class="flex items-center gap-2 mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex-wrap text-xs">
+        <span class="text-slate-400 dark:text-slate-500 font-bold uppercase tracking-wider text-[11px] mr-1">Filter Periode:</span>
+        <a href="{{ request()->fullUrlWithQuery(['periode' => '', 'page' => 1]) }}"
+           class="px-3 py-1.5 rounded-lg font-semibold transition-all active:scale-[0.97] {{ $periode === '' ? 'bg-slate-900 text-white dark:bg-emerald-600' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700' }}">
+          Semua Waktu
+        </a>
+        <a href="{{ request()->fullUrlWithQuery(['periode' => 'hari_ini', 'page' => 1]) }}"
+           class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg font-semibold transition-all active:scale-[0.97] {{ $periode === 'hari_ini' ? 'bg-slate-900 text-white dark:bg-emerald-600' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700' }}">
+          <x-icon name="clock" :size="12" />
+          <span>Hari Ini</span>
+        </a>
+        <a href="{{ request()->fullUrlWithQuery(['periode' => 'bulan_ini', 'page' => 1]) }}"
+           class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg font-semibold transition-all active:scale-[0.97] {{ $periode === 'bulan_ini' ? 'bg-slate-900 text-white dark:bg-emerald-600' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700' }}">
+          <x-icon name="history" :size="12" />
+          <span>Bulan Ini</span>
+        </a>
+      </div>
+    </form>
+  </div>
+
+  {{-- Table Card with Alpine.js Shimmer Loader --}}
+  <div x-data="{ loading: true }" x-init="setTimeout(() => loading = false, 500)" class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+    {{-- Shimmer Loader --}}
+    <div x-show="loading" class="p-6 space-y-4">
+      <div class="grid grid-cols-6 gap-4 py-3 border-b border-slate-100 dark:border-slate-800">
+        <div class="h-4 rounded animate-shimmer col-span-2"></div>
+        <div class="h-4 rounded animate-shimmer"></div>
+        <div class="h-4 rounded animate-shimmer"></div>
+        <div class="h-4 rounded animate-shimmer"></div>
+        <div class="h-4 rounded animate-shimmer"></div>
+      </div>
+      <div class="grid grid-cols-6 gap-4 py-3 border-b border-slate-100 dark:border-slate-800">
+        <div class="h-4 rounded animate-shimmer col-span-2"></div>
+        <div class="h-4 rounded animate-shimmer"></div>
+        <div class="h-4 rounded animate-shimmer"></div>
+        <div class="h-4 rounded animate-shimmer"></div>
+        <div class="h-4 rounded animate-shimmer"></div>
+      </div>
+    </div>
+
+    {{-- Content --}}
+    <div x-show="!loading" x-cloak>
+      @if ($rows->isEmpty())
+        <div class="text-center py-16 px-6">
+          <div class="w-16 h-16 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center mx-auto text-slate-400 mb-3 shadow-inner">
+            <x-icon name="inbox" :size="28" />
+          </div>
+          <h3 class="text-base font-bold text-slate-800 dark:text-slate-200">Tidak ada pengajuan ditemukan</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto mt-1">Coba sesuaikan kata kunci pencarian atau ubah filter status di atas.</p>
+        </div>
+      @else
+        <div class="table-responsive has-mobile-cards overflow-x-auto w-full">
+          <table class="w-full text-left border-collapse text-xs" style="min-width:760px;">
+            <thead>
+              <tr class="border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[11px]">
+                <th class="py-3 px-4 w-12 text-center">No</th>
+                <th class="py-3 px-4">Nomor Pengajuan</th>
+                <th class="py-3 px-4">Nama Mahasiswa</th>
+                <th class="py-3 px-4">NIM</th>
+                <th class="py-3 px-4">Jurusan</th>
+                <th class="py-3 px-4">Jenis Surat</th>
+                <th class="py-3 px-4">Tanggal</th>
+                <th class="py-3 px-4">Status</th>
+                <th class="py-3 px-4 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+              @foreach ($rows as $i => $p)
+                <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition-colors">
+                  <td class="py-3.5 px-4 text-center font-bold text-slate-400">{{ $rows->firstItem() + $i }}</td>
+                  <td class="py-3.5 px-4 font-bold text-slate-900 dark:text-slate-100">{{ $p->nomor_pengajuan }}</td>
+                  <td class="py-3.5 px-4 font-semibold text-slate-800 dark:text-slate-200">{{ $p->mahasiswa->nama ?? '-' }}</td>
+                  <td class="py-3.5 px-4 text-slate-500 dark:text-slate-400 font-medium">{{ $p->mahasiswa->nim ?? '-' }}</td>
+                  <td class="py-3.5 px-4 text-slate-500 dark:text-slate-400">{{ $p->mahasiswa->program_studi ?? '-' }}</td>
+                  <td class="py-3.5 px-4">
+                    <span class="font-semibold text-slate-800 dark:text-slate-200 block">{{ $p->jenisSurat->nama ?? '-' }}</span>
+                    @if ($p->isLembarPersetujuan())
+                      <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 mt-0.5">
+                        Draf Prasyarat SK
+                      </span>
+                    @endif
+                  </td>
+                  <td class="py-3.5 px-4 text-slate-500 dark:text-slate-400 whitespace-nowrap">{{ $p->created_at->translatedFormat('j F Y') }}</td>
+                  <td class="py-3.5 px-4">
+                    <span class="badge {{ $p->status_badge_class }} text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
+                      {{ $p->status_label }}
+                    </span>
+                  </td>
+                  <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                    <a href="{{ route('admin.pengajuan.show', $p->id) }}" 
+                       class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 shadow-xs transition-all active:scale-[0.97]">
+                      <span>Detail</span>
+                      <x-icon name="arrow-right" :size="12" />
+                    </a>
+                  </td>
+                </tr>
+              @endforeach
+            </tbody>
+          </table>
+        </div>
+
+        {{-- Mobile Cards --}}
+        <div class="mobile-cards divide-y divide-slate-100 dark:divide-slate-800 md:hidden">
+          @foreach ($rows as $p)
+            <a href="{{ route('admin.pengajuan.show', $p->id) }}" class="p-4 flex flex-col gap-2 hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition-colors">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-xs text-slate-800 dark:text-slate-200">{{ $p->nomor_pengajuan }}</span>
+                <span class="badge {{ $p->status_badge_class }} text-[11px] px-2 py-0.5 rounded-full">{{ $p->status_label }}</span>
+              </div>
+              <p class="text-xs font-bold text-slate-900 dark:text-slate-100">{{ $p->mahasiswa->nama ?? '-' }} &bull; {{ $p->mahasiswa->nim ?? '-' }}</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">{{ $p->mahasiswa->program_studi ?? '-' }}</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                {{ $p->jenisSurat->nama ?? '-' }} &bull; {{ $p->created_at->translatedFormat('j F Y') }}
+                @if ($p->isLembarPersetujuan())
+                  <span class="text-emerald-700 dark:text-emerald-400 font-bold">(Draf Prasyarat SK)</span>
+                @endif
+              </p>
+            </a>
+          @endforeach
+        </div>
+
+        {{-- Pagination --}}
+        @if ($rows->hasPages())
+          <div class="p-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between flex-wrap gap-3 bg-slate-50/40 dark:bg-slate-800/30">
+            <div>
+              @if ($rows->onFirstPage())
+                <span class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 dark:text-slate-600 bg-slate-100 dark:bg-slate-800 cursor-not-allowed">&larr; Sebelumnya</span>
+              @else
+                <a href="{{ $rows->previousPageUrl() }}" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all active:scale-[0.97]">&larr; Sebelumnya</a>
+              @endif
+            </div>
+
+            <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Halaman {{ $rows->currentPage() }} dari {{ $rows->lastPage() }}</span>
+
+            <div>
+              @if ($rows->hasMorePages())
+                <a href="{{ $rows->nextPageUrl() }}" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all active:scale-[0.97]">Selanjutnya &rarr;</a>
+              @else
+                <span class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 dark:text-slate-600 bg-slate-100 dark:bg-slate-800 cursor-not-allowed">Selanjutnya &rarr;</span>
+              @endif
+            </div>
+          </div>
+        @endif
+      @endif
+    </div>
+  </div>
 </div>
 @endsection

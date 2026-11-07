@@ -95,8 +95,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/pengajuan/{id}/reupload-docusign', [LetterRequestController::class, 'reuploadDocusign'])->name('letter-request.reupload');
 });
 
-// Verifikasi Surat Publik (Scan QR Code)
+// Verifikasi Surat Publik (Scan QR Code & Cek Token)
 Route::get('/verifikasi/{kode}', [VerifikasiController::class, 'show'])->name('verifikasi');
+Route::post('/surat/cek-token', [VerifikasiController::class, 'cekToken'])->name('surat.cek-token');
 
 // 6. Mahasiswa Routes
 Route::middleware(['auth', 'role:MAHASISWA'])
@@ -108,6 +109,7 @@ Route::middleware(['auth', 'role:MAHASISWA'])
         Route::get('/pengajuan/buat', [MahasiswaPengajuanController::class, 'create'])->name('pengajuan.create');
         Route::post('/pengajuan', [MahasiswaPengajuanController::class, 'store'])->name('pengajuan.store');
         Route::get('/pengajuan/{id}', [MahasiswaPengajuanController::class, 'show'])->name('pengajuan.show');
+        Route::get('/pengajuan/{id}/cetak', [AdminSuratController::class, 'cetak'])->name('pengajuan.cetak');
         Route::get('/pengajuan/{id}/revisi', [MahasiswaPengajuanController::class, 'revisiForm'])->name('pengajuan.revisi');
         Route::post('/pengajuan/{id}/revisi', [MahasiswaPengajuanController::class, 'resubmit'])->name('pengajuan.resubmit');
         Route::get('/riwayat', [MahasiswaPengajuanController::class, 'riwayat'])->name('riwayat');

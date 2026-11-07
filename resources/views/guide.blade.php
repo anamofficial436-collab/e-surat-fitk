@@ -149,7 +149,7 @@
       <div class="gd-step-number">2</div>
       <div class="gd-step-content">
         <h3>Pilih Jenis Surat Yang Dibutuhkan</h3>
-        <p>Pada dasbor mahasiswa, klik tombol <strong>"Buat Pengajuan"</strong>. Sistem menyediakan 4 Layanan Utama Non-siCagur (Surat Izin Observasi Mata Kuliah, Surat SK Pembimbing Skripsi, Surat Keterangan Lulus / SKL, dan Surat Rekomendasi Beasiswa) serta 3 Lembar Persetujuan Khusus (Cuti, Mutasi, dan Aktif Kembali).</p>
+        <p>Pada dasbor mahasiswa, klik tombol <strong>"Buat Pengajuan"</strong>. Sistem menyediakan 4 Layanan Utama Non-siCagur (Surat Izin Observasi Mata Kuliah, Surat SK Pembimbing Skripsi, Surat Keterangan Lulus / SKL, dan Surat Rekomendasi Beasiswa) serta 3 Draf Prasyarat SK Khusus (Cuti, Mutasi, dan Aktif Kembali).</p>
       </div>
     </div>
 
@@ -167,12 +167,12 @@
       <div class="gd-step-number">4</div>
       <div class="gd-step-content">
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-          <h3 style="color:#065F46; margin-bottom:0;">Khusus Alur 3 Lembar Persetujuan (Cuti, Mutasi, Aktif)</h3>
+          <h3 style="color:#065F46; margin-bottom:0;">Khusus Alur 3 Draf Prasyarat SK (Cuti, Mutasi, Aktif)</h3>
           <span style="font-size:10.5px; font-weight:800; background:#D1FAE5; color:#065F46; padding:3px 10px; border-radius:999px;">DocuSign UIN SSC</span>
         </div>
-        <p>Mahasiswa mengunduh templat lembar persetujuan untuk ditandatangani via <strong>DocuSign UIN SSC</strong>. Setelah di-acc, lembar persetujuan tersebut dan berkas persyaratan diunggah kembali sebagai syarat pengajuan. Jika belum di-acc atau berkas tidak lengkap, sistem akan otomatis menolak pengajuan:</p>
+        <p>Mahasiswa mengunduh templat draf prasyarat SK untuk ditandatangani via <strong>DocuSign UIN SSC</strong>. Setelah di-acc, draf prasyarat SK tersebut dan berkas persyaratan diunggah kembali sebagai syarat pengajuan. Jika belum di-acc atau berkas tidak lengkap, sistem akan otomatis menolak pengajuan:</p>
         <ol class="gd-step-list">
-          <li>Unduh draf resmi lembar persetujuan melalui tombol <strong>"Unduh Draf (PDF)"</strong> pada katalog layanan.</li>
+          <li>Unduh draf resmi prasyarat SK melalui tombol <strong>"Unduh Draf (PDF)"</strong> pada katalog layanan.</li>
           <li>Kunjungi portal resmi <a href="https://docusign.uinssc.ac.id" target="_blank" rel="noopener" style="color:#065F46; font-weight:700; text-decoration:underline;">docusign.uinssc.ac.id</a> untuk meminta persetujuan tanda tangan digital Dosen PA dan Pimpinan Jurusan.</li>
           <li>Setelah di-acc lengkap, unggah file PDF yang telah ber-TTD DocuSign beserta seluruh berkas persyaratan ke formulir pengajuan di E-Surat FITK.</li>
         </ol>

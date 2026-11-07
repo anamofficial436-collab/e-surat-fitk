@@ -131,8 +131,8 @@
       <tr><td class="b-label">NIP</td><td class="b-titik">:</td><td>{{ $pejabat['nip'] }}</td></tr>
       <tr><td class="b-label">Pangkat/Gol</td><td class="b-titik">:</td><td>{{ $pejabat['pangkat'] }}</td></tr>
       <tr><td class="b-label">Jabatan</td><td class="b-titik">:</td><td>{{ $pejabat['jabatan'] }}</td></tr>
-      <tr><td class="b-label">Alamat Lembaga</td><td class="b-titik">:</td><td>{{ $pejabat['alamat'] }}</td></tr>
-      <tr><td class="b-label">Email</td><td class="b-titik">:</td><td>{{ $pejabat['email'] }}</td></tr>
+      <tr><td class="b-label">Alamat Lembaga</td><td class="b-titik">:</td><td>{{ $pejabat['alamat'] ?? '-' }}</td></tr>
+      <tr><td class="b-label">Email</td><td class="b-titik">:</td><td>{{ $pejabat['email'] ?? '-' }}</td></tr>
     </table>
 
     <p>memberi rekomendasi kepada mahasiswa berikut:</p>
@@ -158,8 +158,11 @@
     <div class="ttd-wrap">
       <div class="ttd">
         Cirebon, {{ $tglSurat }}<br>
-        {{ ($pengajuan->jenisSurat->penandatangan === 'DEKAN') ? 'Dekan,' : 'a.n. Dekan,<br>' . $pejabat['jabatan'] . ',' }}
+        {{ ($pengajuan->jenisSurat->penandatangan === 'DEKAN') ? 'Dekan Fakultas Ilmu Tarbiyah dan Keguruan,' : 'a.n. Dekan,<br>' . $pejabat['jabatan'] . ',' }}
         <div class="qr-box">{!! $qrSvg !!}</div>
+        <div style="font-size:7.5pt; font-family:'Courier New',Courier,monospace; color:#222; margin:2px 0 4px;">
+          Token : {{ $surat->token ?? $surat->qr_kode ?? '-' }}
+        </div>
         <b>{{ $pejabat['nama'] }}</b><br>
         NIP. {{ $pejabat['nip'] }}
       </div>
@@ -212,8 +215,11 @@
     <div class="ttd-wrap">
       <div class="ttd">
         Cirebon, {{ $tglSurat }}<br>
-        {{ ($pengajuan->jenisSurat->penandatangan === 'DEKAN') ? 'Dekan,' : 'a.n. Dekan,<br>' . $pejabat['jabatan'] . ',' }}
+        {{ ($pengajuan->jenisSurat->penandatangan === 'DEKAN') ? 'Dekan Fakultas Ilmu Tarbiyah dan Keguruan,' : 'a.n. Dekan,<br>' . $pejabat['jabatan'] . ',' }}
         <div class="qr-box">{!! $qrSvg !!}</div>
+        <div style="font-size:7.5pt; font-family:'Courier New',Courier,monospace; color:#222; margin:2px 0 4px;">
+          Token : {{ $surat->token ?? $surat->qr_kode ?? '-' }}
+        </div>
         <b>{{ $pejabat['nama'] }}</b><br>
         NIP. {{ $pejabat['nip'] }}
       </div>
@@ -280,6 +286,9 @@
         a.n. Dekan,<br>
         {{ $pejabat['jabatan'] }}
         <div class="qr-box">{!! $qrSvg !!}</div>
+        <div style="font-size:7.5pt; font-family:'Courier New',Courier,monospace; color:#222; margin:2px 0 4px;">
+          Token : {{ $surat->token ?? $surat->qr_kode ?? '-' }}
+        </div>
         <b>{{ $pejabat['nama'] }}</b>
       </div>
     </div>
@@ -354,6 +363,9 @@
         </table>
         a.n. Dekan<br>Wakil Dekan I,
         <div class="qr-box">{!! $qrSvg !!}</div>
+        <div style="font-size:7.5pt; font-family:'Courier New',Courier,monospace; color:#222; margin:2px 0 4px;">
+          Token : {{ $surat->token ?? $surat->qr_kode ?? '-' }}
+        </div>
         <b>{{ $pejabat['nama'] }}</b><br>
         NIP. {{ $pejabat['nip'] }}
       </div>
@@ -365,7 +377,6 @@
         <li>Ketua Jurusan {{ $prodi }};</li>
         <li>Pengelola Akademik Fakultas Ilmu Tarbiyah dan Keguruan.</li>
       </ol>
-      <i><b>Surat ini diproses melalui Aplikasi Layanan Akademik dan Kemahasiswaan Mahasiswa Fakultas Ilmu Tarbiyah dan Keguruan. Untuk penelusuran gunakan Token : {{ $surat->qr_kode }}<br>{{ $verifikasiUrl }}</b></i>
     </div>
 
 @else {{-- UMUM --}}
@@ -407,13 +418,20 @@
     <div class="ttd-wrap">
       <div class="ttd">
         Cirebon, {{ $tglSurat }}<br>
-        {{ $pejabat['jabatan'] }},
+        {{ ($pengajuan->jenisSurat->penandatangan === 'DEKAN' || str_contains(strtolower($pejabat['jabatan'] ?? ''), 'dekan')) ? 'Dekan Fakultas Ilmu Tarbiyah dan Keguruan,' : ($pejabat['jabatan'] . ',') }}
         <div class="qr-box">{!! $qrSvg !!}</div>
+        <div style="font-size:7.5pt; font-family:'Courier New',Courier,monospace; color:#222; margin:2px 0 4px;">
+          Token : {{ $surat->token ?? $surat->qr_kode ?? '-' }}
+        </div>
         <b>{{ $pejabat['nama'] }}</b><br>
         NIP. {{ $pejabat['nip'] }}
       </div>
     </div>
 @endif
+  
+  <div class="catatan-token-bawah" style="margin-top: 14px; padding-top: 6px; border-top: 0.5px solid #bbb; font-size: 7.5pt; font-style: italic; color: #444; font-family: 'Times New Roman', Times, serif; line-height: 1.35;">
+    Surat ini diproses melalui Aplikasi Layanan Akademik dan Kemahasiswaan Mahasiswa Fakultas Ilmu Tarbiyah dan Keguruan. Untuk penelusuran gunakan Token : <span style="font-family: 'Courier New', Courier, monospace; font-weight: bold; font-style: normal;">{{ $surat->token ?? $surat->qr_kode ?? '-' }}</span>
+  </div>
   </div>
 
 @if ($perluLampiran)

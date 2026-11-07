@@ -6,177 +6,266 @@
   $adminRoleBadge = $user && $user->isSuperAdmin() ? 'SUPER ADMIN' : 'ADMIN / TU';
   $badgeStyle = $user && $user->isSuperAdmin()
     ? 'background:#fef3c7; color:#92400e; border:1px solid #fde68a;'
-    : 'background:#eff6ff; color:#1e40af; border:1px solid #dbeafe;';
+    : 'background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0;';
   $perluTindakan = $stats['perlu_tindakan'] ?? (($stats['baru'] ?? 0) + ($stats['verifikasi'] ?? 0));
 @endphp
 
-<div class="flex items-center justify-between mb-4" style="flex-wrap:wrap; gap:16px;">
-  <div>
-    <div class="flex items-center gap-2" style="margin-bottom:4px;">
-      <h1 style="font-size:22px; margin:0;">Dashboard Admin</h1>
-      <span class="badge" style="{{ $badgeStyle }} font-weight:700; font-size:11px; letter-spacing:0.04em;">{{ $adminRoleBadge }}</span>
-    </div>
-    <p class="text-muted" style="margin:0; font-size:13.5px;">Ringkasan aktivitas dan pemantauan permohonan surat masuk.</p>
-  </div>
-</div>
+<style>
+  /* Shimmer Animation */
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+  .animate-shimmer {
+    background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+  }
+  .dark .animate-shimmer {
+    background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%);
+    background-size: 200% 100%;
+  }
+</style>
 
-<!-- 4 KPI Metric Cards Utama -->
-<div class="stat-grid admin" style="margin-bottom:24px;">
-  <!-- 1. Total Pengajuan -->
-  <div class="card stat-card" style="padding:20px; border-radius:14px; background:#ffffff; border:1px solid #e2e8f0;">
-    <div class="stat-icon info" style="width:48px; height:48px; border-radius:12px; background:#eff6ff; color:#2563eb;">
-      <x-icon name="file" :size="22" />
-    </div>
-    <div style="min-width:0; flex:1;">
-      <p class="stat-value" style="font-size:26px; font-weight:700; color:#0f172a; margin:0; line-height:1.2;">{{ $stats['total'] }}</p>
-      <p class="stat-label" style="font-size:13px; font-weight:600; color:#334155; margin:3px 0 0;">{{ __('Total Pengajuan') }}</p>
-      <p style="font-size:11.5px; color:#64748b; margin:2px 0 0;">Akumulasi permohonan surat</p>
-    </div>
-  </div>
-
-  <!-- 2. Perlu Tindakan (Baru + Sedang Diverifikasi) -->
-  <div class="card stat-card" style="padding:20px; border-radius:14px; background:#ffffff; border:1px solid #e2e8f0;">
-    <div class="stat-icon purple" style="width:48px; height:48px; border-radius:12px; background:#eef2ff; color:#4f46e5;">
-      <x-icon name="inbox" :size="22" />
-    </div>
-    <div style="min-width:0; flex:1;">
-      <p class="stat-value" style="font-size:26px; font-weight:700; color:#0f172a; margin:0; line-height:1.2;">{{ $perluTindakan }}</p>
-      <p class="stat-label" style="font-size:13px; font-weight:600; color:#334155; margin:3px 0 0;">{{ __('Perlu Tindakan') }}</p>
-      <p style="font-size:11.5px; color:#64748b; margin:2px 0 0;">{{ $stats['baru'] }} baru · {{ $stats['verifikasi'] }} verifikasi</p>
-    </div>
-  </div>
-
-  <!-- 3. Perlu Revisi (Amber Indicator) -->
-  <div class="card stat-card" style="padding:20px; border-radius:14px; background:#ffffff; border:1px solid #fed7aa;">
-    <div class="stat-icon warning" style="width:48px; height:48px; border-radius:12px; background:#fff7ed; color:#ea580c;">
-      <x-icon name="alert" :size="22" />
-    </div>
-    <div style="min-width:0; flex:1;">
-      <p class="stat-value" style="font-size:26px; font-weight:700; color:#9a3412; margin:0; line-height:1.2;">{{ $stats['revisi'] }}</p>
-      <p class="stat-label" style="font-size:13px; font-weight:600; color:#9a3412; margin:3px 0 0;">{{ __('Perlu Revisi') }}</p>
-      <p style="font-size:11.5px; color:#c2410c; margin:2px 0 0;">Menunggu perbaikan berkas</p>
-    </div>
-  </div>
-
-  <!-- 4. Surat Diterbitkan / Selesai (Emerald Indicator) -->
-  <div class="card stat-card" style="padding:20px; border-radius:14px; background:#ffffff; border:1px solid #bbf7d0;">
-    <div class="stat-icon success" style="width:48px; height:48px; border-radius:12px; background:#ecfdf5; color:#059669;">
-      <x-icon name="check-circle" :size="22" />
-    </div>
-    <div style="min-width:0; flex:1;">
-      <p class="stat-value" style="font-size:26px; font-weight:700; color:#065f46; margin:0; line-height:1.2;">{{ $stats['selesai'] }}</p>
-      <p class="stat-label" style="font-size:13px; font-weight:600; color:#065f46; margin:3px 0 0;">{{ __('Surat Diterbitkan') }} / {{ __('Selesai') }}</p>
-      <p style="font-size:11.5px; color:#047857; margin:2px 0 0;">Surat resmi siap diunduh</p>
-    </div>
-  </div>
-</div>
-
-<!-- Tabel Pengajuan Terbaru (Recent Activity) -->
-<div class="card p-0" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; overflow:hidden;">
-  <div class="card-header" style="padding:20px 24px; margin-bottom:0; border-bottom:1px solid #f1f5f9;">
+<div class="space-y-6 animate-fade-in">
+  {{-- Header --}}
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 animate-fade-in-up">
     <div>
-      <span class="card-title" style="font-size:16px; font-weight:600; color:#0f172a; display:flex; align-items:center; gap:8px;">
-        <x-icon name="history" :size="18" /> Pengajuan Terbaru (Recent Activity)
-      </span>
-      <p class="text-muted" style="margin:4px 0 0; font-size:12.5px;">Permohonan surat yang baru saja masuk dan membutuhkan pemrosesan.</p>
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <h1 class="text-2xl font-black text-slate-900 dark:text-slate-100 tracking-tight font-['Plus_Jakarta_Sans',sans-serif]">
+          Dashboard Administrasi
+        </h1>
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold tracking-wider shadow-xs" style="{{ $badgeStyle }}">
+          {{ $adminRoleBadge }}
+        </span>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+        Ringkasan aktivitas dan pemantauan permohonan surat masuk secara real-time.
+      </p>
     </div>
-    <a href="{{ route('admin.pengajuan.index') }}" class="btn btn-outline btn-sm" style="border-radius:8px; font-weight:500;">
-      Lihat Semua Pengajuan <x-icon name="arrow-right" :size="13" />
-    </a>
+
+    <div class="flex items-center gap-3">
+      <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold shadow-xs">
+        <x-icon name="calendar" :size="14" />
+        <span>{{ \Carbon\Carbon::now()->translatedFormat('l, d M Y') }}</span>
+      </div>
+      <a href="{{ route('admin.pengajuan.index') }}" 
+         class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm hover:shadow-md transition-all duration-150 transform active:scale-[0.97]">
+        <x-icon name="inbox" :size="15" />
+        <span>Kelola Surat</span>
+      </a>
+    </div>
   </div>
 
-  @if ($terbaru->isEmpty())
-    <div class="empty-state" style="padding:48px 20px;">
-      <div class="icon-wrap"><x-icon name="inbox" :size="24" /></div>
-      <p class="title" style="font-weight:600;">Belum ada pengajuan masuk</p>
-      <p class="desc" style="font-size:13px; color:#64748b;">Pengajuan surat baru dari mahasiswa akan muncul di sini.</p>
+  {{-- 4 KPI Metric Cards --}}
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    {{-- 1. Total Pengajuan --}}
+    <div class="group relative overflow-hidden rounded-2xl bg-white dark:bg-slate-900 p-5 border border-slate-200/80 dark:border-slate-800 shadow-xs dashboard-card-hover animate-fade-in-up delay-75 hover:border-blue-300 dark:hover:border-blue-800">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ __('Total Pengajuan') }}</p>
+          <h3 class="text-3xl font-black text-slate-900 dark:text-slate-100 mt-1 tracking-tight">{{ $stats['total'] }}</h3>
+          <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">Akumulasi permohonan</p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-100 dark:border-blue-900/60 group-hover:scale-110 transition-transform duration-300">
+          <x-icon name="file" :size="24" />
+        </div>
+      </div>
+      <div class="mt-3 h-1 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+        <div class="h-full bg-blue-500 rounded-full" style="width: {{ min(100, max(15, $stats['total'] * 5)) }}%"></div>
+      </div>
     </div>
-  @else
-    <div class="table-responsive has-mobile-cards overflow-x-auto" style="overflow-x:auto; -webkit-overflow-scrolling:touch; width:100%;">
-      <table style="min-width:620px;">
-        <thead>
-          <tr>
-            <th style="padding:14px 24px;">Mahasiswa</th>
-            <th style="padding:14px 20px;">Jenis Surat</th>
-            <th style="padding:14px 20px;">Tanggal Pengajuan</th>
-            <th style="padding:14px 20px;">Status</th>
-            <th style="padding:14px 24px; text-align:right;">Aksi</th>
-          </tr>
-        </thead>
-        <tbody>
+
+    {{-- 2. Perlu Tindakan --}}
+    <div class="group relative overflow-hidden rounded-2xl bg-white dark:bg-slate-900 p-5 border border-slate-200/80 dark:border-slate-800 shadow-xs dashboard-card-hover animate-fade-in-up delay-150 hover:border-indigo-300 dark:hover:border-indigo-800">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ __('Perlu Tindakan') }}</p>
+          <h3 class="text-3xl font-black text-slate-900 dark:text-slate-100 mt-1 tracking-tight">{{ $perluTindakan }}</h3>
+          <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">{{ $stats['baru'] }} baru &bull; {{ $stats['verifikasi'] }} verifikasi</p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-100 dark:border-indigo-900/60 group-hover:scale-110 transition-transform duration-300">
+          <x-icon name="inbox" :size="24" />
+        </div>
+      </div>
+      <div class="mt-3 h-1 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+        <div class="h-full bg-indigo-500 rounded-full" style="width: {{ min(100, max(15, $perluTindakan * 15)) }}%"></div>
+      </div>
+    </div>
+
+    {{-- 3. Perlu Revisi --}}
+    <div class="group relative overflow-hidden rounded-2xl bg-white dark:bg-slate-900 p-5 border border-slate-200/80 dark:border-slate-800 shadow-xs dashboard-card-hover animate-fade-in-up delay-200 hover:border-amber-300 dark:hover:border-amber-800">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400 font-bold">{{ __('Perlu Revisi') }}</p>
+          <h3 class="text-3xl font-black text-amber-600 dark:text-amber-400 mt-1 tracking-tight">{{ $stats['revisi'] }}</h3>
+          <p class="text-xs text-amber-600/80 dark:text-amber-500 mt-1">Menunggu perbaikan</p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center border border-amber-200 dark:border-amber-800 group-hover:scale-110 transition-transform duration-300">
+          <x-icon name="alert" :size="24" />
+        </div>
+      </div>
+      <div class="mt-3 h-1 w-full bg-amber-100 dark:bg-slate-800 rounded-full overflow-hidden">
+        <div class="h-full bg-amber-500 rounded-full" style="width: {{ min(100, max(15, $stats['revisi'] * 20)) }}%"></div>
+      </div>
+    </div>
+
+    {{-- 4. Surat Diterbitkan / Selesai --}}
+    <div class="group relative overflow-hidden rounded-2xl bg-white dark:bg-slate-900 p-5 border border-slate-200/80 dark:border-slate-800 shadow-xs dashboard-card-hover animate-fade-in-up delay-250 hover:border-emerald-300 dark:hover:border-emerald-800">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 font-bold">{{ __('Surat Diterbitkan') }}</p>
+          <h3 class="text-3xl font-black text-emerald-600 dark:text-emerald-400 mt-1 tracking-tight">{{ $stats['selesai'] }}</h3>
+          <p class="text-xs text-emerald-600/80 dark:text-emerald-500 mt-1">Telah diterbitkan & sah</p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-200 dark:border-emerald-800 group-hover:scale-110 transition-transform duration-300">
+          <x-icon name="check-circle" :size="24" />
+        </div>
+      </div>
+      <div class="mt-3 h-1 w-full bg-emerald-100 dark:bg-slate-800 rounded-full overflow-hidden">
+        <div class="h-full bg-emerald-600 rounded-full" style="width: {{ min(100, max(15, $stats['selesai'] * 10)) }}%"></div>
+      </div>
+    </div>
+  </div>
+
+  {{-- Tabel Pengajuan Terbaru with Alpine.js Shimmer Loader --}}
+  <div x-data="{ loading: true }" x-init="setTimeout(() => loading = false, 500)" class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden animate-fade-in-up delay-300">
+    {{-- Card Header --}}
+    <div class="p-5 md:px-6 md:py-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between flex-wrap gap-4 bg-slate-50/60 dark:bg-slate-900/60">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center border border-emerald-200/60 dark:border-emerald-800">
+          <x-icon name="history" :size="18" />
+        </div>
+        <div>
+          <h2 class="text-base font-bold text-slate-900 dark:text-slate-100 tracking-tight">Pengajuan Terbaru (Recent Activity)</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Permohonan surat yang baru saja masuk dan memerlukan verifikasi</p>
+        </div>
+      </div>
+      <a href="{{ route('admin.pengajuan.index') }}" 
+         class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900 transition-all duration-150 active:scale-[0.97]">
+        <span>Lihat Semua Pengajuan</span>
+        <x-icon name="arrow-right" :size="12" />
+      </a>
+    </div>
+
+    {{-- Shimmer Loader --}}
+    <div x-show="loading" class="p-6 space-y-4">
+      <div class="grid grid-cols-5 gap-4 py-3 border-b border-slate-100 dark:border-slate-800">
+        <div class="h-4 rounded animate-shimmer col-span-2"></div>
+        <div class="h-4 rounded animate-shimmer"></div>
+        <div class="h-4 rounded animate-shimmer"></div>
+        <div class="h-4 rounded animate-shimmer"></div>
+      </div>
+      <div class="grid grid-cols-5 gap-4 py-3 border-b border-slate-100 dark:border-slate-800">
+        <div class="h-4 rounded animate-shimmer col-span-2"></div>
+        <div class="h-4 rounded animate-shimmer"></div>
+        <div class="h-4 rounded animate-shimmer"></div>
+        <div class="h-4 rounded animate-shimmer"></div>
+      </div>
+    </div>
+
+    {{-- Actual Table Content --}}
+    <div x-show="!loading" x-cloak>
+      @if ($terbaru->isEmpty())
+        <div class="text-center py-12 px-6">
+          <div class="w-16 h-16 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center mx-auto text-slate-400 mb-3 shadow-inner">
+            <x-icon name="inbox" :size="28" />
+          </div>
+          <h3 class="text-base font-bold text-slate-800 dark:text-slate-200">Belum ada pengajuan masuk</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto mt-1">Pengajuan surat baru dari mahasiswa akan muncul di sini.</p>
+        </div>
+      @else
+        <div class="table-responsive has-mobile-cards overflow-x-auto w-full">
+          <table class="w-full text-left border-collapse" style="min-width:640px;">
+            <thead>
+              <tr class="border-b border-slate-100 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/40 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <th class="py-3.5 px-6">Mahasiswa</th>
+                <th class="py-3.5 px-5">Jenis Surat</th>
+                <th class="py-3.5 px-5">Tanggal Pengajuan</th>
+                <th class="py-3.5 px-5">Status</th>
+                <th class="py-3.5 px-6 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+              @foreach ($terbaru as $p)
+                @php
+                  $mhsNama = $p->mahasiswa->nama ?? '-';
+                  $mhsNim = $p->mahasiswa->nim ?? '-';
+                  $initial = strtoupper(substr($mhsNama, 0, 1));
+                @endphp
+                <tr class="table-row-hover transition-colors duration-150">
+                  <td class="py-4 px-6">
+                    <div class="flex items-center gap-3">
+                      <div class="w-9 h-9 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 font-bold text-xs flex items-center justify-center border border-emerald-200/80 dark:border-emerald-800 shadow-xs flex-shrink-0">
+                        {{ $initial }}
+                      </div>
+                      <div class="min-w-0">
+                        <p class="font-bold text-slate-900 dark:text-slate-100 tracking-tight leading-snug">{{ $mhsNama }}</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">{{ $mhsNim }}</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-4 px-5">
+                    <span class="font-semibold text-slate-800 dark:text-slate-200">{{ $p->jenisSurat->nama ?? '-' }}</span>
+                    @if ($p->isLembarPersetujuan())
+                      <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 block w-max mt-1">
+                        Draf Prasyarat SK (Syarat SK)
+                      </span>
+                    @endif
+                    <span class="block text-xs text-slate-400 dark:text-slate-500 mt-0.5">{{ $p->nomor_pengajuan }}</span>
+                  </td>
+                  <td class="py-4 px-5 text-slate-600 dark:text-slate-400 text-xs">
+                    <span class="font-medium text-slate-700 dark:text-slate-300">{{ $p->created_at->translatedFormat('d M Y') }}</span>
+                    <span class="block text-[11px] text-slate-400 dark:text-slate-500">{{ $p->created_at->format('H:i') }} WIB</span>
+                  </td>
+                  <td class="py-4 px-5">
+                    <span class="badge {{ $p->status_badge_class }} text-xs font-semibold px-2.5 py-1 rounded-full">
+                      {{ $p->status_label }}
+                    </span>
+                  </td>
+                  <td class="py-4 px-6 text-right">
+                    <a href="{{ route('admin.pengajuan.show', $p->id) }}" 
+                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 shadow-xs transition-all duration-150 active:scale-[0.97]">
+                      <span>Detail</span>
+                      <x-icon name="arrow-right" :size="12" />
+                    </a>
+                  </td>
+                </tr>
+              @endforeach
+            </tbody>
+          </table>
+        </div>
+
+        {{-- Mobile Cards --}}
+        <div class="mobile-cards divide-y divide-slate-100 dark:divide-slate-800 md:hidden">
           @foreach ($terbaru as $p)
-            @php
-              $mhsNama = $p->mahasiswa->nama ?? '-';
-              $mhsNim = $p->mahasiswa->nim ?? '-';
-              $initial = strtoupper(substr($mhsNama, 0, 1));
-            @endphp
-            <tr>
-              <td style="padding:14px 24px;">
-                <div style="display:flex; align-items:center; gap:12px;">
-                  <div style="width:36px; height:36px; border-radius:999px; background:#eff6ff; color:#2563eb; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; flex-shrink:0; border:1px solid #dbeafe;">
-                    {{ $initial }}
-                  </div>
-                  <div style="min-width:0;">
-                    <p style="margin:0; font-weight:600; font-size:13.5px; color:#0f172a;">{{ $mhsNama }}</p>
-                    <p style="margin:2px 0 0; font-size:12px; color:#64748b;">{{ $mhsNim }}</p>
-                  </div>
-                </div>
-              </td>
-              <td style="padding:14px 20px;">
-                <span style="font-weight:500; color:#1e293b; font-size:13px;">{{ $p->jenisSurat->nama ?? '-' }}</span>
-                @if ($p->isLembarPersetujuan())
-                  <span class="badge" style="background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; font-size:10px; font-weight:600; margin-top:2px; display:inline-block;">
-                    Lembar Persetujuan (Syarat SK)
-                  </span>
-                @endif
-                <span style="display:block; font-size:11.5px; color:#94a3b8; margin-top:2px;">{{ $p->nomor_pengajuan }}</span>
-              </td>
-              <td style="padding:14px 20px; color:#64748b; font-size:13px;">
-                {{ $p->created_at->translatedFormat('d M Y') }}
-                <span style="display:block; font-size:11.5px; color:#94a3b8;">{{ $p->created_at->format('H:i') }} WIB</span>
-              </td>
-              <td style="padding:14px 20px;">
-                <span class="badge {{ $p->status_badge_class }}" style="font-size:11.5px; padding:4px 10px;">
+            <div class="p-4 flex flex-col gap-2.5 hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition-colors">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-xs text-slate-700 dark:text-slate-300">{{ $p->nomor_pengajuan }}</span>
+                <span class="badge {{ $p->status_badge_class }} text-[11px] px-2 py-0.5 rounded-full">
                   {{ $p->status_label }}
                 </span>
-              </td>
-              <td style="padding:14px 24px; text-align:right;">
-                <a href="{{ route('admin.pengajuan.show', $p->id) }}" class="btn btn-sm btn-outline" style="border-radius:6px; font-weight:500;">
-                  Detail <x-icon name="arrow-right" :size="13" />
+              </div>
+              <div>
+                <p class="font-bold text-sm text-slate-900 dark:text-slate-100">{{ $p->mahasiswa->nama ?? '-' }}</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400">{{ $p->mahasiswa->nim ?? '-' }} &bull; {{ $p->mahasiswa->program_studi ?? '-' }}</p>
+              </div>
+              <div class="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-100 dark:border-slate-800">
+                <span class="truncate">{{ $p->jenisSurat->nama ?? '-' }}</span>
+                <span class="text-slate-400 flex-shrink-0">{{ $p->created_at->translatedFormat('d M Y') }}</span>
+              </div>
+              <div class="pt-2">
+                <a href="{{ route('admin.pengajuan.show', $p->id) }}" 
+                   class="inline-flex items-center justify-center gap-1.5 w-full py-2 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 transition-all active:scale-[0.97]">
+                  <span>Lihat Detail &amp; Verifikasi</span>
+                  <x-icon name="arrow-right" :size="12" />
                 </a>
-              </td>
-            </tr>
+              </div>
+            </div>
           @endforeach
-        </tbody>
-      </table>
-    </div>
-
-    <!-- Tampilan Alternatif Mobile Cards (Layar Ponsel / HP) -->
-    <div class="mobile-cards">
-      @foreach ($terbaru as $p)
-        <div class="list-row" style="display:flex; flex-direction:column; align-items:stretch; gap:8px; padding:14px 16px; border-bottom:1px solid #f1f5f9;">
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-            <span style="font-weight:600; font-size:13px; color:#0f172a;">{{ $p->nomor_pengajuan }}</span>
-            <span class="badge {{ $p->status_badge_class }}" style="font-size:11px;">{{ $p->status_label }}</span>
-          </div>
-          <div>
-            <p style="margin:0; font-weight:600; font-size:13.5px; color:#0f172a;">{{ $p->mahasiswa->nama ?? '-' }}</p>
-            <p class="text-muted" style="margin:2px 0 0; font-size:12px;">{{ $p->mahasiswa->nim ?? '-' }} · {{ $p->mahasiswa->program_studi ?? '-' }}</p>
-          </div>
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-top:2px;">
-            <p class="text-muted" style="margin:0; font-size:12px;">
-              {{ $p->jenisSurat->nama ?? '-' }}
-            </p>
-            <span style="font-size:11px; color:#94a3b8; flex-shrink:0;">{{ $p->created_at->translatedFormat('d M Y') }}</span>
-          </div>
-          <div style="margin-top:6px;">
-            <a href="{{ route('admin.pengajuan.show', $p->id) }}" class="btn btn-sm btn-outline" style="width:100%; justify-content:center; border-radius:6px;">
-              Lihat Detail & Verifikasi <x-icon name="arrow-right" :size="13" />
-            </a>
-          </div>
         </div>
-      @endforeach
+      @endif
     </div>
-  @endif
+  </div>
 </div>
 @endsection
