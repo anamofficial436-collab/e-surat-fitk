@@ -56,6 +56,9 @@
       <dt class="text-slate-500 dark:text-slate-400 font-medium text-xs sm:text-sm">Program Studi</dt>
       <dd class="m-0 text-slate-800 dark:text-slate-200 font-medium">{{ $mahasiswa->program_studi }}</dd>
 
+      <dt class="text-slate-500 dark:text-slate-400 font-medium text-xs sm:text-sm">Semester</dt>
+      <dd class="m-0 text-slate-800 dark:text-slate-200 font-medium">Semester {{ $mahasiswa->semester ?? '1' }} (Angkatan {{ $mahasiswa->tahun_masuk ?? '-' }})</dd>
+
       <dt class="text-slate-500 dark:text-slate-400 font-medium text-xs sm:text-sm">Fakultas</dt>
       <dd class="m-0 text-slate-800 dark:text-slate-200">{{ $mahasiswa->fakultas }}</dd>
 

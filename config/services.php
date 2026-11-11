@@ -49,6 +49,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Bridge API v2 SSO Portal Kampus (eCampuz UIN SSC)
+    |--------------------------------------------------------------------------
+    | Integrasi SSO Bridge API v2 Portal Kampus (Auth & Profil).
+    | Endpoint:
+    |   - POST /api/v2/portal/login
+    |   - GET  /api/v2/profil
+    |   - POST /api/v2/logout
+    */
+    'bridge_sso' => [
+        'base_url' => env('BRIDGE_SSO_BASE_URL', 'https://bridge.uinssc.ac.id'),
+        'timeout'  => (int) env('BRIDGE_SSO_TIMEOUT', 10),
+        'mock'     => (bool) env('BRIDGE_SSO_MOCK', false),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Bridge API Portal Akademik (Autentikasi SSO via NIM)
     |--------------------------------------------------------------------------
     | Konfigurasi endpoint dan token untuk integrasi SSO Bridge API Pustikom.
@@ -61,10 +77,10 @@ return [
     | Panduan pengisian .env terlampir di bagian bawah file .env.example
     */
     'bridge_api' => [
-        'enabled'  => env('BRIDGE_API_ENABLED', false),
-        'url'      => env('BRIDGE_API_URL', ''),
+        'enabled'  => env('BRIDGE_API_ENABLED', true),
+        'url'      => env('BRIDGE_API_URL', 'https://bridge.uinssc.ac.id'),
         'token'    => env('BRIDGE_API_TOKEN', ''),
-        'timeout'  => (int) env('BRIDGE_API_TIMEOUT', 8),
+        'timeout'  => (int) env('BRIDGE_API_TIMEOUT', 10),
     ],
 
     /*

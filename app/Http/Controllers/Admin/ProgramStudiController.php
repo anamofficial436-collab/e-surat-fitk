@@ -11,6 +11,11 @@ class ProgramStudiController extends Controller
     public function index()
     {
         $prodiList = ProgramStudi::withCount('mahasiswa')
+            ->with(['mahasiswa' => function($q) {
+                $q->select('id', 'nim', 'nama_lengkap', 'prodi_id', 'semester', 'nomor_hp')
+                    ->orderByRaw('CAST(semester AS UNSIGNED) ASC')
+                    ->orderBy('nama_lengkap', 'asc');
+            }])
             ->orderBy('aktif', 'desc')
             ->orderBy('nama', 'asc')
             ->get();

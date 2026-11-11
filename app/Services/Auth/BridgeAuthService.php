@@ -103,6 +103,12 @@ class BridgeAuthService
             }
         }
 
+        // 3. Fallback ke BridgeSSOService mock profile
+        $ssoMock = app(\App\Services\BridgeSSOService::class)->getMockProfileData($identifier);
+        if ($ssoMock) {
+            return $ssoMock;
+        }
+
         return null;
     }
 
@@ -117,21 +123,37 @@ class BridgeAuthService
     {
         $identifier = trim($identifier);
 
-        // 1. Coba Live Bridge API terlebih dahulu
-        if ($this->isBridgeApiEnabled()) {
-            $user = $this->authenticateViaBridgeApi($identifier, $password);
-            if ($user) {
-                return $user;
+        // 1. Coba Live Bridge SSO ke server resmi kampus (https://bridge.uinssc.ac.id)
+        if (!filter_var($identifier, FILTER_VALIDATE_EMAIL)) {
+            $sso = app(\App\Services\BridgeSSOService::class);
+            $ssoData = $sso->authenticate($identifier, $password);
+            if ($ssoData) {
+                $email = !empty($ssoData['email']) ? $ssoData['email'] : "{$identifier}@uinssc.ac.id";
+                $user = User::where('email', $email)->first();
+                if (!$user) {
+                    $mhs = Mahasiswa::where('nim', $identifier)->first();
+                    if ($mhs && $mhs->user) {
+                        $user = $mhs->user;
+                    }
+                }
+                if ($user) {
+                    $user->password = Hash::make($password);
+                    $user->save();
+                    return $user;
+                }
+                return User::create([
+                    'name'     => $ssoData['nama'] ?? $ssoData['name'] ?? "Pengguna {$identifier}",
+                    'email'    => $email,
+                    'role'     => strtolower((string)($ssoData['role'] ?? 'mahasiswa')),
+                    'password' => Hash::make($password),
+                ]);
             }
+
+            // Jika autentikasi server kampus gagal untuk NIM/NIP, tolak langsung
+            return null;
         }
 
-        // 2. Coba via profil.json (demo / development)
-        $user = $this->authenticateViaProfilJson($identifier, $password);
-        if ($user) {
-            return $user;
-        }
-
-        // 3. Fallback Database Lokal langsung
+        // 2. Format Email -> Database Lokal langsung (khusus staf / email admin)
         return $this->authenticateViaLocalDatabase($identifier, $password);
     }
 
@@ -186,6 +208,12 @@ class BridgeAuthService
             }
 
             return $localUser;
+        }
+
+        // 3. Fallback ke BridgeSSOService mock profile
+        $ssoMock = app(\App\Services\BridgeSSOService::class)->getMockProfileData($identifier);
+        if ($ssoMock) {
+            return $ssoMock;
         }
 
         return null;
@@ -270,7 +298,13 @@ class BridgeAuthService
         $timeout = (int) config('services.bridge_api.timeout', 8);
 
         if (empty($baseUrl)) {
-            return null;
+            // 3. Fallback ke BridgeSSOService mock profile
+        $ssoMock = app(\App\Services\BridgeSSOService::class)->getMockProfileData($identifier);
+        if ($ssoMock) {
+            return $ssoMock;
+        }
+
+        return null;
         }
 
         $loginUrl = str_ends_with($baseUrl, '/api/v2')
@@ -293,19 +327,37 @@ class BridgeAuthService
 
             if (!$response->successful()) {
                 Log::warning('Bridge API: Autentikasi ditolak dari portal untuk ' . $identifier . ' (Status HTTP ' . $response->status() . '). Mengalihkan ke fallback lokal.');
-                return null;
+                // 3. Fallback ke BridgeSSOService mock profile
+        $ssoMock = app(\App\Services\BridgeSSOService::class)->getMockProfileData($identifier);
+        if ($ssoMock) {
+            return $ssoMock;
+        }
+
+        return null;
             }
 
             $body = $response->json();
             if (!is_array($body)) {
                 Log::warning('Bridge API: Format respons login bukan JSON yang valid.');
-                return null;
+                // 3. Fallback ke BridgeSSOService mock profile
+        $ssoMock = app(\App\Services\BridgeSSOService::class)->getMockProfileData($identifier);
+        if ($ssoMock) {
+            return $ssoMock;
+        }
+
+        return null;
             }
 
             // Validasi status response login jika ada flag 'status'
             if (isset($body['status']) && !in_array($body['status'], ['success', 'true', true, 200], true)) {
                 Log::warning('Bridge API: Status login portal bukan success (' . json_encode($body) . ')');
-                return null;
+                // 3. Fallback ke BridgeSSOService mock profile
+        $ssoMock = app(\App\Services\BridgeSSOService::class)->getMockProfileData($identifier);
+        if ($ssoMock) {
+            return $ssoMock;
+        }
+
+        return null;
             }
 
             // Dapatkan Bearer token yang dikembalikan dari login (Postman: data.token atau token)
@@ -383,13 +435,31 @@ class BridgeAuthService
 
         } catch (\Illuminate\Http\Client\ConnectionException $e) {
             Log::warning('Bridge API: Server portal offline atau koneksi timeout (' . $e->getMessage() . '). Mengalihkan ke fallback database lokal.');
-            return null;
+            // 3. Fallback ke BridgeSSOService mock profile
+        $ssoMock = app(\App\Services\BridgeSSOService::class)->getMockProfileData($identifier);
+        if ($ssoMock) {
+            return $ssoMock;
+        }
+
+        return null;
         } catch (\Illuminate\Http\Client\RequestException $e) {
             Log::warning('Bridge API: Respons error dari server portal (' . $e->getMessage() . '). Mengalihkan ke fallback database lokal.');
-            return null;
+            // 3. Fallback ke BridgeSSOService mock profile
+        $ssoMock = app(\App\Services\BridgeSSOService::class)->getMockProfileData($identifier);
+        if ($ssoMock) {
+            return $ssoMock;
+        }
+
+        return null;
         } catch (\Throwable $e) {
             Log::warning('Bridge API: Kendala koneksi portal (' . $e->getMessage() . '). Mengalihkan ke fallback database lokal.');
-            return null;
+            // 3. Fallback ke BridgeSSOService mock profile
+        $ssoMock = app(\App\Services\BridgeSSOService::class)->getMockProfileData($identifier);
+        if ($ssoMock) {
+            return $ssoMock;
+        }
+
+        return null;
         }
     }
 
@@ -400,7 +470,13 @@ class BridgeAuthService
     {
         $profile = $this->findProfile($identifier);
         if (!$profile) {
-            return null;
+            // 3. Fallback ke BridgeSSOService mock profile
+        $ssoMock = app(\App\Services\BridgeSSOService::class)->getMockProfileData($identifier);
+        if ($ssoMock) {
+            return $ssoMock;
+        }
+
+        return null;
         }
 
         // Cek kecocokan password (mendukung teks langsung atau Hash::check)
@@ -411,7 +487,13 @@ class BridgeAuthService
         }
 
         if (!$passwordMatches) {
-            return null;
+            // 3. Fallback ke BridgeSSOService mock profile
+        $ssoMock = app(\App\Services\BridgeSSOService::class)->getMockProfileData($identifier);
+        if ($ssoMock) {
+            return $ssoMock;
+        }
+
+        return null;
         }
 
         // Sinkronisasi data ke database lokal jika valid

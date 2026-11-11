@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Services\Auth\BridgeAuthService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 /**
@@ -46,14 +47,21 @@ class BridgeApiController extends Controller
             ], 401);
         }
 
-        // Buat dummy/sanctum token
+        // Buat token autentikasi API
         $token = 'bridge_token_' . Str::random(40);
         $profile = $this->bridgeAuthService->findProfile($username) ?? [
             'username' => $user->email,
+            'nim'      => $username,
             'email'    => $user->email,
             'name'     => $user->name,
+            'nama'     => $user->name,
             'role'     => $user->role,
         ];
+
+        // Simpan sesi profil berdasarkan token untuk dipanggil endpoint /api/v2/profil
+        try {
+            Cache::put('bridge_session_' . $token, $profile, now()->addHours(2));
+        } catch (\Throwable) {}
 
         return response()->json([
             'status'  => 'success',
@@ -64,6 +72,7 @@ class BridgeApiController extends Controller
                 'user'  => [
                     'id'       => $user->id,
                     'name'     => $user->name,
+                    'nama'     => $user->name,
                     'email'    => $user->email,
                     'role'     => $user->role,
                     'profile'  => $profile,
@@ -77,6 +86,23 @@ class BridgeApiController extends Controller
      */
     public function profil(Request $request): JsonResponse
     {
+        $bearer = $request->bearerToken();
+        $cachedProfile = null;
+
+        if ($bearer) {
+            try {
+                $cachedProfile = Cache::get('bridge_session_' . $bearer);
+            } catch (\Throwable) {}
+        }
+
+        if ($cachedProfile && is_array($cachedProfile)) {
+            return response()->json([
+                'status'  => 'success',
+                'message' => 'Data profil berhasil diambil via Bridge API v2',
+                'data'    => $cachedProfile,
+            ]);
+        }
+
         $profiles = $this->bridgeAuthService->getProfiles();
 
         // Ambil profil default mahasiswa atau admin

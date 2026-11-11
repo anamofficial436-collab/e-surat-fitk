@@ -82,11 +82,19 @@
       <!-- FORM FIELDS -->
       <div class="space-y-4 text-xs">
         <div class="space-y-1">
-          <label class="block font-semibold text-slate-700 dark:text-slate-300">
-            Nama Lengkap <span class="text-rose-500">*</span>
-          </label>
-          <input type="text" name="nama" value="{{ old('nama', $mahasiswa ? $mahasiswa->nama : $user->nama) }}"
-                 required class="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-slate-900 dark:text-slate-100 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none transition font-medium">
+          <div class="flex items-center justify-between">
+            <label class="block font-semibold text-slate-700 dark:text-slate-300">
+              Nama Lengkap
+            </label>
+            <span class="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-200/60 dark:border-emerald-900/60">
+              <x-icon name="lock" :size="11" /> Sinkron Portal Akademik
+            </span>
+          </div>
+          <input type="text" value="{{ $mahasiswa ? $mahasiswa->nama : $user->nama }}"
+                 class="w-full text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800/60 px-3.5 py-2.5 text-slate-500 dark:text-slate-400 cursor-not-allowed font-medium" readonly>
+          <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">
+            Nama resmi terdaftar di pangkalan data portal kampus (read-only).
+          </p>
         </div>
 
         @if ($mahasiswa)
@@ -102,6 +110,18 @@
                 Program Studi
               </label>
               <input type="text" value="{{ $mahasiswa->program_studi }}" class="w-full text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800/60 px-3.5 py-2.5 text-slate-500 dark:text-slate-400 cursor-not-allowed font-medium" readonly>
+            </div>
+            <div class="space-y-1">
+              <label class="block font-semibold text-slate-700 dark:text-slate-300">
+                Semester / Angkatan
+              </label>
+              <input type="text" value="Semester {{ $mahasiswa->semester ?? '1' }} (Angkatan {{ $mahasiswa->tahun_masuk ?? '-' }})" class="w-full text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800/60 px-3.5 py-2.5 text-slate-500 dark:text-slate-400 cursor-not-allowed font-medium" readonly>
+            </div>
+            <div class="space-y-1">
+              <label class="block font-semibold text-slate-700 dark:text-slate-300">
+                Dosen Pembimbing Akademik (PA)
+              </label>
+              <input type="text" value="{{ $mahasiswa->nama_dosen_pa ? $mahasiswa->nama_dosen_pa . ($mahasiswa->nip_dosen_pa ? ' (NIP. ' . $mahasiswa->nip_dosen_pa . ')' : '') : '-' }}" class="w-full text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800/60 px-3.5 py-2.5 text-slate-500 dark:text-slate-400 cursor-not-allowed font-medium" readonly>
             </div>
           </div>
         @endif
@@ -136,7 +156,7 @@
 
       <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex justify-end">
         <button type="submit" class="inline-flex items-center gap-2 px-6 py-2.5 text-xs font-semibold rounded-xl text-white bg-emerald-600 hover:bg-emerald-500 shadow-sm shadow-emerald-600/20 transition duration-150 transform active:scale-[0.97]">
-          <x-icon name="check" :size="15" /> Simpan Perubahan Profil
+          <x-icon name="check" :size="15" /> Simpan Foto &amp; Kontak
         </button>
       </div>
     </form>

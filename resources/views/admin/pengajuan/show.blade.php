@@ -271,6 +271,21 @@
               <dd class="text-slate-800 dark:text-slate-200 font-medium mt-0.5">{{ \App\Services\SuratService::prodiResmi($pengajuan->mahasiswa->program_studi ?? '') }}</dd>
             </div>
             <div>
+              <dt class="text-slate-400 dark:text-slate-500 font-semibold uppercase tracking-wider text-[11px]">Semester / Angkatan</dt>
+              <dd class="text-slate-800 dark:text-slate-200 font-medium mt-0.5">Semester {{ $pengajuan->mahasiswa->semester ?? '1' }} (Angkatan {{ $pengajuan->mahasiswa->tahun_masuk ?? '-' }})</dd>
+            </div>
+            @if ($pengajuan->mahasiswa->nama_dosen_pa)
+              <div>
+                <dt class="text-slate-400 dark:text-slate-500 font-semibold uppercase tracking-wider text-[11px]">Dosen Pembimbing (PA)</dt>
+                <dd class="text-slate-800 dark:text-slate-200 font-medium mt-0.5">
+                  {{ $pengajuan->mahasiswa->nama_dosen_pa }}
+                  @if($pengajuan->mahasiswa->nip_dosen_pa)
+                    <span class="text-[11px] text-slate-500 font-mono">(NIP. {{ $pengajuan->mahasiswa->nip_dosen_pa }})</span>
+                  @endif
+                </dd>
+              </div>
+            @endif
+            <div>
               <dt class="text-slate-400 dark:text-slate-500 font-semibold uppercase tracking-wider text-[11px]">Fakultas</dt>
               <dd class="text-slate-800 dark:text-slate-200 font-medium mt-0.5">{{ $pengajuan->mahasiswa->fakultas ?? '-' }}</dd>
             </div>

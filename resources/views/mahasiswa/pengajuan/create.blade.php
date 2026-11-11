@@ -74,6 +74,8 @@
             <input type="text" value="{{ ($mahasiswa->tempat_lahir || $mahasiswa->tanggal_lahir) ? ($mahasiswa->tempat_lahir ?: '-') . ', ' . ($mahasiswa->tanggal_lahir ? $mahasiswa->tanggal_lahir->translatedFormat('j F Y') : '-') : '-' }}" disabled>
           </div>
           <div class="field"><label>Program Studi</label><input type="text" value="{{ \App\Services\SuratService::prodiResmi($mahasiswa->program_studi) }}" disabled></div>
+          <div class="field"><label>Semester / Angkatan</label><input type="text" value="Semester {{ $mahasiswa->semester ?? '1' }} (Angkatan {{ $mahasiswa->tahun_masuk ?? '-' }})" disabled></div>
+          <div class="field"><label>Dosen Pembimbing (PA)</label><input type="text" value="{{ $mahasiswa->nama_dosen_pa ? $mahasiswa->nama_dosen_pa . ($mahasiswa->nip_dosen_pa ? ' (NIP. ' . $mahasiswa->nip_dosen_pa . ')' : '') : '-' }}" disabled></div>
           <div class="field"><label>Fakultas</label><input type="text" value="{{ $mahasiswa->fakultas }}" disabled></div>
           <div class="field"><label>No. HP / WhatsApp</label><input type="text" value="{{ $mahasiswa->no_whatsapp ?: '-' }}" disabled></div>
         </div>

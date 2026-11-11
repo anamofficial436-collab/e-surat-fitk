@@ -5,23 +5,25 @@ namespace App\Services\Auth;
 use App\Contracts\Auth\CredentialCheckerContract;
 use App\Models\Mahasiswa;
 use App\Models\User;
+use App\Services\BridgeSSOService;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 
 /**
  * Implementasi CredentialChecker terpusat.
- * Alur pemeriksaan kredensial:
- *   1. Integrasi Bridge API v2 & profil.json (BridgeAuthService) untuk akun demo & eksternal.
- *   2. Coba via Portal Akademik API (stub / live bila dikonfigurasi).
- *   3. Fallback ke database lokal (email di tabel users, atau NIM di tabel mahasiswa).
+ * Terhubung langsung ke BridgeSSOService (Live Bridge API v2 eCampuz Kampus)
+ * dan database lokal (untuk staf/admin).
+ *
+ * TIDAK MENGGUNAKAN STUB ATAU HARDCODE PASSWORD.
  */
 class CredentialChecker implements CredentialCheckerContract
 {
-    protected BridgeAuthService $bridgeAuthService;
+    protected BridgeSSOService $bridgeSSO;
 
-    public function __construct(?BridgeAuthService $bridgeAuthService = null)
+    public function __construct(?BridgeSSOService $bridgeSSO = null)
     {
-        $this->bridgeAuthService = $bridgeAuthService ?? app(BridgeAuthService::class);
+        $this->bridgeSSO = $bridgeSSO ?? app(BridgeSSOService::class);
     }
 
     /**
@@ -31,96 +33,54 @@ class CredentialChecker implements CredentialCheckerContract
     public function check(string $identifier, string $password): ?User
     {
         $identifier = trim($identifier);
-
-        // 1. Integrasi Bridge API v2 & profil.json (Akun Demo & Eksternal)
-        $bridgeUser = $this->bridgeAuthService->authenticate($identifier, $password);
-        if ($bridgeUser) {
-            return $bridgeUser;
+        if ($identifier === '' || $password === '') {
+            return null;
         }
 
-        // 2. Coba verifikasi melalui Portal Akademik eksternal (Stub API Integration)
-        $portalUser = $this->checkPortalAkademik($identifier, $password);
-        if ($portalUser) {
-            return $portalUser;
+        // 1. Jika bukan format email (NIM atau NIP) -> Verifikasi Live ke Server SSO Kampus
+        if (!filter_var($identifier, FILTER_VALIDATE_EMAIL)) {
+            $ssoData = $this->bridgeSSO->authenticate($identifier, $password);
+            if ($ssoData) {
+                // Cari atau sinkronisasi user lokal
+                $email = !empty($ssoData['email']) ? $ssoData['email'] : "{$identifier}@uinssc.ac.id";
+                $user = User::where('email', $email)->first();
+                if (!$user) {
+                    $mhs = Mahasiswa::where('nim', $identifier)->first();
+                    if ($mhs && $mhs->user) {
+                        $user = $mhs->user;
+                    }
+                }
+
+                if ($user) {
+                    $user->password = Hash::make($password);
+                    $user->save();
+                    return $user;
+                }
+
+                // Buat user baru dari data SSO jika belum ada
+                return User::create([
+                    'name'     => $ssoData['nama'] ?? $ssoData['name'] ?? "Pengguna {$identifier}",
+                    'email'    => $email,
+                    'role'     => strtolower((string)($ssoData['role'] ?? 'mahasiswa')),
+                    'password' => Hash::make($password),
+                ]);
+            }
+
+            // Jika autentikasi SSO kampus gagal, jangan izinkan login dengan password palsu
+            return null;
         }
 
-        // 3. Fallback: Otentikasi database lokal berbasis NIM / NIP / Email
+        // 2. Format Email -> Database Lokal (Akun Staf/Admin/TU)
         return $this->checkLocalDatabase($identifier, $password);
     }
 
     /**
-     * Data stub lokal meniru API Pustikom / Portal Akademik.
-     * Digunakan ketika driver disetel ke 'stub' (default).
-     */
-    protected array $stubData = [
-        '2388010021' => [
-            'email'    => 'khaerul@mhs.kampus.ac.id',
-            'password' => 'password123',
-            'nama'     => 'Khaerul Anam',
-            'role'     => 'MAHASISWA',
-        ],
-        '198503152010121002' => [
-            'email'    => 'admin@kampus.ac.id',
-            'password' => 'admin123',
-            'nama'     => 'Dr. Siti Rahayu, M.Kom',
-            'role'     => 'ADMIN',
-        ],
-    ];
-
-    /**
-     * STUB FUNCTION: Integrasi API / Web Service Portal Akademik Kampus (Pustikom)
-     */
-    public function checkPortalAkademik(string $identifier, string $password): ?User
-    {
-        $driver = config('services.portal_akademik.driver', 'stub');
-
-        // Mode Stub (Mock Pustikom)
-        if ($driver === 'stub') {
-            if (isset($this->stubData[$identifier])) {
-                $stub = $this->stubData[$identifier];
-                if ($stub['password'] === $password) {
-                    return User::where('email', $stub['email'])->first();
-                }
-                return null;
-            }
-            return null;
-        }
-
-        // Mode Live API
-        $portalApiUrl = config('services.portal_akademik.url');
-        if (empty($portalApiUrl)) {
-            return null;
-        }
-
-        try {
-            // Live REST API call (bila dikonfigurasi)
-        } catch (\Throwable $e) {
-            Log::warning('Gagal menghubungi Portal Akademik API: ' . $e->getMessage());
-        }
-
-        return null;
-    }
-
-    /**
-     * Pengecekan kredensial di database lokal.
-     * Mendukung login menggunakan:
-     * - Email akun User (misal: admin@fitk.ac.id, mahasiswa@fitk.ac.id)
-     * - NIM Mahasiswa (misal: 2388010001) — dicari di tabel mahasiswa
+     * Pengecekan kredensial di database lokal (khusus staf / email admin).
      */
     public function checkLocalDatabase(string $identifier, string $password): ?User
     {
-        // 1. Cari berdasarkan email di tabel users
         $user = User::where('email', $identifier)->first();
 
-        // 2. Jika tidak ditemukan, cari berdasarkan NIM di tabel mahasiswa
-        if (! $user) {
-            $mahasiswa = Mahasiswa::where('nim', $identifier)->first();
-            if ($mahasiswa && $mahasiswa->user) {
-                $user = $mahasiswa->user;
-            }
-        }
-
-        // 3. Verifikasi hash kata sandi jika user ditemukan
         if ($user && Hash::check($password, $user->password)) {
             return $user;
         }

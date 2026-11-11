@@ -36,7 +36,6 @@ class ProfileController extends Controller
         $mahasiswa = $user->mahasiswa;
 
         $request->validate([
-            'nama' => ['nullable', 'string', 'max:150'],
             'no_whatsapp' => ['nullable', 'string', 'max:20'],
             'alamat' => ['nullable', 'string', 'max:255'],
             'avatar' => ['nullable', 'image', 'mimes:jpeg,png,jpg', 'max:2048'],
@@ -77,11 +76,8 @@ class ProfileController extends Controller
             }
         }
 
-        // Update data diri mahasiswa jika login sebagai mahasiswa
+        // Update kontak mahasiswa jika login sebagai mahasiswa (Nama dikunci dari SSO Portal Akademik)
         if ($mahasiswa) {
-            if ($request->filled('nama')) {
-                $mahasiswa->nama = trim((string)$request->input('nama'));
-            }
             if ($request->has('no_whatsapp')) {
                 $mahasiswa->no_whatsapp = trim((string)$request->input('no_whatsapp'));
             }
