@@ -67,7 +67,6 @@
             <option value="DIAJUKAN_DIPROSES" {{ in_array($status, ['DIAJUKAN_DIPROSES', 'DIAJUKAN', 'SEDANG_DIVERIFIKASI']) ? 'selected' : '' }}>Diajukan / Diproses</option>
             <option value="PERLU_REVISI" {{ $status === 'PERLU_REVISI' ? 'selected' : '' }}>Perlu Revisi</option>
             <option value="DISETUJUI" {{ $status === 'DISETUJUI' ? 'selected' : '' }}>Disetujui</option>
-            <option value="SELESAI" {{ $status === 'SELESAI' ? 'selected' : '' }}>Selesai</option>
           </select>
         </div>
 
@@ -153,8 +152,9 @@
           <p class="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto mt-1">Coba sesuaikan kata kunci pencarian atau ubah filter status di atas.</p>
         </div>
       @else
-        <div class="table-responsive has-mobile-cards overflow-x-auto w-full">
-          <table class="w-full text-left border-collapse text-xs" style="min-width:760px;">
+        {{-- Desktop Table --}}
+        <div class="hidden md:block w-full overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
             <thead>
               <tr class="border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[11px]">
                 <th class="py-3 px-4 w-12 text-center">No</th>
@@ -172,9 +172,9 @@
               @foreach ($rows as $i => $p)
                 <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition-colors">
                   <td class="py-3.5 px-4 text-center font-bold text-slate-400">{{ $rows->firstItem() + $i }}</td>
-                  <td class="py-3.5 px-4 font-bold text-slate-900 dark:text-slate-100">{{ $p->nomor_pengajuan }}</td>
+                  <td class="py-3.5 px-4 font-bold text-slate-900 dark:text-slate-100 font-mono">{{ $p->nomor_pengajuan }}</td>
                   <td class="py-3.5 px-4 font-semibold text-slate-800 dark:text-slate-200">{{ $p->mahasiswa->nama ?? '-' }}</td>
-                  <td class="py-3.5 px-4 text-slate-500 dark:text-slate-400 font-medium">{{ $p->mahasiswa->nim ?? '-' }}</td>
+                  <td class="py-3.5 px-4 text-slate-500 dark:text-slate-400 font-mono">{{ $p->mahasiswa->nim ?? '-' }}</td>
                   <td class="py-3.5 px-4 text-slate-500 dark:text-slate-400">{{ $p->mahasiswa->program_studi ?? '-' }}</td>
                   <td class="py-3.5 px-4">
                     <span class="font-semibold text-slate-800 dark:text-slate-200 block">{{ $p->jenisSurat->nama ?? '-' }}</span>
@@ -191,11 +191,23 @@
                     </span>
                   </td>
                   <td class="py-3.5 px-4 text-right whitespace-nowrap">
-                    <a href="{{ route('admin.pengajuan.show', $p->id) }}" 
-                       class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 shadow-xs transition-all active:scale-[0.97]">
-                      <span>Detail</span>
-                      <x-icon name="arrow-right" :size="12" />
-                    </a>
+                    <div class="inline-flex items-center gap-1.5">
+                      <a href="{{ route('admin.pengajuan.show', $p->id) }}" 
+                         class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 shadow-xs transition-all active:scale-[0.97]"
+                         title="Buka form verifikasi pengajuan">
+                        <span>Detail</span>
+                        <x-icon name="arrow-right" :size="12" />
+                      </a>
+                      @if (!in_array($p->status, ['DISETUJUI', 'PENOMORAN', 'SELESAI']))
+                        <button type="button" 
+                                onclick="confirmHapusPengajuan('{{ route('admin.pengajuan.destroy', $p->id) }}', '{{ $p->nomor_pengajuan }}', '{{ addslashes($p->mahasiswa->nama ?? 'Mahasiswa') }}')"
+                                class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 hover:bg-rose-100 dark:hover:bg-rose-900 transition-all active:scale-[0.97]"
+                                title="Hapus pengajuan yang salah / keliru">
+                          <x-icon name="trash" :size="12" />
+                          <span>Hapus</span>
+                        </button>
+                      @endif
+                    </div>
                   </td>
                 </tr>
               @endforeach
@@ -204,11 +216,11 @@
         </div>
 
         {{-- Mobile Cards --}}
-        <div class="mobile-cards divide-y divide-slate-100 dark:divide-slate-800 md:hidden">
+        <div class="divide-y divide-slate-100 dark:divide-slate-800 md:hidden">
           @foreach ($rows as $p)
-            <a href="{{ route('admin.pengajuan.show', $p->id) }}" class="p-4 flex flex-col gap-2 hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition-colors">
+            <div class="p-4 flex flex-col gap-2 hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition-colors">
               <div class="flex items-center justify-between gap-2">
-                <span class="font-bold text-xs text-slate-800 dark:text-slate-200">{{ $p->nomor_pengajuan }}</span>
+                <span class="font-bold text-xs font-mono text-slate-800 dark:text-slate-200">{{ $p->nomor_pengajuan }}</span>
                 <span class="badge {{ $p->status_badge_class }} text-[11px] px-2 py-0.5 rounded-full">{{ $p->status_label }}</span>
               </div>
               <p class="text-xs font-bold text-slate-900 dark:text-slate-100">{{ $p->mahasiswa->nama ?? '-' }} &bull; {{ $p->mahasiswa->nim ?? '-' }}</p>
@@ -219,7 +231,22 @@
                   <span class="text-emerald-700 dark:text-emerald-400 font-bold">(Draf Prasyarat SK)</span>
                 @endif
               </p>
-            </a>
+              <div class="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                <a href="{{ route('admin.pengajuan.show', $p->id) }}" 
+                   class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 transition active:scale-[0.97]">
+                  <x-icon name="eye" :size="12" />
+                  <span>Detail &amp; Verifikasi</span>
+                </a>
+                @if (!in_array($p->status, ['DISETUJUI', 'PENOMORAN', 'SELESAI']))
+                  <button type="button" 
+                          onclick="confirmHapusPengajuan('{{ route('admin.pengajuan.destroy', $p->id) }}', '{{ $p->nomor_pengajuan }}', '{{ addslashes($p->mahasiswa->nama ?? 'Mahasiswa') }}')"
+                          class="px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 hover:bg-rose-100 transition active:scale-[0.97]">
+                    <x-icon name="trash" :size="12" />
+                    <span>Hapus</span>
+                  </button>
+                @endif
+              </div>
+            </div>
           @endforeach
         </div>
 
@@ -249,4 +276,47 @@
     </div>
   </div>
 </div>
+
+{{-- Modal Konfirmasi Hapus Pengajuan --}}
+<div class="modal-overlay-custom" id="modalHapusPengajuan" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(15,23,42,0.6); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:16px;">
+  <div class="modal-box-custom" style="background:#fff; border-radius:18px; max-width:440px; width:100%; padding:24px; box-shadow:0 25px 50px -12px rgba(0,0,0,0.25);">
+    <div class="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center mb-4 border border-rose-200 dark:border-rose-800">
+      <x-icon name="trash" :size="22" />
+    </div>
+    <h3 class="text-base font-bold text-slate-900 dark:text-slate-100">Hapus Pengajuan Surat?</h3>
+    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+      Apakah Anda yakin ingin menghapus berkas pengajuan <strong id="hapusNomorPengajuan" class="text-slate-800 dark:text-slate-200"></strong> atas nama <strong id="hapusNamaMahasiswa" class="text-slate-800 dark:text-slate-200"></strong>?
+    </p>
+    <p class="text-[11px] text-rose-600 dark:text-rose-400 mt-2 bg-rose-50 dark:bg-rose-950/40 p-2.5 rounded-xl border border-rose-200/60">
+      Tindakan ini permanen. Seluruh data berkas dan riwayat log pengajuan ini akan dihapus dari sistem. Mahasiswa dapat mengajukan ulang jika diperlukan.
+    </p>
+
+    <form method="POST" id="formHapusPengajuan" action="" class="mt-5 flex items-center justify-end gap-2.5">
+      @csrf
+      @method('DELETE')
+      <button type="button" onclick="closeModalHapusPengajuan()" 
+              class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 transition active:scale-[0.97]">
+        Batal
+      </button>
+      <button type="submit" 
+              class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-sm transition active:scale-[0.97]">
+        Ya, Hapus Pengajuan
+      </button>
+    </form>
+  </div>
+</div>
+
+<script>
+  function confirmHapusPengajuan(actionUrl, nomor, nama) {
+    document.getElementById('formHapusPengajuan').action = actionUrl;
+    document.getElementById('hapusNomorPengajuan').textContent = nomor;
+    document.getElementById('hapusNamaMahasiswa').textContent = nama;
+    const modal = document.getElementById('modalHapusPengajuan');
+    modal.style.display = 'flex';
+  }
+
+  function closeModalHapusPengajuan() {
+    document.getElementById('modalHapusPengajuan').style.display = 'none';
+  }
+</script>
 @endsection

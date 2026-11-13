@@ -69,39 +69,27 @@
 
     <div class="flex items-center gap-2.5 flex-wrap">
       @if (in_array($pengajuan->status, ['DIAJUKAN', 'SEDANG_DIVERIFIKASI']))
-        @if ($adaBerkasTidakValid)
-          <button type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 hover:bg-amber-100 transition-all duration-150 active:scale-[0.97]" onclick="openModal('modalRevisi')">
-            <x-icon name="alert" :size="15" />
-            <span>Perlu Revisi</span>
-          </button>
-        @elseif ($pengajuan->berkas->isEmpty())
-          <button type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-slate-400 dark:text-slate-600 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-not-allowed opacity-75" disabled title="Tidak ada berkas yang perlu direvisi pada jenis surat ini.">
-            <x-icon name="alert" :size="15" />
-            <span>Perlu Revisi</span>
-          </button>
-        @elseif ($semuaBerkasValid)
-          <button type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-slate-400 dark:text-slate-600 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-not-allowed opacity-75" disabled title="Tidak bisa minta revisi karena semua berkas sudah Valid.">
-            <x-icon name="alert" :size="15" />
-            <span>Perlu Revisi</span>
+        <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 hover:bg-amber-100 transition-all duration-150 active:scale-[0.97]" onclick="openModal('modalRevisi')">
+          <x-icon name="alert" :size="14" />
+          <span>Minta Revisi (Data / Berkas)</span>
+        </button>
+
+        @if ($semuaBerkasValid)
+          <button type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm hover:shadow-md transition-all duration-150 active:scale-[0.97]" onclick="openModal('modalSetujui')">
+            <x-icon name="check" :size="14" />
+            <span>Setujui Pengajuan</span>
           </button>
         @else
-          <button type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-slate-400 dark:text-slate-600 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-not-allowed opacity-75" disabled title="Tandai minimal 1 berkas menjadi Tidak Valid terlebih dahulu sebelum meminta revisi.">
-            <x-icon name="alert" :size="15" />
-            <span>Perlu Revisi</span>
+          <button type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-slate-400 dark:text-slate-600 bg-slate-200 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 cursor-not-allowed opacity-75" disabled title="Tandai SEMUA berkas menjadi Valid terlebih dahulu untuk mengaktifkan tombol Setujui.">
+            <x-icon name="check" :size="14" />
+            <span>Setujui Pengajuan</span>
           </button>
         @endif
 
-        @if ($semuaBerkasValid)
-          <button type="button" class="inline-flex items-center gap-2 px-5 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm hover:shadow-md transition-all duration-150 active:scale-[0.97]" onclick="openModal('modalSetujui')">
-            <x-icon name="check" :size="15" />
-            <span>Setujui Pengajuan</span>
-          </button>
-        @else
-          <button type="button" class="inline-flex items-center gap-2 px-5 py-2 rounded-xl text-xs font-bold text-slate-400 dark:text-slate-600 bg-slate-200 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 cursor-not-allowed opacity-75" disabled title="Tandai SEMUA berkas menjadi Valid terlebih dahulu untuk mengaktifkan tombol Setujui.">
-            <x-icon name="check" :size="15" />
-            <span>Setujui Pengajuan</span>
-          </button>
-        @endif
+        <button type="button" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 hover:bg-rose-100 transition active:scale-[0.97]" onclick="openModal('modalTolak')">
+          <x-icon name="x-circle" :size="13" />
+          <span>Tolak</span>
+        </button>
       @endif
     </div>
   </div>
@@ -143,7 +131,7 @@
         {{ $revisiTerbaru->catatan }}
       </p>
       <p class="text-xs text-amber-700 dark:text-amber-400 font-medium">
-        Dikirim oleh {{ $revisiTerbaru->admin->nama ?? 'Admin' }} &bull; {{ $revisiTerbaru->created_at->translatedFormat('j F Y, H:i') }} WIB
+        Dikirim oleh {{ $revisiTerbaru->admin->nama ?? 'Admin' }} &bull; {{ $revisiTerbaru->created_at->translatedFormat('j F Y') }}
       </p>
     </div>
   @endif
@@ -514,9 +502,19 @@
     <form method="POST" action="{{ route('admin.pengajuan.revisi', $pengajuan->id) }}" class="space-y-4">
       @csrf
       <div class="field">
+        <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Tipe Revisi</label>
+        <select name="tipe_revisi" class="w-full mt-1 h-10 px-3 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-emerald-500 outline-none">
+          <option value="SEMUA">Data Surat & Berkas (Keduanya)</option>
+          <option value="DATA">Hanya Data Surat (judul, keperluan, dll)</option>
+          <option value="BERKAS">Hanya Berkas Dokumen (file scan, foto)</option>
+        </select>
+        <p class="text-[11px] text-slate-400 mt-1">Pilih bagian mana yang perlu diperbaiki oleh mahasiswa.</p>
+      </div>
+
+      <div class="field">
         <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Tulis instruksi alasan / perbaikan</label>
         <textarea name="catatan" rows="4" required 
-                  placeholder="mis. Berkas Kartu Tanda Mahasiswa (KTM) buram dan belum dilegalisir prodi, mohon scan ulang dengan jelas." 
+                  placeholder="mis. Judul skripsi harus menggunakan huruf kapital semua, atau: Berkas KTM buram, mohon scan ulang." 
                   class="rounded-xl text-xs p-3 border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 focus:ring-emerald-500"></textarea>
       </div>
 

@@ -15,7 +15,31 @@ class ResubmitPengajuanRequest extends FormRequest
 
     public function rules(): array
     {
-        return [];
+        return [
+            'keperluan'          => ['nullable', 'string', 'max:2000'],
+            'tujuan_surat'       => ['nullable', 'string', 'max:255'],
+            'keterangan'         => ['nullable', 'string', 'max:2000'],
+            'mata_kuliah'        => ['nullable', 'string', 'max:150'],
+            'kelas'              => ['nullable', 'string', 'max:50'],
+            'dosen_pengampu'     => ['nullable', 'string', 'max:150'],
+            'lokasi_kegiatan'    => ['nullable', 'string', 'max:255'],
+            'alamat_kegiatan'    => ['nullable', 'string', 'max:255'],
+            'tanggal_mulai'      => ['nullable', 'date'],
+            'tanggal_selesai'    => ['nullable', 'date'],
+            'judul_skripsi'      => ['nullable', 'string', 'max:1000'],
+            'judul_kegiatan'     => ['nullable', 'string', 'max:1000'],
+            'pembimbing_1'       => ['nullable', 'string', 'max:150'],
+            'pembimbing_2'       => ['nullable', 'string', 'max:150'],
+            'nama_beasiswa'      => ['nullable', 'string', 'max:150'],
+            'semester'           => ['nullable', 'string', 'max:10'],
+            'semester_jenis'     => ['nullable', 'string', 'max:10'],
+            'tanggal_munaqosah'  => ['nullable', 'date'],
+            'tanggal_yudisium'   => ['nullable', 'date'],
+            'anggota'            => ['nullable', 'array'],
+            'anggota.*.nama'     => ['nullable', 'string', 'max:150'],
+            'anggota.*.nim'      => ['nullable', 'string', 'max:30'],
+            'anggota.*.prodi'    => ['nullable', 'string', 'max:100'],
+        ];
     }
 
     public function withValidator($validator)
@@ -36,16 +60,14 @@ class ResubmitPengajuanRequest extends FormRequest
             $uploadService = app(BerkasUploadService::class);
             $uploadedFiles = $this->file('berkas');
 
-            $hasil = $uploadService->collectFiles($pengajuan->jenisSurat, $pengajuan->keperluan, $uploadedFiles, true);
+            if ($uploadedFiles) {
+                $hasil = $uploadService->collectFiles($pengajuan->jenisSurat, $pengajuan->keperluan, $uploadedFiles, true);
 
-            if (!empty($hasil['errors'])) {
-                foreach ($hasil['errors'] as $err) {
-                    $v->errors()->add('berkas', $err);
+                if (!empty($hasil['errors'])) {
+                    foreach ($hasil['errors'] as $err) {
+                        $v->errors()->add('berkas', $err);
+                    }
                 }
-            }
-
-            if (empty($hasil['valid'])) {
-                $v->errors()->add('berkas', 'Lengkapi dulu — unggah minimal 1 berkas perbaikan (PDF/JPG/PNG, maks 5MB) sebelum mengirim ulang.');
             }
         });
     }

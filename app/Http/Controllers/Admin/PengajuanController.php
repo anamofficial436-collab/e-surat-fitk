@@ -54,6 +54,10 @@ class PengajuanController extends Controller
             } else {
                 $query->where('status', $status);
             }
+        } else {
+            // Secara default, pengajuan yang sudah SELESAI tidak ditampilkan di Pengajuan Masuk
+            // Surat yang selesai hanya tampil di menu Surat Diterbitkan
+            $query->where('status', '!=', 'SELESAI');
         }
 
         if ($jenis !== '' && $jenis !== null) {
@@ -61,9 +65,12 @@ class PengajuanController extends Controller
         }
 
         if ($jurusan !== '' && $jurusan !== null) {
-            $query->whereHas('mahasiswa', function ($m) use ($jurusan) {
-                $m->whereHas('prodi', function ($p) use ($jurusan) {
-                    $p->where('nama_prodi', $jurusan);
+            $cleanJurusan = trim(preg_replace('/\s*\([^)]*\)\s*$/', '', $jurusan));
+            $query->whereHas('mahasiswa', function ($m) use ($jurusan, $cleanJurusan) {
+                $m->whereHas('prodi', function ($p) use ($jurusan, $cleanJurusan) {
+                    $p->where('nama_prodi', $jurusan)
+                      ->orWhere('nama_prodi', 'like', "%{$cleanJurusan}%")
+                      ->orWhere('kode_prodi', $jurusan);
                 });
             });
         }
@@ -171,48 +178,143 @@ class PengajuanController extends Controller
     }
 
     /**
-     * Aturan Bisnis 2: Meminta Revisi ke Mahasiswa
-     * Ditolak jika semua berkas sudah Valid. Catatan revisi minimal 5 karakter.
+     * Meminta Revisi ke Mahasiswa:
+     * Kini mendukung 3 pilihan revisi:
+     * 1. DATA   - Hanya Data Surat yang salah diisi (keperluan, tanggal, judul, dsb)
+     * 2. BERKAS - Hanya Berkas Dokumen yang buram / salah
+     * 3. SEMUA  - Data Surat & Berkas Dokumen keduanya perlu diperbaiki
      */
     public function ajukanRevisi(Request $request, $id)
     {
         $request->validate([
-            'catatan' => ['required', 'string', 'min:5', 'max:2000'],
+            'catatan'     => ['required', 'string', 'min:5', 'max:2000'],
+            'tipe_revisi' => ['nullable', 'in:DATA,BERKAS,SEMUA'],
         ], [
             'catatan.required' => 'Catatan revisi wajib diisi.',
-            'catatan.min' => 'Catatan revisi minimal 5 karakter.',
-            'catatan.max' => 'Catatan revisi maksimal 2000 karakter.',
+            'catatan.min'      => 'Catatan revisi minimal 5 karakter.',
+            'catatan.max'      => 'Catatan revisi maksimal 2000 karakter.',
         ]);
 
         $pengajuan = Pengajuan::with('berkas')->findOrFail($id);
         $user = Auth::user();
         $admin = $user->admin;
 
-        // Tolak revisi jika semua berkas yang ada sudah ditandai Valid
-        if ($pengajuan->areAllBerkasValid()) {
-            return back()->with('error', 'Semua berkas sudah ditandai Valid — tidak perlu mengajukan revisi. Tandai salah satu berkas Tidak Valid dulu kalau memang ada yang perlu diperbaiki.');
-        }
-
         $catatan = strip_tags(trim((string)$request->catatan));
+        $tipeRevisi = strtoupper($request->input('tipe_revisi', 'SEMUA'));
 
-        DB::transaction(function () use ($pengajuan, $admin, $catatan) {
-            $pengajuan->update(['status' => 'PERLU_REVISI']);
+        DB::transaction(function () use ($pengajuan, $admin, $catatan, $tipeRevisi) {
+            $pengajuan->update([
+                'status'         => 'PERLU_REVISI',
+                'catatan_revisi' => $catatan,
+            ]);
 
             Revisi::create([
                 'pengajuan_id' => $pengajuan->id,
-                'admin_id' => $admin ? $admin->id : 1,
-                'catatan' => $catatan,
-                'created_at' => now(),
+                'admin_id'     => $admin ? $admin->id : 1,
+                'tipe_revisi'  => $tipeRevisi,
+                'catatan'      => $catatan,
+                'created_at'   => now(),
             ]);
+
+            $tipeLabel = match ($tipeRevisi) {
+                'DATA' => 'Perlu Revisi Data Surat',
+                'BERKAS' => 'Perlu Revisi Berkas Dokumen',
+                default => 'Perlu Revisi Data & Berkas',
+            };
 
             StatusLog::create([
                 'pengajuan_id' => $pengajuan->id,
-                'status' => 'PERLU_REVISI',
-                'catatan' => $catatan,
-                'created_at' => now(),
+                'status'       => 'PERLU_REVISI',
+                'catatan'      => "{$tipeLabel}: {$catatan}",
+                'created_at'   => now(),
             ]);
         });
 
         return back()->with('success', 'Catatan revisi berhasil dikirim ke mahasiswa.');
+    }
+
+    /**
+     * Tolak Pengajuan:
+     * Mengubah status pengajuan menjadi DITOLAK dengan catatan alasan,
+     * sehingga mahasiswa tahu pengajuannya dibatalkan dan dapat mengajukan ulang dari awal.
+     */
+    public function tolak(Request $request, $id)
+    {
+        $request->validate([
+            'alasan' => ['required', 'string', 'min:5', 'max:1000'],
+        ], [
+            'alasan.required' => 'Alasan penolakan wajib diisi.',
+            'alasan.min'      => 'Alasan penolakan minimal 5 karakter.',
+        ]);
+
+        $pengajuan = Pengajuan::findOrFail($id);
+        $alasan = strip_tags(trim((string)$request->alasan));
+
+        DB::transaction(function () use ($pengajuan, $alasan) {
+            $pengajuan->update([
+                'status'         => 'DITOLAK',
+                'catatan_revisi' => $alasan,
+            ]);
+
+            StatusLog::create([
+                'pengajuan_id' => $pengajuan->id,
+                'status'       => 'DITOLAK',
+                'catatan'      => "Pengajuan ditolak oleh Admin. Alasan: {$alasan}",
+                'created_at'   => now(),
+            ]);
+        });
+
+        return back()->with('success', 'Pengajuan berhasil ditolak.');
+    }
+
+    /**
+     * Hapus Pengajuan Surat (CRUD Hapus):
+     * Hanya bisa menghapus pengajuan yang BELUM selesai/disetujui.
+     * Status DISETUJUI, PENOMORAN, dan SELESAI TIDAK BISA dihapus.
+     */
+    public function destroy($id)
+    {
+        $pengajuan = Pengajuan::with(['berkas', 'revisi', 'statusLogs', 'anggota', 'surat'])->findOrFail($id);
+
+        // Guard: Tidak bisa menghapus pengajuan yang sudah disetujui atau selesai
+        if (in_array($pengajuan->status, ['DISETUJUI', 'PENOMORAN', 'SELESAI'])) {
+            return back()->with('error', 'Pengajuan yang sudah disetujui atau selesai tidak dapat dihapus.');
+        }
+
+        $nomor = $pengajuan->nomor_pengajuan;
+
+        DB::transaction(function () use ($pengajuan) {
+            // Hapus file fisik dokumen pengajuan jika ada
+            foreach ($pengajuan->berkas as $b) {
+                $filePath = $b->path ?: $b->file_path;
+                if ($filePath) {
+                    try {
+                        \Illuminate\Support\Facades\Storage::disk('public')->delete($filePath);
+                    } catch (\Throwable $e) {}
+                    try {
+                        \Illuminate\Support\Facades\Storage::delete($filePath);
+                    } catch (\Throwable $e) {}
+                    $fullPublic = public_path($filePath);
+                    if (file_exists($fullPublic) && !is_dir($fullPublic)) {
+                        @unlink($fullPublic);
+                    }
+                }
+            }
+
+            // Hapus relasi
+            $pengajuan->berkas()->delete();
+            $pengajuan->revisi()->delete();
+            $pengajuan->statusLogs()->delete();
+            $pengajuan->anggota()->delete();
+            if ($pengajuan->surat) {
+                $pengajuan->surat()->delete();
+            }
+
+            // Hapus record pengajuan
+            $pengajuan->delete();
+        });
+
+        return redirect()->route('admin.pengajuan.index')
+            ->with('success', "Pengajuan {$nomor} berhasil dihapus dari sistem.");
     }
 }

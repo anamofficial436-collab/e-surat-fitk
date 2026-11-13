@@ -29,9 +29,14 @@
   {{-- Revisi Banner --}}
   @if ($pengajuan->status === 'PERLU_REVISI' && $revisiAktif)
     <div class="rounded-2xl p-5 bg-gradient-to-r from-amber-50 to-orange-50/80 border border-amber-200 text-amber-900 shadow-sm space-y-3">
-      <div class="flex items-center gap-2 font-black text-amber-800 text-sm tracking-tight">
-        <x-icon name="alert" :size="20" />
-        <span>Pengajuan Memerlukan Perbaikan Berkas</span>
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <div class="flex items-center gap-2 font-black text-amber-800 text-sm tracking-tight">
+          <x-icon name="alert" :size="20" />
+          <span>Pengajuan Memerlukan Perbaikan ({{ $revisiAktif->tipe_label }})</span>
+        </div>
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border {{ $revisiAktif->tipe_badge_class }}">
+          {{ $revisiAktif->tipe_label }}
+        </span>
       </div>
       <p class="text-xs sm:text-sm bg-white/80 p-3.5 rounded-xl border border-amber-200/70 text-slate-800 leading-relaxed">
         <strong>Catatan Admin / Verifikator:</strong> {{ $revisiAktif->catatan }}
@@ -39,8 +44,8 @@
       <div class="pt-1">
         <a href="{{ route('mahasiswa.pengajuan.revisi', $pengajuan->id) }}" 
            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 shadow-md transition-all active:scale-[0.97]">
-          <x-icon name="upload" :size="15" />
-          <span>Unggah Perbaikan Sekarang</span>
+          <x-icon name="edit" :size="15" />
+          <span>Perbaiki Pengajuan Sekarang</span>
         </a>
       </div>
     </div>

@@ -1,7 +1,7 @@
 @extends('layouts.app', ['pageTitle' => 'Profil Admin'])
 
 @section('content')
-<div class="max-w-4xl mx-auto space-y-6">
+<div class="max-w-4xl mx-auto space-y-6 animate-fade-in">
 
   {{-- Header Halaman --}}
   <div class="pb-2">

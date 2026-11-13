@@ -150,10 +150,14 @@ class JenisSuratController extends Controller
     public function toggleAktif($id)
     {
         $jenis = JenisSurat::findOrFail($id);
-        $jenis->update(['aktif' => !$jenis->aktif]);
+        $newStatus = !$jenis->aktif;
+        $jenis->update([
+            'aktif' => $newStatus,
+            'is_active' => $newStatus,
+        ]);
 
-        $status = $jenis->aktif ? 'diaktifkan' : 'dinonaktifkan';
-        return redirect()->route('admin.jenis-surat.index')->with('success', "Jenis surat berhasil {$status}.");
+        $status = $newStatus ? 'diaktifkan' : 'dinonaktifkan';
+        return redirect()->route('admin.jenis-surat.index')->with('success', "Jenis surat {$jenis->nama} berhasil {$status}.");
     }
 
     public function destroy($id)

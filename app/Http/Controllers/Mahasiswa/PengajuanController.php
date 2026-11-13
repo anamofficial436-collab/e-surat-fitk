@@ -71,7 +71,7 @@ class PengajuanController extends Controller
     public function create()
     {
         $mahasiswa = Auth::user()->mahasiswa;
-        $jenisSuratList = JenisSurat::where('aktif', true)->orWhere('is_active', true)->orderBy('urutan')->orderBy('id')->get();
+        $jenisSuratList = JenisSurat::where('aktif', true)->where('is_active', true)->orderBy('urutan')->orderBy('id')->get();
 
         $persyaratanMap = [];
         $semuaSyarat = PersyaratanBerkas::orderBy('urutan')->orderBy('id')->get();
@@ -109,6 +109,10 @@ class PengajuanController extends Controller
     {
         $mahasiswa = Auth::user()->mahasiswa;
         $jenis = JenisSurat::findOrFail($request->jenis_surat_id);
+
+        if (!$jenis->aktif || !$jenis->is_active) {
+            return back()->withInput()->with('error', "Layanan pengajuan untuk {$jenis->nama} saat ini sedang dinonaktifkan oleh administrator.");
+        }
 
         $namaLower = strtolower($jenis->nama);
         $isCuti = str_contains($namaLower, 'cuti') && !str_contains($namaLower, 'setelah cuti');
@@ -263,12 +267,12 @@ class PengajuanController extends Controller
     }
 
     /**
-     * Form perbaikan / revisi pengajuan
+     * Form perbaikan / revisi pengajuan (Mendukung revisi Data Surat dan/atau Berkas)
      */
     public function revisiForm($id)
     {
         $mahasiswa = Auth::user()->mahasiswa;
-        $pengajuan = Pengajuan::with(['jenisSurat', 'berkas', 'revisi'])
+        $pengajuan = Pengajuan::with(['jenisSurat', 'berkas', 'revisi', 'anggota'])
             ->where('id', $id)
             ->where('mahasiswa_id', $mahasiswa->id)
             ->where('status', 'PERLU_REVISI')
@@ -288,49 +292,111 @@ class PengajuanController extends Controller
             $berkasPerLabel[$b->label][] = $b;
         }
 
-        return view('mahasiswa.pengajuan.revisi', compact('pengajuan', 'revisiAktif', 'persyaratan', 'berkasPerLabel'));
+        $fieldDef = config('surat.field_tambahan', []);
+        $cekFields = array_filter(array_map('trim', explode(',', (string)$pengajuan->jenisSurat->field_relevan)));
+
+        return view('mahasiswa.pengajuan.revisi', compact(
+            'pengajuan', 'revisiAktif', 'persyaratan', 'berkasPerLabel', 'fieldDef', 'cekFields'
+        ));
     }
 
     /**
-     * Kirim ulang pengajuan hasil revisi
+     * Kirim ulang pengajuan hasil revisi (Data Surat dan/atau Berkas)
      */
     public function resubmit(ResubmitPengajuanRequest $request, $id, BerkasUploadService $uploadService)
     {
         $mahasiswa = Auth::user()->mahasiswa;
-        $pengajuan = Pengajuan::where('id', $id)
+        $pengajuan = Pengajuan::with(['jenisSurat', 'berkas', 'anggota'])
+            ->where('id', $id)
             ->where('mahasiswa_id', $mahasiswa->id)
             ->where('status', 'PERLU_REVISI')
             ->firstOrFail();
 
-        $hasil = $uploadService->collectFiles($pengajuan->jenisSurat, $pengajuan->keperluan, $request->file('berkas'), true);
-        if (!empty($hasil['errors'])) {
-            return back()->with('error', 'Lengkapi dulu: ' . implode(' ', $hasil['errors']));
+        $uploadedFiles = $request->file('berkas');
+        $hasFiles = !empty($uploadedFiles);
+
+        $hasil = null;
+        if ($hasFiles) {
+            $hasil = $uploadService->collectFiles($pengajuan->jenisSurat, $pengajuan->keperluan, $uploadedFiles, true);
+            if (!empty($hasil['errors'])) {
+                return back()->with('error', 'Lengkapi dulu: ' . implode(' ', $hasil['errors']));
+            }
         }
-        if (empty($hasil['valid'])) {
-            return back()->with('error', 'Lengkapi dulu — unggah minimal 1 berkas perbaikan (PDF/JPG/PNG, maks 5MB) sebelum mengirim ulang.');
+
+        // Kumpulkan data teks perbaikan surat
+        $dataUpdate = [];
+        $allowedFields = [
+            'keperluan', 'tujuan_surat', 'keterangan', 'mata_kuliah', 'kelas',
+            'dosen_pengampu', 'lokasi_kegiatan', 'alamat_kegiatan', 'tanggal_mulai',
+            'tanggal_selesai', 'judul_skripsi', 'judul_kegiatan', 'pembimbing_1',
+            'pembimbing_2', 'semester', 'semester_jenis', 'alamat', 'nama_beasiswa',
+            'tanggal_munaqosah', 'tanggal_yudisium',
+        ];
+
+        foreach ($allowedFields as $field) {
+            if ($request->has($field)) {
+                $dataUpdate[$field] = $request->input($field);
+            }
         }
 
-        $barisBaru = [];
+        DB::transaction(function () use ($pengajuan, $hasil, $hasFiles, $uploadService, $dataUpdate, $request) {
+            // Update berkas dokumen jika ada yang diunggah ulang
+            if ($hasFiles && !empty($hasil['valid'])) {
+                $uploadService->replaceFilesByLabel($pengajuan->id, $hasil['valid']);
+            }
 
-        DB::transaction(function () use ($pengajuan, $hasil, $uploadService, &$barisBaru) {
-            $barisBaru = $uploadService->replaceFilesByLabel($pengajuan->id, $hasil['valid']);
+            // Update data surat jika ada perubahan data
+            if (!empty($dataUpdate)) {
+                $pengajuan->update($dataUpdate);
+            }
 
+            // Update anggota observasi / kelompok jika ada input anggota
+            if ($request->has('anggota') && is_array($request->input('anggota'))) {
+                $pengajuan->anggota()->delete();
+                $urutan = 1;
+                foreach ($request->input('anggota') as $item) {
+                    $namaMhs = trim((string)($item['nama'] ?? ''));
+                    $nimMhs  = trim((string)($item['nim'] ?? ''));
+                    $prodiMhs = trim((string)($item['prodi'] ?? ''));
+                    if ($namaMhs !== '' || $nimMhs !== '') {
+                        PengajuanAnggota::create([
+                            'pengajuan_id' => $pengajuan->id,
+                            'urutan'       => $urutan++,
+                            'nama'         => $namaMhs,
+                            'nim'          => $nimMhs,
+                            'prodi'        => $prodiMhs ?: ($pengajuan->mahasiswa->program_studi ?? null),
+                        ]);
+                    }
+                }
+            }
+
+            // Update status menjadi SEDANG_DIVERIFIKASI
             $pengajuan->update(['status' => 'SEDANG_DIVERIFIKASI']);
 
+            // Selesaikan revisi aktif
             Revisi::where('pengajuan_id', $pengajuan->id)
                 ->whereNull('resolved_at')
                 ->update(['resolved_at' => now()]);
 
+            $catatanLog = 'Pengajuan diperbaiki dan dikirim ulang oleh mahasiswa';
+            if ($hasFiles && !empty($dataUpdate)) {
+                $catatanLog .= ' (Data Surat & Berkas diperbarui)';
+            } elseif ($hasFiles) {
+                $catatanLog .= ' (Berkas Dokumen diperbarui)';
+            } elseif (!empty($dataUpdate)) {
+                $catatanLog .= ' (Data Surat diperbarui)';
+            }
+
             StatusLog::create([
                 'pengajuan_id' => $pengajuan->id,
-                'status' => 'SEDANG_DIVERIFIKASI',
-                'catatan' => 'Dikirim ulang oleh mahasiswa',
-                'created_at' => now(),
+                'status'       => 'SEDANG_DIVERIFIKASI',
+                'catatan'      => $catatanLog,
+                'created_at'   => now(),
             ]);
         });
 
         return redirect()->route('mahasiswa.pengajuan.show', $pengajuan->id)
-            ->with('success', 'Perbaikan pengajuan berhasil dikirim.');
+            ->with('success', 'Perbaikan pengajuan (Data Surat & Berkas) berhasil dikirim.');
     }
 
     /**

@@ -1,19 +1,42 @@
 @extends('layouts.app', ['pageTitle' => 'Program Studi'])
 
 @section('content')
-<div class="space-y-6">
+<style>
+  /* Shimmer Animation */
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+  .animate-shimmer {
+    background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+  }
+  .dark .animate-shimmer {
+    background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%);
+    background-size: 200% 100%;
+  }
+</style>
+
+<div class="space-y-6 animate-fade-in w-full max-w-full">
 
   {{-- Top Header --}}
-  <div class="pb-2">
-    <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center gap-2.5">
-      <div class="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
-        <x-icon name="users" :size="18" />
-      </div>
-      Kelola Program Studi
-    </h1>
-    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-      Daftar program studi fakultas untuk data mahasiswa. Gelar lulusan disisipkan secara otomatis pada Surat Keterangan Lulus.
-    </p>
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/80 dark:border-slate-800">
+    <div>
+      <h1 class="text-2xl font-black tracking-tight text-slate-900 dark:text-slate-100 flex items-center gap-2.5 font-['Plus_Jakarta_Sans',sans-serif]">
+        <div class="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
+          <x-icon name="users" :size="18" />
+        </div>
+        Kelola Program Studi
+      </h1>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+        Daftar program studi fakultas untuk data mahasiswa. Gelar lulusan disisipkan secara otomatis pada Surat Keterangan Lulus.
+      </p>
+    </div>
+    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-xs font-bold text-emerald-800 dark:text-emerald-300 shadow-sm self-start sm:self-auto">
+      <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+      Total: {{ $prodiList->count() }} Jurusan
+    </div>
   </div>
 
   {{-- 1. Card Tambah Prodi (Bagian Atas) --}}
@@ -56,48 +79,66 @@
     </form>
   </div>
 
-  {{-- 2. Card Table Daftar Prodi (Bagian Bawah - Full Width) --}}
-  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-    <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between flex-wrap gap-2">
-      <div class="flex items-center gap-2.5">
-        <div class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-          <x-icon name="inbox" :size="15" />
-        </div>
-        <div>
-          <span class="text-sm font-bold text-slate-900 dark:text-slate-100 block">
-            Daftar Program Studi &amp; Jurusan FITK
-          </span>
-          <span class="text-[11px] text-slate-400 dark:text-slate-500">
-            Seluruh program studi yang terdaftar dan digunakan dalam layanan surat mahasiswa.
-          </span>
-        </div>
+  {{-- 2. Card Table Daftar Prodi with Shimmer Effect --}}
+  <div x-data="{ loading: true }" x-init="setTimeout(() => loading = false, 400)" 
+       class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden w-full">
+    
+    {{-- Shimmer Loader --}}
+    <div x-show="loading" class="p-6 space-y-4">
+      <div class="h-4 bg-slate-200 dark:bg-slate-800 rounded animate-shimmer w-1/4"></div>
+      <div class="space-y-3 pt-2">
+        @for ($i = 0; $i < 5; $i++)
+          <div class="flex items-center justify-between gap-4 py-2 border-b border-slate-100 dark:border-slate-800">
+            <div class="space-y-2 flex-1">
+              <div class="h-4 bg-slate-200 dark:bg-slate-800 rounded animate-shimmer w-1/3"></div>
+              <div class="h-3 bg-slate-100 dark:bg-slate-800/60 rounded animate-shimmer w-1/4"></div>
+            </div>
+            <div class="h-8 w-24 bg-slate-200 dark:bg-slate-800 rounded-lg animate-shimmer"></div>
+          </div>
+        @endfor
       </div>
-      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-900/60">
-        Total: {{ $prodiList->count() }} Jurusan
-      </span>
     </div>
 
-    <div class="overflow-x-auto">
-      <table class="w-full text-left text-xs">
-          <thead class="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-semibold border-b border-slate-200 dark:border-slate-800">
+    {{-- Content Table (Clean, Proportional, No Horizontal Scroll) --}}
+    <div x-show="!loading" x-cloak>
+      <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between flex-wrap gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+            <x-icon name="inbox" :size="15" />
+          </div>
+          <div>
+            <span class="text-sm font-bold text-slate-900 dark:text-slate-100 block">
+              Daftar Program Studi &amp; Jurusan FITK
+            </span>
+            <span class="text-[11px] text-slate-400 dark:text-slate-500">
+              Seluruh program studi aktif yang digunakan dalam layanan surat mahasiswa.
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="w-full">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead class="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[11px] border-b border-slate-200 dark:border-slate-800">
             <tr>
-              <th class="py-3 px-4">Program Studi</th>
-              <th class="py-3 px-4">Gelar Lulusan</th>
-              <th class="py-3 px-4">Mahasiswa</th>
-              <th class="py-3 px-4">Status</th>
-              <th class="py-3 px-4 text-right">Aksi</th>
+              <th class="py-3.5 px-4 w-12 text-center">No</th>
+              <th class="py-3.5 px-4">Program Studi</th>
+              <th class="py-3.5 px-4">Gelar Lulusan</th>
+              <th class="py-3.5 px-4">Mahasiswa Terdaftar</th>
+              <th class="py-3.5 px-4 text-right">Aksi</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-            @foreach ($prodiList as $p)
+            @foreach ($prodiList as $idx => $p)
               <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
-                <td class="py-3 px-4 font-semibold text-slate-900 dark:text-slate-100">
+                <td class="py-3.5 px-4 text-center font-bold text-slate-400 font-mono">{{ $idx + 1 }}</td>
+                <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">
                   {{ $p->nama }}
                 </td>
-                <td class="py-3 px-4 text-slate-500 dark:text-slate-400">
+                <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">
                   {{ $p->gelar ?: '-' }}
                 </td>
-                <td class="py-3 px-4">
+                <td class="py-3.5 px-4">
                   @if ($p->mahasiswa_count > 0)
                     <button type="button" onclick="openModal('modalMhs{{ $p->id }}')"
                             class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800 transition active:scale-[0.97]"
@@ -110,23 +151,11 @@
                     <span class="text-slate-400 dark:text-slate-500 text-xs italic">0 Mahasiswa</span>
                   @endif
                 </td>
-                <td class="py-3 px-4">
-                  <span class="badge {{ $p->aktif ? 'badge-disetujui' : 'badge-diajukan' }}">
-                    {{ $p->aktif ? 'Aktif' : 'Nonaktif' }}
-                  </span>
-                </td>
-                <td class="py-3 px-4 text-right">
-                  <div class="inline-flex items-center gap-1.5 justify-end">
-                    <button type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition active:scale-[0.97]" onclick="openModal('modalGelar{{ $p->id }}')">
-                      Ubah Gelar
-                    </button>
-                    <form method="POST" action="{{ route('admin.program-studi.toggle', $p->id) }}" class="inline m-0">
-                      @csrf
-                      <button type="submit" class="inline-flex items-center px-2 py-1.5 rounded-lg text-xs font-semibold transition active:scale-[0.97] {{ $p->aktif ? 'text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60' : 'text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800' }}">
-                        {{ $p->aktif ? 'Nonaktifkan' : 'Aktifkan' }}
-                      </button>
-                    </form>
-                  </div>
+                <td class="py-3.5 px-4 text-right">
+                  <button type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 shadow-xs transition active:scale-[0.97]" onclick="openModal('modalGelar{{ $p->id }}')">
+                    <x-icon name="pencil" :size="12" />
+                    <span>Ubah Gelar</span>
+                  </button>
                 </td>
               </tr>
             @endforeach
@@ -166,7 +195,7 @@
     </div>
   @endforeach
 
-  {{-- Modal Daftar Mahasiswa per Jurusan (Terstruktur & Rapi untuk Ribuan Mahasiswa) --}}
+  {{-- Modal Daftar Mahasiswa per Jurusan --}}
   @foreach ($prodiList as $p)
     @if ($p->mahasiswa_count > 0)
       <div class="modal-overlay" id="modalMhs{{ $p->id }}">
@@ -188,7 +217,7 @@
             </button>
           </div>
 
-          {{-- Filter & Search Toolbar (Cegah Ruwed jika Mahasiswa Banyak) --}}
+          {{-- Filter & Search Toolbar --}}
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 mb-3.5">
             <div class="sm:col-span-7">
               <input type="text" id="searchMhs{{ $p->id }}" placeholder="Cari nama atau NIM mahasiswa..."

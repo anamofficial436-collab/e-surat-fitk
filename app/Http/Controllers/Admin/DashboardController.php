@@ -3,7 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Mahasiswa;
 use App\Models\Pengajuan;
+use App\Models\Prodi;
+use App\Models\ProgramStudi;
 
 class DashboardController extends Controller
 {
@@ -21,21 +24,51 @@ class DashboardController extends Controller
             'selesai'        => Pengajuan::where('status', 'SELESAI')->count(),
         ];
 
-        $terbaru = Pengajuan::with(['mahasiswa', 'jenisSurat'])
+        // Pengajuan terbaru TANPA status SELESAI — yang selesai hanya tampil di Surat Diterbitkan
+        $terbaru = Pengajuan::with(['mahasiswa.prodi', 'jenisSurat'])
+            ->where('status', '!=', 'SELESAI')
             ->orderBy('created_at', 'desc')
-            ->limit(6)
+            ->limit(12)
             ->get();
 
-        $bars = [
-            ['label' => 'Baru', 'value' => $stats['baru'], 'color' => '#9ca3af'],
-            ['label' => 'Verifikasi', 'value' => $stats['verifikasi'], 'color' => '#3b82f6'],
-            ['label' => 'Revisi', 'value' => $stats['revisi'], 'color' => '#f97316'],
-            ['label' => 'Disetujui', 'value' => $stats['disetujui'], 'color' => '#2f7d5e'],
-            ['label' => 'Selesai', 'value' => $stats['selesai'], 'color' => '#15342a'],
-        ];
+        // Statistik per Jurusan / Program Studi FITK
+        $prodis = Prodi::all()->keyBy('id');
 
-        $maxVal = max(1, ...array_column($bars, 'value'));
+        $prodiList = ProgramStudi::where('aktif', true)
+            ->orderBy('nama', 'asc')
+            ->get()
+            ->map(function ($prodi) use ($prodis) {
+                $matchingProdi = $prodis->get($prodi->id) ?? Prodi::where('nama_prodi', $prodi->nama)->first();
+                $prodiId = $matchingProdi ? $matchingProdi->id : $prodi->id;
 
-        return view('admin.dashboard', compact('user', 'stats', 'terbaru', 'bars', 'maxVal'));
+                $prodi->mahasiswa_count = Mahasiswa::where('prodi_id', $prodiId)->count();
+
+                // Hitung pengajuan BELUM selesai per jurusan (untuk notif di tab)
+                $pengajuanBase = Pengajuan::where('status', '!=', 'SELESAI')
+                    ->whereHas('mahasiswa', function ($m) use ($prodiId) {
+                        $m->where('prodi_id', $prodiId);
+                    });
+
+                $prodi->pengajuan_count = (clone $pengajuanBase)->count();
+                $prodi->pending_count   = (clone $pengajuanBase)->whereIn('status', ['DIAJUKAN', 'SEDANG_DIVERIFIKASI'])->count();
+
+                // Singkatan / Kode resmi jurusan
+                if (preg_match('/\(([^)]+)\)/', $prodi->nama, $matches)) {
+                    $prodi->kode = $matches[1];
+                } elseif ($matchingProdi && !empty($matchingProdi->kode_prodi) && !str_contains($matchingProdi->kode_prodi, '_TEST')) {
+                    $prodi->kode = $matchingProdi->kode_prodi;
+                } else {
+                    $clean = trim(preg_replace('/\s*\([^)]*\)\s*$/', '', $prodi->nama));
+                    $prodi->kode = strtoupper(substr($clean, 0, 4));
+                }
+
+                $prodi->nama_bersih = trim(preg_replace('/\s*\([^)]*\)\s*$/', '', $prodi->nama));
+
+                return $prodi;
+            });
+
+        return view('admin.dashboard', compact(
+            'user', 'stats', 'terbaru', 'prodiList'
+        ));
     }
 }

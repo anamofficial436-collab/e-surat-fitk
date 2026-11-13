@@ -1,7 +1,7 @@
 @extends('layouts.app', ['pageTitle' => 'Pengaturan'])
 
 @section('content')
-<div class="max-w-4xl mx-auto space-y-6">
+<div class="max-w-4xl mx-auto space-y-6 animate-fade-in">
 
   {{-- Top Header --}}
   <div class="pb-2">

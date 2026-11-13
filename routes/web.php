@@ -136,12 +136,15 @@ Route::middleware(['auth', 'role:ADMIN'])
         // Pengajuan Masuk
         Route::get('/pengajuan', [AdminPengajuanController::class, 'index'])->name('pengajuan.index');
         Route::get('/pengajuan/{id}', [AdminPengajuanController::class, 'show'])->name('pengajuan.show');
+        Route::delete('/pengajuan/{id}', [AdminPengajuanController::class, 'destroy'])->name('pengajuan.destroy');
+        Route::post('/pengajuan/{id}/tolak', [AdminPengajuanController::class, 'tolak'])->name('pengajuan.tolak');
         Route::post('/pengajuan/{id}/tandai-berkas', [AdminPengajuanController::class, 'tandaiBerkas'])->name('pengajuan.tandai-berkas');
         Route::post('/pengajuan/{id}/setujui', [AdminPengajuanController::class, 'setujui'])->name('pengajuan.setujui');
         Route::post('/pengajuan/{id}/revisi', [AdminPengajuanController::class, 'ajukanRevisi'])->name('pengajuan.revisi');
 
         // Surat Diterbitkan
         Route::get('/surat', [AdminSuratController::class, 'index'])->name('surat.index');
+        Route::get('/surat/{id}', [AdminSuratController::class, 'show'])->name('surat.show');
         Route::post('/pengajuan/{id}/terbitkan', [AdminSuratController::class, 'terbitkan'])->name('surat.terbitkan');
         Route::get('/surat/{id}/cetak', [AdminSuratController::class, 'cetak'])->name('surat.cetak');
 

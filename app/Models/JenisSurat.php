@@ -30,6 +30,20 @@ class JenisSurat extends Model
         return (bool) ($this->butuh_persetujuan || in_array($this->layout_surat, ['SK_CUTI', 'SK_AKTIF', 'SK_MUTASI']));
     }
 
+    public function setAktifAttribute($value): void
+    {
+        $bool = (bool) $value;
+        $this->attributes['aktif'] = $bool;
+        $this->attributes['is_active'] = $bool;
+    }
+
+    public function setIsActiveAttribute($value): void
+    {
+        $bool = (bool) $value;
+        $this->attributes['aktif'] = $bool;
+        $this->attributes['is_active'] = $bool;
+    }
+
     public function getApprovalStepsListAttribute(): array
     {
         if (!empty($this->alur_persetujuan)) {

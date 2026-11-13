@@ -98,6 +98,28 @@ class SuratController extends Controller
     }
 
     /**
+     * Detail Dokumen Surat Diterbitkan (Arsip Resmi Surat Keluar FITK)
+     * Menampilkan informasi resmi penerbitan, penandatangan, nomor surat,
+     * token verifikasi / QR Code, data pemohon, dan akses cetak PDF.
+     */
+    public function show($id)
+    {
+        $surat = Surat::with([
+            'pengajuan.mahasiswa.prodi',
+            'pengajuan.jenisSurat',
+            'pengajuan.berkas',
+            'pengajuan.statusLogs',
+            'pengajuan.anggota',
+            'pejabat',
+        ])->findOrFail($id);
+
+        $pengajuan = $surat->pengajuan;
+        $pejabatConfig = SuratService::getPejabat($pengajuan->jenisSurat->penandatangan ?? 'DEKAN');
+
+        return view('admin.surat.show', compact('surat', 'pengajuan', 'pejabatConfig'));
+    }
+
+    /**
      * KOREKSI 2 & Rules: Menerbitkan Surat Resmi
      * Validasi nomor_surat & tanggal_surat (bisa dipilih admin)
      */
