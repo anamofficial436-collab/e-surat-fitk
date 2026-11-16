@@ -234,6 +234,9 @@
 </div>
 
 <div class="sheet">
+  @if (!empty($renderedNaskahHtml))
+    {!! $renderedNaskahHtml !!}
+  @else
   {{-- Kop Surat Resmi --}}
   <div class="kop">
     <img class="kop-logo" src="{{ $logo }}" alt="Logo">
@@ -284,42 +287,45 @@
     &nbsp;&nbsp;&nbsp;&nbsp;{{ $alamatKegiatan }}
   </div>
 
-  <p style="margin-left: 38px; margin-top: 12px; margin-bottom: 8px;"><i>Assalamu'alaikum Warahmatullahi Wabarakatuh</i></p>
+  {{-- Isi Surat Sejajar dengan Tujuan (Kepada Yth.), Tidak Sejajar dengan No/Hal --}}
+  <div style="margin-left: 38px;">
+    <p style="margin-top: 12px; margin-bottom: 8px;"><i>Assalamu'alaikum Warahmatullahi Wabarakatuh</i></p>
 
-  <p class="isi">
-    Dekan Fakultas Ilmu Tarbiyah dan Keguruan Universitas Islam Negeri Siber Syekh Nurjati Cirebon, dengan ini memohon perkenan Bapak/Ibu untuk menerima mahasiswa/i Program Studi <strong>{{ $prodiResmi }}</strong> melaksanakan kegiatan observasi/penelitian dalam rangka penyelesaian tugas Mata Kuliah <strong>{{ $mataKuliah }}</strong>{{ !empty($lokasiKegiatan) ? ' di ' . $lokasiKegiatan : '' }}.
-  </p>
+    <p class="isi">
+      Dekan Fakultas Ilmu Tarbiyah dan Keguruan Universitas Islam Negeri Siber Syekh Nurjati Cirebon, dengan ini memohon perkenan Bapak/Ibu untuk menerima mahasiswa/i Program Studi <strong>{{ $prodiResmi }}</strong> melaksanakan kegiatan observasi/penelitian dalam rangka penyelesaian tugas Mata Kuliah <strong>{{ $mataKuliah }}</strong>{{ !empty($lokasiKegiatan) ? ' di ' . $lokasiKegiatan : '' }}.
+    </p>
 
-  <p style="margin: 8px 0 4px;">
-    Adapun nama mahasiswa/i yang dimaksud {{ $perluLampiran ? 'sebagaimana terlampir pada lembar berikutnya.' : 'adalah sebagai berikut:' }}
-  </p>
+    <p style="margin: 8px 0 4px;">
+      Adapun nama mahasiswa/i yang dimaksud {{ $perluLampiran ? 'sebagaimana terlampir pada lembar berikutnya.' : 'adalah sebagai berikut:' }}
+    </p>
 
-  @if (!$perluLampiran)
-    <table class="tabel-mhs">
-      <thead>
-        <tr>
-          <th style="width: 45px; text-align: center;">No</th>
-          <th>Nama Mahasiswa</th>
-          <th style="width: 200px; text-align: center;">NIM</th>
-        </tr>
-      </thead>
-      <tbody>
-        @foreach ($daftarMhs as $idx => $m)
+    @if (!$perluLampiran)
+      <table class="tabel-mhs">
+        <thead>
           <tr>
-            <td style="text-align: center;">{{ $idx + 1 }}</td>
-            <td><strong>{{ $m['nama'] ?? '-' }}</strong></td>
-            <td style="text-align: center;">{{ $m['nim'] ?? '-' }}</td>
+            <th style="width: 45px; text-align: center;">No</th>
+            <th>Nama Mahasiswa</th>
+            <th style="width: 200px; text-align: center;">NIM</th>
           </tr>
-        @endforeach
-      </tbody>
-    </table>
-  @endif
+        </thead>
+        <tbody>
+          @foreach ($daftarMhs as $idx => $m)
+            <tr>
+              <td style="text-align: center;">{{ $idx + 1 }}</td>
+              <td><strong>{{ $m['nama'] ?? '-' }}</strong></td>
+              <td style="text-align: center;">{{ $m['nim'] ?? '-' }}</td>
+            </tr>
+          @endforeach
+        </tbody>
+      </table>
+    @endif
 
-  <p class="isi">
-    Demikian surat permohonan ini kami sampaikan, atas perhatian, bantuan, dan kerja sama Bapak/Ibu kami ucapkan terima kasih.
-  </p>
+    <p class="isi">
+      Demikian surat permohonan ini kami sampaikan, atas perhatian, bantuan, dan kerja sama Bapak/Ibu kami ucapkan terima kasih.
+    </p>
 
-  <p style="margin: 10px 0 16px;"><i>Wassalamu'alaikum Warahmatullahi Wabarakatuh</i></p>
+    <p style="margin: 10px 0 16px;"><i>Wassalamu'alaikum Warahmatullahi Wabarakatuh</i></p>
+  </div>
 
   {{-- Tanda Tangan & QR Code --}}
   <div class="ttd-wrap">
@@ -334,6 +340,7 @@
       NIP. {{ $nipPejabat }}
     </div>
   </div>
+  @endif
 
   <div class="catatan-token-bawah" style="margin-top: 14px; padding-top: 6px; border-top: 0.5px solid #bbb; font-size: 7.5pt; font-style: italic; color: #444; font-family: 'Times New Roman', Times, serif; line-height: 1.35;">
     Surat ini diproses melalui Aplikasi Layanan Akademik dan Kemahasiswaan Mahasiswa Fakultas Ilmu Tarbiyah dan Keguruan. Untuk penelusuran gunakan Token : <span style="font-family: 'Courier New', Courier, monospace; font-weight: bold; font-style: normal;">{{ $tokenCode ?? ($surat->token ?? '-') }}</span>

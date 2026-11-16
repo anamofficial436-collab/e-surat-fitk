@@ -248,17 +248,17 @@
           <p class="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto mt-1">Semua pengajuan sudah selesai dan masuk ke menu Surat Diterbitkan, atau belum ada pengajuan baru.</p>
         </div>
       @else
-        {{-- Desktop Table --}}
-        <div class="w-full hidden md:block">
+        {{-- Desktop Table (Fit 100% Pas Tanpa Geser Horizontal) --}}
+        <div class="w-full hidden md:block overflow-hidden">
           <table class="w-full text-left border-collapse text-xs">
             <thead>
               <tr class="border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 text-[11px]">
-                <th class="py-3 px-6">Mahasiswa</th>
-                <th class="py-3 px-4">Jurusan</th>
-                <th class="py-3 px-4">Jenis Surat</th>
-                <th class="py-3 px-4">Tanggal Masuk</th>
-                <th class="py-3 px-4">Status</th>
-                <th class="py-3 px-6 text-right">Aksi</th>
+                <th class="py-3 px-4">Mahasiswa</th>
+                <th class="py-3 px-3">Jurusan</th>
+                <th class="py-3 px-3">Jenis Surat</th>
+                <th class="py-3 px-3">Tanggal Masuk</th>
+                <th class="py-3 px-3">Status</th>
+                <th class="py-3 px-4 text-right">Aksi</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
@@ -275,9 +275,9 @@
                 @endphp
                 <tr x-show="filterRow('{{ $kodeProdi }}', '{{ addslashes($mhsNama) }}', '{{ addslashes($mhsNim) }}')"
                     class="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors">
-                  <td class="py-3.5 px-6">
-                    <div class="flex items-center gap-3">
-                      <div class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 font-bold text-xs flex items-center justify-center border border-emerald-200/80 dark:border-emerald-800 shadow-xs flex-shrink-0">
+                  <td class="py-3 px-4">
+                    <div class="flex items-center gap-2.5">
+                      <div class="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 font-bold text-xs flex items-center justify-center border border-emerald-200/80 dark:border-emerald-800 shadow-xs flex-shrink-0">
                         {{ $initial }}
                       </div>
                       <div class="min-w-0">
@@ -288,13 +288,13 @@
                   </td>
 
                   {{-- Kolom Jurusan — Hanya nama, tanpa kode singkatan --}}
-                  <td class="py-3.5 px-4">
-                    <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                  <td class="py-3 px-3">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 truncate max-w-[150px]" title="{{ $cleanProdi }}">
                       {{ $cleanProdi }}
                     </span>
                   </td>
 
-                  <td class="py-3.5 px-4">
+                  <td class="py-3 px-3">
                     <span class="font-semibold text-slate-800 dark:text-slate-200 block">{{ $p->jenisSurat->nama ?? '-' }}</span>
                     @if ($p->isLembarPersetujuan())
                       <span class="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 w-max mt-0.5">
@@ -304,17 +304,17 @@
                     <span class="block text-[11px] text-slate-400 dark:text-slate-500 font-mono mt-0.5">{{ $p->nomor_pengajuan }}</span>
                   </td>
 
-                  <td class="py-3.5 px-4 text-slate-600 dark:text-slate-400 whitespace-nowrap">
-                    <span class="font-medium text-slate-700 dark:text-slate-300">{{ $p->created_at->translatedFormat('d F Y') }}</span>
+                  <td class="py-3 px-3 text-slate-600 dark:text-slate-400 whitespace-nowrap">
+                    <span class="font-medium text-slate-700 dark:text-slate-300">{{ $p->created_at->translatedFormat('d M Y') }}</span>
                   </td>
 
-                  <td class="py-3.5 px-4 whitespace-nowrap">
-                    <span class="badge {{ $p->status_badge_class }} text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
+                  <td class="py-3 px-3 whitespace-nowrap">
+                    <span class="badge {{ $p->status_badge_class }} text-[11px] font-semibold px-2 py-0.5 rounded-full">
                       {{ $p->status_label }}
                     </span>
                   </td>
 
-                  <td class="py-3.5 px-6 text-right whitespace-nowrap">
+                  <td class="py-3 px-4 text-right whitespace-nowrap">
                     <a href="{{ route('admin.pengajuan.show', $p->id) }}"
                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 shadow-xs transition-all active:scale-[0.97]"
                        title="Buka form verifikasi pengajuan">

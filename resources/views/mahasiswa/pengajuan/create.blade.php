@@ -612,8 +612,10 @@ function updateJenisSurat() {
       semesterSel.value = defaultSemester;
     }
 
+    const romanMap = {'I':1,'II':2,'III':3,'IV':4,'V':5,'VI':6,'VII':7,'VIII':8,'IX':9,'X':10,'XI':11,'XII':12,'XIII':13,'XIV':14};
     const syncGanjilGenap = function () {
-      const val = parseInt(semesterSel.value, 10);
+      const raw = (semesterSel.value || '').trim().toUpperCase();
+      const val = romanMap[raw] || parseInt(raw, 10);
       if (!isNaN(val) && val > 0) {
         semesterJenis.value = val % 2 === 1 ? 'Ganjil' : 'Genap';
       } else {

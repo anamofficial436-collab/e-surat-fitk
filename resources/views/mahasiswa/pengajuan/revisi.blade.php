@@ -109,7 +109,7 @@
 
         {{-- Dynamic Field Tambahan (dari config) --}}
         @foreach ($fieldDefs as $key => $def)
-          @if (in_array($key, $relevanFields) && $pengajuan->{$key} !== null)
+          @if ((in_array($key, $relevanFields) || !empty($pengajuan->{$key})) && !($key === 'judul_skripsi' && in_array('judul_kegiatan', $relevanFields)))
             <div class="field">
               <label for="{{ $key }}" class="text-xs font-bold text-slate-700 dark:text-slate-300">{{ $def['label'] ?? ucwords(str_replace('_', ' ', $key)) }}</label>
               @if (($def['type'] ?? 'text') === 'date')
@@ -118,6 +118,16 @@
               @elseif (($def['type'] ?? 'text') === 'textarea')
                 <textarea name="{{ $key }}" id="{{ $key }}" rows="2"
                           class="w-full mt-1 px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">{{ old($key, $pengajuan->{$key}) }}</textarea>
+              @elseif (($def['type'] ?? 'text') === 'select')
+                <select name="{{ $key }}" id="{{ $key }}"
+                        class="w-full mt-1 h-10 px-3 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
+                  <option value="">-- Pilih {{ $def['label'] }} --</option>
+                  @foreach ($def['options'] ?? [] as $opt)
+                    <option value="{{ $opt }}" {{ (string)old($key, $pengajuan->{$key}) === (string)$opt ? 'selected' : '' }}>
+                      {{ $key === 'semester' ? 'Semester ' . $opt : $opt }}
+                    </option>
+                  @endforeach
+                </select>
               @else
                 <input type="text" name="{{ $key }}" id="{{ $key }}" value="{{ old($key, $pengajuan->{$key}) }}"
                        class="w-full mt-1 h-10 px-3 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">

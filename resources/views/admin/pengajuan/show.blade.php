@@ -85,11 +85,6 @@
             <span>Setujui Pengajuan</span>
           </button>
         @endif
-
-        <button type="button" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 hover:bg-rose-100 transition active:scale-[0.97]" onclick="openModal('modalTolak')">
-          <x-icon name="x-circle" :size="13" />
-          <span>Tolak</span>
-        </button>
       @endif
     </div>
   </div>

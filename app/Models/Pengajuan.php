@@ -65,6 +65,17 @@ class Pengajuan extends Model
         }
     }
 
+    public function getSemesterAttribute($value)
+    {
+        $val = $value ?: ($this->mahasiswa?->semester ?? null);
+        return $val ? \App\Services\SuratService::formatSemesterRomawi($val) : 'I';
+    }
+
+    public function getSemesterRomawiAttribute(): string
+    {
+        return (string) ($this->semester ?? 'I');
+    }
+
     public function mahasiswa()
     {
         return $this->belongsTo(Mahasiswa::class, 'mahasiswa_id');

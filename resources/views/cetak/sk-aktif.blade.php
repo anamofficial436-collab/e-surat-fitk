@@ -23,9 +23,15 @@
   $tglResmi = $tglSurat ?? ($suratModel && $suratModel->tanggal_surat ? $suratModel->tanggal_surat->translatedFormat('j F Y') : \Carbon\Carbon::now()->translatedFormat('j F Y'));
   $tglPermohonan = $pengajuan && $pengajuan->created_at ? \Carbon\Carbon::parse($pengajuan->created_at)->translatedFormat('j F Y') : $tglResmi;
 
-  $semesterNum = (int) ($pengajuan->semester ?? ($pengajuan->data_khusus['semester'] ?? 1));
-  $romawiMap = [1=>'I', 2=>'II', 3=>'III', 4=>'IV', 5=>'V', 6=>'VI', 7=>'VII', 8=>'VIII', 9=>'IX', 10=>'X', 11=>'XI', 12=>'XII', 13=>'XIII', 14=>'XIV'];
-  $semesterRomawi = $romawiMap[$semesterNum] ?? (string)$semesterNum;
+  $rawSem = $pengajuan->semester ?? ($pengajuan->data_khusus['semester'] ?? 1);
+  $romanToInt = ['I'=>1, 'II'=>2, 'III'=>3, 'IV'=>4, 'V'=>5, 'VI'=>6, 'VII'=>7, 'VIII'=>8, 'IX'=>9, 'X'=>10, 'XI'=>11, 'XII'=>12, 'XIII'=>13, 'XIV'=>14];
+  if (is_string($rawSem) && isset($romanToInt[strtoupper(trim($rawSem))])) {
+      $semesterNum = $romanToInt[strtoupper(trim($rawSem))];
+      $semesterRomawi = strtoupper(trim($rawSem));
+  } else {
+      $semesterNum = (int) $rawSem ?: 1;
+      $semesterRomawi = \App\Services\SuratService::angkaKeRomawi($semesterNum);
+  }
   $semesterJenis = ($semesterNum % 2 === 0) ? 'genap' : 'ganjil';
 
   $tahunSekarang = $suratModel && $suratModel->tanggal_surat ? (int)$suratModel->tanggal_surat->format('Y') : (int)date('Y');

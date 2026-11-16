@@ -155,29 +155,32 @@
     &nbsp;&nbsp;&nbsp;&nbsp;Cirebon
   </div>
 
-  <p style="margin-left: 38px; margin-top: 14px; margin-bottom: 10px;"><i>Assalamu’alaikum Wr. Wb.</i></p>
+  {{-- Isi Surat Sejajar dengan Tujuan (Kepada: Yth. Rektor), Tidak Sejajar dengan No/Hal --}}
+  <div style="margin-left: 38px;">
+    <p style="margin-top: 14px; margin-bottom: 10px;"><i>Assalamu’alaikum Wr. Wb.</i></p>
 
-  @if (!empty($jenisSurat->template_isi))
-    <div class="body-text">
-      {!! nl2br(e(strtr($jenisSurat->template_isi, [
-        '{nama}' => $mhs->nama ?? 'Mahasiswa',
-        '{nim}' => $mhs->nim ?? '-',
-        '{program_studi}' => $prodiResmi,
-        '{tanggal_permohonan}' => $tglPermohonan,
-        '{tanggal_surat}' => $tglResmi,
-      ]))) !!}
-    </div>
-  @else
-    <p class="body-text">
-      Berdasarkan surat permohonan saudari <strong>{{ $mhs->nama ?? 'Mahasiswa' }}</strong> Nomor Induk Mahasiswa <strong>{{ $mhs->nim ?? '-' }}</strong> jurusan <strong>{{ $prodiResmi }}</strong> pada tanggal {{ $tglPermohonan }}, sebagaimana pada pokok surat diatas, maka pada prinsipnya kami tidak keberatan yang bersangkutan Mutasi kuliah di Fakultas Ilmu Tarbiyah dan Keguruan UIN Siber Syekh Nurjati Cirebon dan diberikan SK Mutasi Kuliah (Keluar).
-    </p>
+    @if (!empty($jenisSurat->template_isi))
+      <div class="body-text">
+        {!! nl2br(e(strtr($jenisSurat->template_isi, [
+          '{nama}' => $mhs->nama ?? 'Mahasiswa',
+          '{nim}' => $mhs->nim ?? '-',
+          '{program_studi}' => $prodiResmi,
+          '{tanggal_permohonan}' => $tglPermohonan,
+          '{tanggal_surat}' => $tglResmi,
+        ]))) !!}
+      </div>
+    @else
+      <p class="body-text">
+        Berdasarkan surat permohonan saudara/i <strong>{{ $mhs->nama ?? 'Mahasiswa' }}</strong> Nomor Induk Mahasiswa <strong>{{ $mhs->nim ?? '-' }}</strong> jurusan <strong>{{ $prodiResmi }}</strong> pada tanggal {{ $tglPermohonan }}, sebagaimana pada pokok surat diatas, maka pada prinsipnya kami tidak keberatan yang bersangkutan Mutasi kuliah di Fakultas Ilmu Tarbiyah dan Keguruan UIN Siber Syekh Nurjati Cirebon dan diberikan SK Mutasi Kuliah (Keluar).
+      </p>
 
-    <p class="body-text">
-      Demikian Surat Pengantar ini kami sampaikan, atas perhatian dan kerja samanya kami ucapkan terimakasih.
-    </p>
-  @endif
+      <p class="body-text">
+        Demikian Surat Pengantar ini kami sampaikan, atas perhatian dan kerja samanya kami ucapkan terimakasih.
+      </p>
+    @endif
 
-  <p style="margin-top: 15px; margin-bottom: 25px;"><i>Wassalamu’alaikum Wr. Wb.</i></p>
+    <p style="margin-top: 15px; margin-bottom: 25px;"><i>Wassalamu’alaikum Wr. Wb.</i></p>
+  </div>
 
   <div class="ttd-wrap">
     <div class="ttd">

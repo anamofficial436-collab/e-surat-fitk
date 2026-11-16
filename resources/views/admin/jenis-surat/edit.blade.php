@@ -68,8 +68,7 @@
       || str_contains(strtolower($jenis->nama), 'mutasi');
 @endphp
 
-{{-- Quill.js CSS — gunakan lokal agar tidak bergantung CDN --}}
-<link href="{{ asset('css/quill.snow.css') }}" rel="stylesheet">
+{{-- Native MS Word WYSIWYG Editor --}}
 
 <div style="max-width:1200px; margin:0 auto; padding-bottom:50px;">
 
@@ -147,21 +146,24 @@
             </span>
             @php
               $quickVars = [
-                '{nomor_surat}'     => '{nomor_surat}',
-                '{tanggal_surat}'   => '{tanggal_surat}',
-                '{nama}'            => '{nama}',
-                '{nim}'             => '{nim}',
-                '{program_studi}'   => '{program_studi}',
-                '{semester_romawi}' => '{semester_romawi}',
-                '{tahun_akademik}'  => '{tahun_akademik}',
-                '{dosen_pa_nama}'   => '{dosen_pa_nama}',
-                '{dosen_pa_nip}'    => '{dosen_pa_nip}',
-                '{kajur_nama}'      => '{kajur_nama}',
-                '{kajur_nip}'       => '{kajur_nip}',
-                '{nama_pejabat}'    => '{nama_pejabat}',
-                '{nip_pejabat}'     => '{nip_pejabat}',
-                '{qr_code}'         => '{qr_code}',
-                '{logo_url}'        => '{logo_url}',
+                '{nomor_surat}'       => 'Nomor Surat Resmi',
+                '{tanggal_surat}'     => 'Tanggal Surat (Cirebon, ...)',
+                '{nama}'              => 'Nama Lengkap Mahasiswa',
+                '{nim}'               => 'NIM Mahasiswa',
+                '{program_studi}'     => 'Program Studi Resmi',
+                '{semester_romawi}'   => 'Semester Angka Romawi',
+                '{tahun_akademik}'    => 'Tahun Akademik',
+                '{tujuan_surat}'      => 'Tujuan / Instansi Surat',
+                '{mata_kuliah}'       => 'Mata Kuliah',
+                '{nama_beasiswa}'     => 'Nama Beasiswa',
+                '{pembimbing_1}'      => 'Pembimbing I',
+                '{pembimbing_2}'      => 'Pembimbing II',
+                '{judul_skripsi}'     => 'Judul Skripsi',
+                '{nama_pejabat}'      => 'Nama Pejabat Penandatangan',
+                '{nip_pejabat}'       => 'NIP Pejabat',
+                '{qr_code}'           => 'Kode QR Verifikasi',
+                '{token}'             => 'Token Dokumen',
+                '{logo_url}'          => 'Logo Instansi',
               ];
             @endphp
             @foreach ($quickVars as $qVar => $qLbl)
@@ -185,8 +187,98 @@
           </div>
         </div>
 
-        {{-- Target tempat toolbar Quill dipindah --}}
-        <div id="word-toolbar-mount" style="border:none !important; padding:4px 0 0 !important; background:transparent !important;"></div>
+        {{-- MS Word Ribbon Toolbar --}}
+        <div class="word-ribbon-bar" style="display:flex; align-items:center; flex-wrap:wrap; gap:5px; padding:6px 0 2px; border-top:1px solid #E2E8F0;">
+          {{-- Undo / Redo --}}
+          <div style="display:inline-flex; border:1px solid #CBD5E1; border-radius:6px; overflow:hidden;">
+            <button type="button" onclick="formatDoc('undo')" class="ribbon-btn" title="Undo (Batal Perubahan)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+            </button>
+            <button type="button" onclick="formatDoc('redo')" class="ribbon-btn" title="Redo (Ulangi)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
+            </button>
+          </div>
+          <span class="ribbon-sep"></span>
+
+          {{-- Font Family --}}
+          <select onchange="formatDoc('fontName', this.value)" class="ribbon-sel" title="Jenis Huruf">
+            <option value="'Times New Roman', Times, serif" selected>Times New Roman</option>
+            <option value="Arial, Helvetica, sans-serif">Arial</option>
+            <option value="Georgia, serif">Georgia</option>
+            <option value="'Courier New', Courier, monospace">Courier New</option>
+          </select>
+
+          {{-- Font Size --}}
+          <select onchange="formatDoc('fontSize', this.value)" class="ribbon-sel" title="Ukuran Huruf">
+            <option value="2">10 pt</option>
+            <option value="3" selected>11 pt (Standar Surat)</option>
+            <option value="4">12 pt (Sub-Judul)</option>
+            <option value="5">14 pt (Judul Surat)</option>
+            <option value="6">18 pt (KOP)</option>
+          </select>
+          <span class="ribbon-sep"></span>
+
+          {{-- B / I / U / S --}}
+          <button type="button" onclick="formatDoc('bold')" class="ribbon-btn" title="Tebal (Ctrl+B)"><strong>B</strong></button>
+          <button type="button" onclick="formatDoc('italic')" class="ribbon-btn" title="Miring (Ctrl+I)"><em>I</em></button>
+          <button type="button" onclick="formatDoc('underline')" class="ribbon-btn" title="Garis Bawah (Ctrl+U)"><u>U</u></button>
+          <button type="button" onclick="formatDoc('strikeThrough')" class="ribbon-btn" title="Coret"><s>S</s></button>
+          <span class="ribbon-sep"></span>
+
+          {{-- Color Pickers --}}
+          <label class="ribbon-color-btn" title="Warna Teks">
+            <span style="font-weight:900; border-bottom:3px solid #1E293B; line-height:1; font-size:12px;">A</span>
+            <input type="color" onchange="formatDoc('foreColor', this.value)" style="opacity:0; width:1px; height:1px; position:absolute; pointer-events:none;">
+          </label>
+          <label class="ribbon-color-btn" title="Sorotan Teks (Highlight)">
+            <span style="background:#FEF08A; padding:1px 3px; font-weight:800; border-radius:2px; font-size:11px;">ab</span>
+            <input type="color" onchange="formatDoc('hiliteColor', this.value)" value="#ffff00" style="opacity:0; width:1px; height:1px; position:absolute; pointer-events:none;">
+          </label>
+          <span class="ribbon-sep"></span>
+
+          {{-- Alignment --}}
+          <button type="button" onclick="formatDoc('justifyLeft')" class="ribbon-btn" title="Rata Kiri">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/></svg>
+          </button>
+          <button type="button" onclick="formatDoc('justifyCenter')" class="ribbon-btn" title="Rata Tengah">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="10" x2="6" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="18" y1="18" x2="6" y2="18"/></svg>
+          </button>
+          <button type="button" onclick="formatDoc('justifyRight')" class="ribbon-btn" title="Rata Kanan">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="21" y1="10" x2="7" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="21" y1="18" x2="7" y2="18"/></svg>
+          </button>
+          <button type="button" onclick="formatDoc('justifyFull')" class="ribbon-btn" title="Rata Kanan-Kiri (Justify)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="21" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="21" y1="18" x2="3" y2="18"/></svg>
+          </button>
+          <span class="ribbon-sep"></span>
+
+          {{-- Lists & Indent --}}
+          <button type="button" onclick="formatDoc('insertOrderedList')" class="ribbon-btn" title="Penomoran (1, 2, 3)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
+          </button>
+          <button type="button" onclick="formatDoc('insertUnorderedList')" class="ribbon-btn" title="Bullet List">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><circle cx="4" cy="6" r="1.8" fill="currentColor"/><circle cx="4" cy="12" r="1.8" fill="currentColor"/><circle cx="4" cy="18" r="1.8" fill="currentColor"/></svg>
+          </button>
+          <button type="button" onclick="formatDoc('outdent')" class="ribbon-btn" title="Kurangi Indentasi">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="7 8 3 12 7 16"/><line x1="21" y1="12" x2="3" y2="12"/><line x1="21" y1="6" x2="11" y2="6"/><line x1="21" y1="18" x2="11" y2="18"/></svg>
+          </button>
+          <button type="button" onclick="formatDoc('indent')" class="ribbon-btn" title="Tambah Indentasi">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="17 8 21 12 17 16"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="13" y2="6"/><line x1="3" y1="18" x2="13" y2="18"/></svg>
+          </button>
+          <span class="ribbon-sep"></span>
+
+          {{-- Table Row Actions --}}
+          <button type="button" onclick="insertTableRow()" class="ribbon-btn" style="font-size:11px; font-weight:700; padding:4px 8px;" title="Tambah Baris Baru pada Tabel Terpilih">
+            + Baris Tabel
+          </button>
+          <button type="button" onclick="deleteTableRow()" class="ribbon-btn" style="font-size:11px; font-weight:700; padding:4px 8px; color:#DC2626;" title="Hapus Baris Tabel Terpilih">
+            - Hapus Baris
+          </button>
+          <span class="ribbon-sep"></span>
+
+          <button type="button" onclick="formatDoc('removeFormat')" class="ribbon-btn" title="Hapus Format Teks">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
       </div>
 
       {{-- MS Word Desk Workspace (grey canvas + white A4 paper) --}}
@@ -202,22 +294,27 @@
           {{-- Margin guide bar --}}
           <div style="height:14px; background:#FAFAFA; border-bottom:1px dashed #E2E8F0; display:flex; align-items:center; justify-content:space-between; padding:0 20px; font-size:9px; color:#94A3B8; user-select:none; flex-shrink:0;">
             <span>← Batas Margin Kiri (2.5 cm)</span>
-            <span>Naskah Resmi A4 (Times New Roman 11pt)</span>
+            <span>Naskah Resmi A4 (Times New Roman 11pt) — WYSIWYG Asli</span>
             <span>Batas Margin Kanan (2.5 cm) →</span>
           </div>
 
-          {{-- ===== QUILL EDITOR ===== --}}
-          {{-- id="quill-editor" adalah kontainer Quill, BUKAN textarea --}}
-          <div id="quill-editor" style="
-            border: none !important;
-            padding: 32px 44px 44px !important;
-            flex: 1;
-            font-family: 'Times New Roman', Times, serif !important;
-            font-size: 11pt !important;
-            line-height: 1.5 !important;
-            color: #000 !important;
-            min-height: 980px;
-          "></div>
+          {{-- ===== NATIVE MS WORD WYSIWYG EDITOR ===== --}}
+          {{-- contenteditable="true" menjamin 100% KOP, Tabel, dan Format Utuh Tanpa Di-strip --}}
+          <div id="word-editor"
+               contenteditable="true"
+               spellcheck="false"
+               style="
+                 border: none !important;
+                 outline: none !important;
+                 padding: 36px 48px 48px !important;
+                 flex: 1;
+                 font-family: 'Times New Roman', Times, serif !important;
+                 font-size: 11pt !important;
+                 line-height: 1.45 !important;
+                 color: #000 !important;
+                 min-height: 980px;
+                 background: #fff;
+               "></div>
         </div>
       </div>
 
@@ -425,98 +522,110 @@
   </div>
 </div>
 
-{{-- ===== QUILL.JS (lokal, bukan CDN) ===== --}}
-<script src="{{ asset('js/quill.min.js') }}"></script>
+{{-- ===== SCRIPT NATIVE MS WORD WYSIWYG ===== --}}
 <script>
 (function () {
-  // ——————————————————————————————————————————————
-  // 1. Konten awal dari PHP — dijamin TIDAK BOLEH KOSONG
-  // ——————————————————————————————————————————————
   var INITIAL_HTML = {!! json_encode($currentContent) !!};
-
-  // ——————————————————————————————————————————————
-  // 2. Default fallback dari PHP jika konten masih kosong
-  // ——————————————————————————————————————————————
   var DEFAULT_HTML = {!! json_encode(\App\Services\SuratService::getDefaultContentTemplateFor($jenis)) !!};
+  var editor = document.getElementById('word-editor');
 
-  // ——————————————————————————————————————————————
-  // 3. Inisialisasi Quill
-  // ——————————————————————————————————————————————
-  var quill = new Quill('#quill-editor', {
-    theme: 'snow',
-    modules: {
-      toolbar: [
-        ['bold', 'italic', 'underline', 'strike'],
-        [{ 'header': [1, 2, 3, 4, 5, 6, false] }],
-        [{ 'font': ['', 'serif', 'monospace'] }],
-        [{ 'size': ['small', false, 'large', 'huge'] }],
-        [{ 'align': [] }],
-        [{ 'list': 'ordered' }, { 'list': 'bullet' }],
-        [{ 'indent': '-1' }, { 'indent': '+1' }],
-        [{ 'color': [] }, { 'background': [] }],
-        ['blockquote', 'code-block'],
-        ['clean']
-      ]
-    },
-    placeholder: 'Naskah surat lengkap akan ditampilkan di sini...'
-  });
+  // Format Dokumen dengan execCommand
+  window.formatDoc = function (cmd, val) {
+    editor.focus();
+    document.execCommand(cmd, false, val || null);
+    updateWordCount();
+  };
 
-  // ——————————————————————————————————————————————
-  // 4. Pindahkan toolbar Quill ke slot Ribbon di atas kertas
-  // ——————————————————————————————————————————————
-  var qlToolbar = document.querySelector('.ql-toolbar');
-  var mountTarget = document.getElementById('word-toolbar-mount');
-  if (qlToolbar && mountTarget) {
-    mountTarget.appendChild(qlToolbar);
-  }
+  // Tambah Baris Tabel Baru
+  window.insertTableRow = function () {
+    editor.focus();
+    var sel = window.getSelection();
+    if (!sel.rangeCount) return;
+    var node = sel.anchorNode;
+    var tr = node ? (node.nodeType === 1 ? node.closest('tr') : (node.parentElement ? node.parentElement.closest('tr') : null)) : null;
+    if (tr) {
+      var newTr = tr.cloneNode(true);
+      newTr.querySelectorAll('td, th').forEach(function (cell) {
+        cell.innerHTML = '&nbsp;';
+      });
+      tr.parentNode.insertBefore(newTr, tr.nextSibling);
+    } else {
+      alert('Arahkan kursor Anda ke dalam salah satu baris tabel yang ingin ditambahkan baris barunya.');
+    }
+    updateWordCount();
+  };
 
-  // ——————————————————————————————————————————————
-  // 5. MUAT KONTEN — gunakan innerHTML langsung (bypass delta sanitizer)
-  //    Ini memastikan HTML kompleks (tabel, inline-style, img) tetap utuh
-  // ——————————————————————————————————————————————
+  // Hapus Baris Tabel
+  window.deleteTableRow = function () {
+    editor.focus();
+    var sel = window.getSelection();
+    if (!sel.rangeCount) return;
+    var node = sel.anchorNode;
+    var tr = node ? (node.nodeType === 1 ? node.closest('tr') : (node.parentElement ? node.parentElement.closest('tr') : null)) : null;
+    if (tr) {
+      if (confirm('Hapus baris tabel ini?')) {
+        tr.remove();
+        updateWordCount();
+      }
+    } else {
+      alert('Arahkan kursor Anda ke dalam salah satu baris tabel yang ingin dihapus.');
+    }
+  };
+
+  // Sisipkan Variabel ke posisi kursor
+  window.insertToEditor = function (placeholder) {
+    editor.focus();
+    var sel = window.getSelection();
+    if (sel.rangeCount) {
+      var range = sel.getRangeAt(0);
+      if (!editor.contains(range.commonAncestorContainer)) {
+        range = document.createRange();
+        range.selectNodeContents(editor);
+        range.collapse(false);
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+      range.deleteContents();
+      var node = document.createTextNode(placeholder);
+      range.insertNode(node);
+      range.setStartAfter(node);
+      range.setEndAfter(node);
+      sel.removeAllRanges();
+      sel.addRange(range);
+    } else {
+      editor.appendChild(document.createTextNode(placeholder));
+    }
+    updateWordCount();
+  };
+
+  // Muat konten HTML ke dalam editor
   function loadContent(html) {
     if (!html || html.trim() === '' || html === '<p><br></p>') {
       html = DEFAULT_HTML;
     }
-    // Inject langsung ke root editor — lebih reliable daripada quill.clipboard.dangerouslyPasteHTML
-    quill.root.innerHTML = html;
+    editor.innerHTML = html;
     updateWordCount();
   }
 
-  // Muat konten setelah DOM siap
+  // Muat konten awal setelah DOM siap
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () { loadContent(INITIAL_HTML); });
   } else {
     loadContent(INITIAL_HTML);
   }
 
-  // ——————————————————————————————————————————————
-  // 6. Live word count
-  // ——————————————————————————————————————————————
+  // Live word count
   function updateWordCount() {
-    var text  = quill.getText().trim();
+    var text  = editor.innerText.trim();
     var count = text.length > 0 ? text.split(/\s+/).filter(Boolean).length : 0;
     var badge = document.getElementById('word-count-badge');
     if (badge) badge.innerText = 'Jumlah Kata: ' + count;
   }
-  quill.on('text-change', updateWordCount);
+  editor.addEventListener('input', updateWordCount);
 
-  // ——————————————————————————————————————————————
-  // 7. Sisipkan variabel ke posisi kursor
-  // ——————————————————————————————————————————————
-  window.insertToEditor = function (placeholder) {
-    var range = quill.getSelection(true);
-    var idx   = range ? range.index : quill.getLength() - 1;
-    quill.insertText(idx, placeholder, 'user');
-    quill.setSelection(idx + placeholder.length);
-    quill.focus();
-  };
-
-  // ——————————————————————————————————————————————
-  // 8. Sisipkan blok Draf Prasyarat SK
-  // ——————————————————————————————————————————————
+  // Sisipkan blok Draf Prasyarat SK
   window.insertApprovalSection = function () {
-    if (quill.root.innerHTML.includes('DRAF PRASYARAT SK') || quill.root.innerHTML.includes('LEMBAR PERSETUJUAN')) {
+    if (editor.innerHTML.includes('DRAF PRASYARAT SK') || editor.innerHTML.includes('LEMBAR PERSETUJUAN')) {
       alert('Draf Prasyarat SK sudah ada di dalam naskah surat.');
       return;
     }
@@ -556,24 +665,20 @@
     </tr>
   </table>
 </div>`;
-    quill.root.innerHTML = quill.root.innerHTML + approvalHtml;
+    editor.innerHTML = editor.innerHTML + approvalHtml;
     var chk = document.getElementById('chk_butuh_persetujuan');
     if (chk) { chk.checked = true; toggleApprovalFlow(true); }
     updateWordCount();
   };
 
-  // ——————————————————————————————————————————————
-  // 9. Pulihkan ke format resmi default
-  // ——————————————————————————————————————————————
+  // Pulihkan ke format resmi default
   window.resetToOfficialDefault = function () {
-    if (confirm('Yakin ingin memulihkan naskah surat ke format baku default resmi instansi?')) {
+    if (confirm('Yakin ingin memulihkan naskah surat ke format baku default resmi instansi (lengkap dari KOP, Nomor, Tabel, hingga TTD)?')) {
       loadContent(DEFAULT_HTML);
     }
   };
 
-  // ——————————————————————————————————————————————
-  // 10. Toggle visibility alur persetujuan
-  // ——————————————————————————————————————————————
+  // Toggle visibility alur persetujuan
   window.toggleApprovalFlow = function (active) {
     var box = document.getElementById('box-approval-flow');
     if (box) {
@@ -582,23 +687,19 @@
     }
   };
 
-  // ——————————————————————————————————————————————
-  // 11. Preview
-  // ——————————————————————————————————————————————
+  // Preview Dokumen
   window.previewDoc = function () {
-    document.getElementById('previewDocContent').innerHTML = quill.root.innerHTML;
+    document.getElementById('previewDocContent').innerHTML = editor.innerHTML;
     document.getElementById('modalPreviewDoc').style.display = 'flex';
   };
   window.closePreviewDoc = function () {
     document.getElementById('modalPreviewDoc').style.display = 'none';
   };
 
-  // ——————————————————————————————————————————————
-  // 12. Submit form
-  // ——————————————————————————————————————————————
+  // Submit form
   window.submitWordForm = function () {
-    var html = quill.root.innerHTML;
-    if (!html || html === '<p><br></p>' || html.trim() === '') {
+    var html = editor.innerHTML;
+    if (!html || html.trim() === '' || html === '<p><br></p>') {
       alert('Naskah surat tidak boleh kosong! Gunakan tombol "Pulihkan Format Asli" untuk memulihkan konten default.');
       return false;
     }
@@ -607,8 +708,8 @@
   };
 
   document.getElementById('formEditSurat').addEventListener('submit', function (e) {
-    var html = quill.root.innerHTML;
-    if (!html || html === '<p><br></p>' || html.trim() === '') {
+    var html = editor.innerHTML;
+    if (!html || html.trim() === '' || html === '<p><br></p>') {
       e.preventDefault();
       alert('Naskah surat tidak boleh kosong!');
       return false;
@@ -620,64 +721,117 @@
 </script>
 
 <style>
-/* ===== WORD EDITOR PAPER STYLING ===== */
-.word-app-container .ql-container {
-  border: none !important;
+/* ===== WORD RIBBON TOOLBAR STYLING ===== */
+.word-ribbon-bar {
+  user-select: none;
 }
-.word-app-container .ql-editor {
-  font-family: 'Times New Roman', Times, serif !important;
-  font-size: 11pt !important;
-  line-height: 1.5 !important;
-  color: #000 !important;
-  min-height: 940px !important;
-  padding: 32px 44px 44px !important;
+.ribbon-btn {
+  background: #F8FAFC;
+  border: 1px solid #CBD5E1;
+  border-radius: 5px;
+  padding: 4px 7px;
+  color: #1E293B;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  transition: all 0.15s ease;
 }
-.word-app-container .ql-editor p {
-  margin-bottom: 6px;
+.ribbon-btn:hover {
+  background: #E2E8F0;
+  border-color: #94A3B8;
+  color: #0F172A;
+}
+.ribbon-btn:active {
+  background: #CBD5E1;
+  transform: translateY(1px);
+}
+.ribbon-sel {
+  background: #F8FAFC;
+  border: 1px solid #CBD5E1;
+  border-radius: 5px;
+  padding: 3px 6px;
+  font-size: 11.5px;
+  color: #1E293B;
+  cursor: pointer;
+  font-weight: 500;
+}
+.ribbon-sel:focus {
+  outline: none;
+  border-color: #2B579A;
+}
+.ribbon-sep {
+  width: 1px;
+  height: 20px;
+  background: #CBD5E1;
+  margin: 0 4px;
+  display: inline-block;
+}
+.ribbon-color-btn {
+  background: #F8FAFC;
+  border: 1px solid #CBD5E1;
+  border-radius: 5px;
+  padding: 3px 7px;
+  color: #1E293B;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: all 0.15s ease;
+}
+.ribbon-color-btn:hover {
+  background: #E2E8F0;
 }
 
-/* Text alignment classes Quill pakai */
-.word-app-container .ql-editor .ql-align-justify { text-align: justify !important; }
-.word-app-container .ql-editor .ql-align-center  { text-align: center !important; }
-.word-app-container .ql-editor .ql-align-right   { text-align: right !important; }
-
-/* Table dalam editor */
-.word-app-container .ql-editor table {
+/* ===== PAPER & EDITOR STYLING ===== */
+#word-editor {
+  line-height: 1.45;
+  color: #000;
+}
+#word-editor p {
+  margin: 0 0 6px 0;
+}
+#word-editor table {
   border-collapse: collapse;
   width: 100%;
   margin: 6px 0;
 }
-.word-app-container .ql-editor table td,
-.word-app-container .ql-editor table th {
+#word-editor table td,
+#word-editor table th {
   padding: 3px 6px;
   vertical-align: top;
 }
-
-/* Image dalam editor (logo KOP, QR code) */
-.word-app-container .ql-editor img {
+#word-editor img {
   max-width: 100%;
   height: auto;
   display: inline-block;
 }
 
-/* Toolbar override agar rapi */
-.word-app-container .ql-toolbar {
-  border: none !important;
-  background: transparent !important;
-  padding: 0 !important;
-  flex-wrap: wrap;
+/* Preview Modal Styling */
+#previewDocContent table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 6px 0;
 }
-.word-app-container .ql-toolbar .ql-formats {
-  margin-right: 10px !important;
+#previewDocContent table td,
+#previewDocContent table th {
+  padding: 3px 6px;
+  vertical-align: top;
+}
+#previewDocContent img {
+  max-width: 100%;
+  height: auto;
 }
 
-/* Mobile */
+/* Responsive */
 @media (max-width: 768px) {
   .word-paper-sheet {
     max-width: 100% !important;
   }
-  .word-app-container .ql-editor {
-    padding: 18px 18px 24px !important;
+  #word-editor {
+    padding: 20px 22px 28px !important;
     font-size: 10pt !important;
   }
 }

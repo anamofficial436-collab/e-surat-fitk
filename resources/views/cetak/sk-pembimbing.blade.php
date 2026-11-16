@@ -181,6 +181,9 @@
 </div>
 
 <div class="sheet">
+  @if (!empty($renderedNaskahHtml))
+    {!! $renderedNaskahHtml !!}
+  @else
   <div class="sk-logo-wrap">
     <img src="{{ $logo }}" alt="Logo" class="sk-logo">
   </div>
@@ -279,6 +282,7 @@
       <li>Pengelola Akademik Fakultas Ilmu Tarbiyah dan Keguruan.</li>
     </ol>
   </div>
+  @endif
 
   <div class="catatan-token-bawah" style="margin-top: 14px; padding-top: 6px; border-top: 0.5px solid #bbb; font-size: 7.5pt; font-style: italic; color: #444; font-family: 'Times New Roman', Times, serif; line-height: 1.35;">
     Surat ini diproses melalui Aplikasi Layanan Akademik dan Kemahasiswaan Mahasiswa Fakultas Ilmu Tarbiyah dan Keguruan. Untuk penelusuran gunakan Token : <span style="font-family: 'Courier New', Courier, monospace; font-weight: bold; font-style: normal;">{{ $tokenCode ?? ($surat->token ?? '-') }}</span>

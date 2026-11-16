@@ -129,26 +129,26 @@
           </p>
         </div>
       @else
-        {{-- Desktop Table (Proportional & Non-Overflowing) --}}
-        <div class="hidden md:block w-full">
+        {{-- Desktop Table (Fit 100% Pas Tanpa Geser Horizontal) --}}
+        <div class="hidden md:block w-full overflow-hidden">
           <table class="w-full text-left text-xs border-collapse">
             <thead>
               <tr class="border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[11px]">
-                <th class="py-3.5 px-4 w-12 text-center">No</th>
-                <th class="py-3.5 px-4">Nomor Surat Resmi</th>
-                <th class="py-3.5 px-4">Penerima (Mahasiswa)</th>
-                <th class="py-3.5 px-4">Jenis Surat</th>
-                <th class="py-3.5 px-4">Tanggal Terbit</th>
-                <th class="py-3.5 px-4 text-right">Aksi</th>
+                <th class="py-3 px-3 w-10 text-center">No</th>
+                <th class="py-3 px-3">Nomor Surat Resmi</th>
+                <th class="py-3 px-3">Penerima (Mahasiswa)</th>
+                <th class="py-3 px-3">Jenis Surat</th>
+                <th class="py-3 px-3">Tanggal Terbit</th>
+                <th class="py-3 px-3 text-right">Aksi</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
               @foreach ($rows as $i => $s)
                 <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
-                  <td class="py-3.5 px-4 text-center font-bold text-slate-400 font-mono">{{ $rows->firstItem() + $i }}</td>
+                  <td class="py-3 px-3 text-center font-bold text-slate-400 font-mono">{{ $rows->firstItem() + $i }}</td>
                   
                   {{-- Nomor Surat --}}
-                  <td class="py-3.5 px-4 font-mono font-bold text-slate-900 dark:text-slate-100">
+                  <td class="py-3 px-3 font-mono font-bold text-slate-900 dark:text-slate-100 whitespace-nowrap">
                     <span class="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
                       <x-icon name="file-text" :size="13" />
                       {{ $s->nomor_surat }}
@@ -157,27 +157,27 @@
                   </td>
 
                   {{-- Mahasiswa --}}
-                  <td class="py-3.5 px-4">
+                  <td class="py-3 px-3">
                     <span class="font-bold text-slate-900 dark:text-slate-100 block">{{ $s->pengajuan->mahasiswa->nama ?? '-' }}</span>
                     <span class="text-[11px] text-slate-500 dark:text-slate-400 font-mono block">
-                      {{ $s->pengajuan->mahasiswa->nim ?? '-' }} &bull; {{ $s->pengajuan->mahasiswa->program_studi ?? '-' }}
+                      {{ $s->pengajuan->mahasiswa->nim ?? '-' }} &bull; {{ trim(preg_replace('/\s*\([^)]*\)\s*$/', '', $s->pengajuan->mahasiswa->program_studi ?? '-')) }}
                     </span>
                   </td>
 
                   {{-- Jenis Surat --}}
-                  <td class="py-3.5 px-4">
+                  <td class="py-3 px-3">
                     <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
                       {{ $s->pengajuan->jenisSurat->nama ?? '-' }}
                     </span>
                   </td>
 
                   {{-- Tanggal Terbit --}}
-                  <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300 whitespace-nowrap font-medium">
-                    {{ $s->tanggal_surat ? $s->tanggal_surat->translatedFormat('d F Y') : ($s->created_at ? $s->created_at->translatedFormat('d F Y') : '-') }}
+                  <td class="py-3 px-3 text-slate-600 dark:text-slate-300 whitespace-nowrap font-medium">
+                    {{ $s->tanggal_surat ? $s->tanggal_surat->translatedFormat('d M Y') : ($s->created_at ? $s->created_at->translatedFormat('d M Y') : '-') }}
                   </td>
 
                   {{-- Aksi --}}
-                  <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                  <td class="py-3 px-3 text-right whitespace-nowrap">
                     <div class="inline-flex items-center gap-1.5">
                       <a href="{{ route('admin.surat.show', $s->id) }}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 shadow-xs transition active:scale-[0.97]" title="Lihat detail arsip surat keluar">
                         <x-icon name="eye" :size="12" />

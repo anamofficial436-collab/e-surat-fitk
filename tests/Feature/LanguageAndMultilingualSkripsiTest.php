@@ -22,8 +22,8 @@ class LanguageAndMultilingualSkripsiTest extends TestCase
     {
         parent::setUp();
         $this->adminUser = User::where('email', 'admin@uinssc.ac.id')->firstOrFail();
-        $this->mhsUser = User::where('email', 'mahasiswa@uinssc.ac.id')->firstOrFail();
-        $this->mahasiswa = Mahasiswa::where('user_id', $this->mhsUser->id)->firstOrFail();
+        $this->mhsUser = User::where('role', 'mahasiswa')->has('mahasiswa')->firstOrFail();
+        $this->mahasiswa = $this->mhsUser->mahasiswa;
     }
 
     public function test_language_switcher_route_works_for_id_en_ar()

@@ -41,13 +41,39 @@ class SuratService
     }
 
     /**
-     * Generate nomor pengajuan unik: PGJ-{tahun}-{urutan 6 digit per tahun}
+     * Generate nomor pengajuan unik & anti-duplikat: PGJ-{tahun}-{urutan 6 digit}
+     * Menggunakan pencarian nomor urut tertinggi dan validasi eksistensi berbasis do-while loop.
      */
     public static function generateNomorPengajuan(): string
     {
         $tahun = date('Y');
-        $count = Pengajuan::whereYear('created_at', $tahun)->count() + 1;
-        return "PGJ-{$tahun}-" . str_pad((string)$count, 6, '0', STR_PAD_LEFT);
+        $prefix = "PGJ-{$tahun}-";
+
+        // Cari nomor urut tertinggi dari nomor_pengajuan tahun berjalan
+        $allNumbers = Pengajuan::where('nomor_pengajuan', 'like', "{$prefix}%")
+            ->pluck('nomor_pengajuan');
+
+        $maxNumber = 0;
+        foreach ($allNumbers as $no) {
+            if (preg_match('/PGJ-\d{4}-(\d+)/', $no, $matches)) {
+                $num = (int)$matches[1];
+                if ($num > $maxNumber) {
+                    $maxNumber = $num;
+                }
+            }
+        }
+
+        $nextNumber = $maxNumber + 1;
+
+        // Loop do-while untuk menjamin nomor kandidat belum pernah dipakai di database
+        do {
+            $candidate = $prefix . str_pad((string)$nextNumber, 6, '0', STR_PAD_LEFT);
+            $exists = Pengajuan::where('nomor_pengajuan', $candidate)->exists();
+            if (!$exists) {
+                return $candidate;
+            }
+            $nextNumber++;
+        } while (true);
     }
 
     /**
@@ -61,10 +87,33 @@ class SuratService
     /**
      * Konversi angka bulan ke format romawi
      */
-    public static function angkaKeRomawi(int $bulan): string
+    public static function angkaKeRomawi(int $angka): string
     {
-        $romawi = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
-        return $romawi[$bulan] ?? '';
+        $romawi = [
+            1 => 'I', 2 => 'II', 3 => 'III', 4 => 'IV', 5 => 'V',
+            6 => 'VI', 7 => 'VII', 8 => 'VIII', 9 => 'IX', 10 => 'X',
+            11 => 'XI', 12 => 'XII', 13 => 'XIII', 14 => 'XIV',
+            15 => 'XV', 16 => 'XVI', 17 => 'XVII', 18 => 'XVIII', 19 => 'XIX', 20 => 'XX'
+        ];
+        return $romawi[$angka] ?? (string)$angka;
+    }
+
+    /**
+     * Konversi angka semester (misal 5, "5", "Semester 5") menjadi Angka Romawi (misal V, "Semester V")
+     */
+    public static function formatSemesterRomawi($val): string
+    {
+        if ($val === null || $val === '') return '-';
+        $str = trim((string)$val);
+        if (preg_match('/^(I|II|III|IV|V|VI|VII|VIII|IX|X|XI|XII|XIII|XIV|XV|XVI)$/i', $str)) {
+            return strtoupper($str);
+        }
+        if (preg_match('/\b([1-9]|1[0-9]|20)\b/', $str, $matches)) {
+            $num = (int)$matches[1];
+            $rom = self::angkaKeRomawi($num);
+            return preg_replace('/\b' . $matches[1] . '\b/', $rom, $str);
+        }
+        return $str;
     }
 
     /**
@@ -88,14 +137,20 @@ class SuratService
         }
         $urutan = $query->count() + 1;
 
-        $map = [
-            '{nomor}' => (string) $urutan,
-            '{bulan}' => str_pad((string)$bulanNum, 2, '0', STR_PAD_LEFT),
-            '{bulan_romawi}' => self::angkaKeRomawi($bulanNum),
-            '{tahun}' => (string) $tahun,
-        ];
+        do {
+            $map = [
+                '{nomor}' => (string) $urutan,
+                '{bulan}' => str_pad((string)$bulanNum, 2, '0', STR_PAD_LEFT),
+                '{bulan_romawi}' => self::angkaKeRomawi($bulanNum),
+                '{tahun}' => (string) $tahun,
+            ];
 
-        return strtr($format, $map);
+            $candidate = strtr($format, $map);
+            if (!Surat::where('nomor_surat', $candidate)->exists()) {
+                return $candidate;
+            }
+            $urutan++;
+        } while (true);
     }
 
     /**
@@ -189,8 +244,16 @@ class SuratService
         $fields = config('surat.field_tambahan', []);
         foreach ($fields as $key => $def) {
             $val = $data[$key] ?? '';
-            if ($def['type'] === 'date' && !empty($val)) {
-                $map['{' . $key . '}'] = ($val instanceof Carbon) ? $val->translatedFormat('j F Y') : Carbon::parse($val)->translatedFormat('j F Y');
+            if (($def['type'] ?? '') === 'date' && !empty($val) && $val !== '-') {
+                if ($val instanceof Carbon) {
+                    $map['{' . $key . '}'] = $val->translatedFormat('j F Y');
+                } else {
+                    try {
+                        $map['{' . $key . '}'] = Carbon::parse($val)->translatedFormat('j F Y');
+                    } catch (\Throwable $e) {
+                        $map['{' . $key . '}'] = (string) $val;
+                    }
+                }
             } else {
                 $map['{' . $key . '}'] = (string) $val;
             }
@@ -207,112 +270,588 @@ class SuratService
     /**
      * Dapatkan naskah template default utuh jika content_template di database kosong.
      * Menjamin kotak editor TIDAK BOLEH KOSONG saat dibuka admin.
+     * Template PERSIS SAMA dengan cetak blade view masing-masing jenis surat.
      */
     public static function getDefaultContentTemplateFor(JenisSurat $jenis): string
     {
-        if (!empty($jenis->content_template) && trim($jenis->content_template) !== '' && $jenis->content_template !== '<p><br></p>') {
-            return $jenis->content_template;
+        $logoUrl = self::logoUrl();
+        $layout  = $jenis->layout_surat ?? '';
+        $nama    = $jenis->nama ?? '';
+        $namaUC  = strtoupper(e($nama));
+
+        // =====================================================================
+        // 1. SURAT IZIN OBSERVASI / PPL  (layout: IZIN_OBSERVASI)
+        // =====================================================================
+        if ($layout === 'IZIN_OBSERVASI' || str_contains(strtoupper($nama), 'OBSERVASI') || str_contains(strtoupper($nama), 'PPL')) {
+            return '<!-- Template: Surat Izin Observasi/PPL -->
+<div style="display:flex; align-items:center; gap:14px; border-bottom:3px double #000; padding-bottom:6px; margin-bottom:14px;">
+  <img src="' . $logoUrl . '" alt="Logo" style="width:82px; height:auto; flex-shrink:0;">
+  <div style="flex:1; text-align:center; line-height:1.3;">
+    <div style="font-weight:bold; font-size:11pt;">KEMENTERIAN AGAMA REPUBLIK INDONESIA</div>
+    <div style="font-weight:bold; font-size:11pt;">UNIVERSITAS ISLAM NEGERI SIBER SYEKH NURJATI CIREBON</div>
+    <div style="font-weight:bold; font-size:12.5pt;">FAKULTAS ILMU TARBIYAH DAN KEGURUAN</div>
+    <div style="font-size:8pt; margin-top:3px;">Jl. Perjuangan By Pass Sunyaragi Cirebon 45131 Telp. (0231) 481264<br>Website: www.fitk.syekhnurjati.ac.id &bull; Email: fitk@syekhnurjati.ac.id</div>
+  </div>
+</div>
+
+<table style="width:100%; border-collapse:collapse; margin-bottom:16px; font-size:11pt; line-height:1.4;">
+  <tr>
+    <td style="width:50%;">
+      <table>
+        <tr>
+          <td style="width:75px; vertical-align:top;">Nomor</td>
+          <td style="width:12px; vertical-align:top;">:</td>
+          <td style="vertical-align:top;"><strong>{nomor_surat}</strong></td>
+        </tr>
+        <tr>
+          <td style="vertical-align:top;">Lampiran</td>
+          <td style="vertical-align:top;">:</td>
+          <td style="vertical-align:top;">-</td>
+        </tr>
+        <tr>
+          <td style="vertical-align:top;">Hal</td>
+          <td style="vertical-align:top;">:</td>
+          <td style="vertical-align:top;"><strong>Permohonan Izin Observasi / Penelitian</strong></td>
+        </tr>
+      </table>
+    </td>
+    <td style="text-align:right; vertical-align:top;">Cirebon, {tanggal_surat}</td>
+  </tr>
+</table>
+
+<div style="margin-left:38px; margin-top:14px; margin-bottom:14px; line-height:1.45;">
+  Kepada Yth.<br>
+  <strong>{tujuan_surat}</strong><br>
+  {lokasi_kegiatan}<br>
+  di<br>
+  &nbsp;&nbsp;&nbsp;&nbsp;{alamat_kegiatan}
+</div>
+
+<div style="margin-left:38px;">
+  <p style="margin-top:12px; margin-bottom:8px;"><em>Assalamu\'alaikum Warahmatullahi Wabarakatuh</em></p>
+
+  <p style="text-align:justify; text-indent:36px; margin:8px 0; line-height:1.45;">
+    Dekan Fakultas Ilmu Tarbiyah dan Keguruan Universitas Islam Negeri Siber Syekh Nurjati Cirebon, dengan ini memohon perkenan Bapak/Ibu untuk menerima mahasiswa/i Program Studi <strong>{program_studi}</strong> melaksanakan kegiatan observasi/penelitian dalam rangka penyelesaian tugas Mata Kuliah <strong>{mata_kuliah}</strong> di {lokasi_kegiatan}.
+  </p>
+
+  <p style="margin:8px 0 4px;">Adapun nama mahasiswa/i yang dimaksud adalah sebagai berikut:</p>
+
+  <table style="width:100%; border-collapse:collapse; margin:12px 0 14px; font-size:10.5pt;">
+    <thead>
+      <tr>
+        <th style="border:1px solid #333; padding:5px 8px; background:#f4f4f4; text-align:center; width:45px;">No</th>
+        <th style="border:1px solid #333; padding:5px 8px; background:#f4f4f4;">Nama Mahasiswa</th>
+        <th style="border:1px solid #333; padding:5px 8px; background:#f4f4f4; text-align:center; width:200px;">NIM</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td style="border:1px solid #333; padding:5px 8px; text-align:center;">1</td>
+        <td style="border:1px solid #333; padding:5px 8px;"><strong>{nama}</strong></td>
+        <td style="border:1px solid #333; padding:5px 8px; text-align:center;">{nim}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p style="text-align:justify; text-indent:36px; margin:8px 0; line-height:1.45;">
+    Demikian surat permohonan ini kami sampaikan, atas perhatian, bantuan, dan kerja sama Bapak/Ibu kami ucapkan terima kasih.
+  </p>
+
+  <p style="margin:10px 0 16px;"><em>Wassalamu\'alaikum Warahmatullahi Wabarakatuh</em></p>
+</div>
+
+<div style="display:flex; justify-content:flex-end; margin-top:18px; page-break-inside:avoid;">
+  <div style="width:270px; font-size:11pt; line-height:1.35;">
+    a.n. Dekan,<br>
+    {jabatan_pejabat},<br>
+    <div style="margin:6px 0 3px;">{qr_code}</div>
+    <div style="font-size:7.5pt; font-family:\'Courier New\',Courier,monospace; color:#222; margin:2px 0 4px;">Token : {token}</div>
+    <strong><u>{nama_pejabat}</u></strong><br>
+    NIP. {nip_pejabat}
+  </div>
+</div>';
         }
 
-        $logoUrl = self::logoUrl();
-        $isSk = in_array($jenis->layout_surat, ['SK_CUTI', 'SK_AKTIF', 'SK_PEMBIMBING']) || str_contains(strtoupper($jenis->nama), 'SK ') || str_contains(strtoupper($jenis->nama), 'KEPUTUSAN');
-
-        if ($isSk) {
-            return '<div style="text-align:center; margin-bottom:6px;">
-  <img src="' . $logoUrl . '" alt="Logo UINSSC" style="width:68px; height:auto;">
+        // =====================================================================
+        // 2. SURAT REKOMENDASI BEASISWA  (layout: BEASISWA)
+        // =====================================================================
+        if ($layout === 'BEASISWA' || str_contains(strtoupper($nama), 'BEASISWA')) {
+            return '<!-- Template: Surat Rekomendasi Beasiswa -->
+<div style="display:flex; align-items:center; gap:14px; border-bottom:3px double #000; padding-bottom:6px; margin-bottom:14px;">
+  <img src="' . $logoUrl . '" alt="Logo" style="width:84px; height:auto; flex-shrink:0;">
+  <div style="flex:1; text-align:center; line-height:1.3;">
+    <div style="font-weight:bold; font-size:11pt;">KEMENTERIAN AGAMA REPUBLIK INDONESIA</div>
+    <div style="font-weight:bold; font-size:11pt;">UNIVERSITAS ISLAM NEGERI SIBER SYEKH NURJATI CIREBON</div>
+    <div style="font-weight:bold; font-size:12.5pt;">FAKULTAS ILMU TARBIYAH DAN KEGURUAN</div>
+    <div style="font-size:8pt; margin-top:3px;">Jl. Perjuangan By Pass Sunyaragi Cirebon 45131 Telp. (0231) 481264<br>Website: www.fitk.syekhnurjati.ac.id &bull; Email: fitk@syekhnurjati.ac.id</div>
+  </div>
 </div>
 
-<div style="text-align:center; margin-bottom:14px;">
-  <h4 style="margin:0; font-size:12pt; font-weight:bold; line-height:1.35; text-transform:uppercase;">
-    KEPUTUSAN DEKAN FAKULTAS ILMU TARBIYAH DAN KEGURUAN<br>
-    UNIVERSITAS ISLAM NEGERI SIBER SYEKH NURJATI CIREBON
-  </h4>
-  <p style="margin:4px 0 2px; font-size:11pt; font-weight:bold;">NOMOR : {nomor_surat}</p>
-  <p style="margin:2px 0 0; font-size:11pt; font-weight:bold; text-transform:uppercase;">TENTANG<br>' . strtoupper(e($jenis->nama)) . '<br>TAHUN AKADEMIK {tahun_akademik}</p>
+<div style="text-align:center; margin:14px 0 16px;">
+  <p style="font-size:13pt; font-weight:bold; text-decoration:underline; margin:0; text-transform:uppercase; letter-spacing:0.5px;">SURAT REKOMENDASI BEASISWA</p>
+  <p style="font-size:11pt; margin:4px 0 0;">Nomor : {nomor_surat}</p>
 </div>
 
-<p style="text-align:center; font-weight:bold; margin:10px 0 8px; font-size:11pt;">
-  DENGAN RAHMAT TUHAN YANG MAHA ESA<br>
-  DEKAN FAKULTAS ILMU TARBIYAH DAN KEGURUAN UNIVERSITAS ISLAM NEGERI SIBER SYEKH NURJATI CIREBON,
+<p style="margin-bottom:6px;">Yang bertanda tangan di bawah ini :</p>
+<table style="width:100%; border-collapse:collapse; margin:4px 0 10px 16px; font-size:11pt;">
+  <tr><td style="width:160px; padding:2px 0; vertical-align:top;">Nama</td><td style="width:14px; text-align:center; vertical-align:top;">:</td><td style="vertical-align:top;"><strong>{nama_pejabat}</strong></td></tr>
+  <tr><td style="padding:2px 0; vertical-align:top;">NIP</td><td style="text-align:center; vertical-align:top;">:</td><td style="vertical-align:top;">{nip_pejabat}</td></tr>
+  <tr><td style="padding:2px 0; vertical-align:top;">Pangkat/Gol</td><td style="text-align:center; vertical-align:top;">:</td><td style="vertical-align:top;">Pembina Tingkat I (IV/b)</td></tr>
+  <tr><td style="padding:2px 0; vertical-align:top;">Jabatan</td><td style="text-align:center; vertical-align:top;">:</td><td style="vertical-align:top;">{jabatan_pejabat}</td></tr>
+  <tr><td style="padding:2px 0; vertical-align:top;">Alamat Lembaga</td><td style="text-align:center; vertical-align:top;">:</td><td style="vertical-align:top;">Jl. Perjuangan By Pass Sunyaragi Cirebon 45132</td></tr>
+  <tr><td style="padding:2px 0; vertical-align:top;">Email</td><td style="text-align:center; vertical-align:top;">:</td><td style="vertical-align:top;">fitk@syekhnurjati.ac.id</td></tr>
+</table>
+
+<p style="margin-top:14px; margin-bottom:6px;">memberi rekomendasi kepada mahasiswa berikut:</p>
+<table style="width:100%; border-collapse:collapse; margin:4px 0 10px 16px; font-size:11pt;">
+  <tr><td style="width:160px; padding:2px 0; vertical-align:top;">Nama</td><td style="width:14px; text-align:center; vertical-align:top;">:</td><td style="vertical-align:top;"><strong>{nama}</strong></td></tr>
+  <tr><td style="padding:2px 0; vertical-align:top;">NIM</td><td style="text-align:center; vertical-align:top;">:</td><td style="vertical-align:top;"><strong>{nim}</strong></td></tr>
+  <tr><td style="padding:2px 0; vertical-align:top;">Tempat, Tanggal Lahir</td><td style="text-align:center; vertical-align:top;">:</td><td style="vertical-align:top;">{ttl}</td></tr>
+  <tr><td style="padding:2px 0; vertical-align:top;">Semester / Jurusan</td><td style="text-align:center; vertical-align:top;">:</td><td style="vertical-align:top;">{semester_romawi} / {program_studi}</td></tr>
+  <tr><td style="padding:2px 0; vertical-align:top;">Fakultas</td><td style="text-align:center; vertical-align:top;">:</td><td style="vertical-align:top;">Fakultas Ilmu Tarbiyah dan Keguruan</td></tr>
+</table>
+
+<p style="text-align:justify; line-height:1.5; margin:8px 0;">
+  untuk mendapatkan beasiswa <strong>{nama_beasiswa}</strong> sebagai persyaratan pendaftaran beasiswa tersebut pada Tahun Akademik {tahun_akademik}.
 </p>
+
+<p style="text-align:justify; line-height:1.5; margin:8px 0;">
+  Demikian surat rekomendasi ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya.
+</p>
+
+<div style="display:flex; justify-content:flex-end; margin-top:24px; page-break-inside:avoid;">
+  <div style="width:270px; font-size:11pt; line-height:1.35;">
+    Cirebon, {tanggal_surat}<br>
+    Dekan Fakultas Ilmu Tarbiyah dan Keguruan,<br>
+    <div style="margin:6px 0 3px;">{qr_code}</div>
+    <div style="font-size:7.5pt; font-family:\'Courier New\',Courier,monospace; color:#222; margin:2px 0 4px;">Token : {token}</div>
+    <strong><u>{nama_pejabat}</u></strong><br>
+    NIP. {nip_pejabat}
+  </div>
+</div>';
+        }
+
+        // =====================================================================
+        // 3. SK CUTI KULIAH  (layout: SK_CUTI)
+        // =====================================================================
+        if ($layout === 'SK_CUTI' || str_contains(strtoupper($nama), 'CUTI')) {
+            return '<!-- Template: SK Cuti Kuliah -->
+<div style="text-align:center; margin-bottom:14px;">
+  <img src="' . $logoUrl . '" alt="Logo UINSSC" style="width:68px; height:auto; margin-bottom:6px; display:block; margin-left:auto; margin-right:auto;">
+  <h4 style="font-size:11.5pt; margin:0; font-weight:bold; line-height:1.3;">KEPUTUSAN DEKAN FAKULTAS ILMU TARBIYAH DAN KEGURUAN<br>UNIVERSITAS ISLAM NEGERI SIBER SYEKH NURJATI CIREBON</h4>
+  <p style="text-transform:uppercase; margin-top:4px; font-weight:bold;">NOMOR {nomor_surat} TAHUN {tahun}</p>
+  <p style="margin-top:6px; font-weight:bold;">TENTANG<br>CUTI KULIAH MAHASISWA PROGRAM S1<br>FAKULTAS ILMU TARBIYAH DAN KEGURUAN<br>UIN SIBER SYEKH NURJATI CIREBON</p>
+</div>
 
 <table style="width:100%; border-collapse:collapse; margin-bottom:6px; font-size:10.5pt;">
   <tr>
-    <td style="width:15%; vertical-align:top; font-weight:bold;">Menimbang</td>
-    <td style="width:2%; vertical-align:top; font-weight:bold;">:</td>
+    <td style="width:16%; vertical-align:top; font-weight:bold;">Menimbang</td>
+    <td style="width:2%; vertical-align:top;">:</td>
     <td style="vertical-align:top; text-align:justify;">
-      a. &nbsp;bahwa untuk kelancaran penyelenggaraan kegiatan akademik mahasiswa pada Fakultas Ilmu Tarbiyah dan Keguruan UIN Siber Syekh Nurjati Cirebon, dipandang perlu menerbitkan Keputusan Dekan;<br>
-      b. &nbsp;bahwa mahasiswa yang bersangkutan telah memenuhi seluruh persyaratan yang telah ditetapkan.
+      <div style="margin-bottom:4px;"><strong>a.</strong> surat Permohonan dari Saudara <strong>{nama}</strong> tanggal {tanggal_surat} tentang Permohonan Cuti Kuliah.;</div>
+      <div><strong>b.</strong> bahwa berdasarkan pertimbangan sebagaimana dimaksud dalam huruf a, dan untuk ketertiban dan kelancaran pelaksanaan perkuliahan, dipandang perlu menetapkan Keputusan Dekan Fakultas Ilmu Tarbiyah dan Keguruan UIN Siber Syekh Nurjati Cirebon tentang Cuti Kuliah Mahasiswa Program S1 atas nama <strong>{nama}</strong> terhitung mulai {tanggal_surat};</div>
     </td>
   </tr>
-</table>
-
-<table style="width:100%; border-collapse:collapse; margin-bottom:10px; font-size:10.5pt;">
+  <tr><td colspan="3" style="height:4px;"></td></tr>
   <tr>
-    <td style="width:15%; vertical-align:top; font-weight:bold;">Mengingat</td>
-    <td style="width:2%; vertical-align:top; font-weight:bold;">:</td>
+    <td style="vertical-align:top; font-weight:bold;">Mengingat</td>
+    <td style="vertical-align:top;">:</td>
     <td style="vertical-align:top; text-align:justify;">
-      1. &nbsp;Undang-Undang Nomor 20 Tahun 2003 tentang Sistem Pendidikan Nasional;<br>
-      2. &nbsp;Undang-Undang Nomor 12 Tahun 2012 tentang Pendidikan Tinggi;<br>
-      3. &nbsp;Peraturan Pemerintah Nomor 4 Tahun 2014 tentang Penyelenggaraan Pendidikan Tinggi dan Pengelolaan Perguruan Tinggi;<br>
-      4. &nbsp;Peraturan Presiden Republik Indonesia Nomor 60 Tahun 2024 tentang Universitas Islam Negeri Siber Syekh Nurjati Cirebon.
+      1. Undang-Undang Nomor 20 Tahun 2003 tentang Sistem Pendidikan Nasional;<br>
+      2. Undang-Undang Nomor 12 Tahun 2012 tentang Pendidikan Tinggi;<br>
+      3. Peraturan Pemerintah Nomor 4 Tahun 2014 tentang Penyelenggaraan Pendidikan Tinggi dan Pengelolaan Perguruan Tinggi;<br>
+      4. Peraturan Presiden Republik Indonesia Nomor 60 Tahun 2024 tentang Universitas Islam Negeri Siber Syekh Nurjati Cirebon;<br>
+      5. Peraturan Menteri Pendidikan, Kebudayaan, Riset, dan Teknologi Republik Indonesia Nomor 53 Tahun 2023 Tentang Penjaminan Mutu Pendidikan Tinggi;<br>
+      6. Peraturan Menteri Agama Nomor 31 Tahun 2024 tentang Organisasi dan Tata Kerja Universitas Islam Negeri Siber Syekh Nurjati Cirebon;<br>
+      7. Peraturan Menteri Agama Nomor 1 Tahun 2025 tentang Statuta Universitas Islam Negeri Siber Syekh Nurjati Cirebon;
     </td>
   </tr>
 </table>
 
-<div style="text-align:center; font-weight:bold; margin:12px 0 8px; font-size:11pt;">MEMUTUSKAN :</div>
+<div style="text-align:center; font-weight:bold; margin:8px 0 6px;">MEMUTUSKAN :</div>
 
-<table style="width:100%; border-collapse:collapse; margin-bottom:14px; font-size:10.5pt;">
+<table style="width:100%; border-collapse:collapse; margin-bottom:6px; font-size:10.5pt;">
   <tr>
-    <td style="width:15%; vertical-align:top; font-weight:bold;">Menetapkan</td>
-    <td style="width:2%; vertical-align:top; font-weight:bold;">:</td>
-    <td style="vertical-align:top; text-align:justify; font-weight:bold;">
-      KEPUTUSAN DEKAN FAKULTAS ILMU TARBIYAH DAN KEGURUAN UIN SIBER SYEKH NURJATI CIREBON TENTANG ' . strtoupper(e($jenis->nama)) . '.
-    </td>
+    <td style="width:16%; vertical-align:top; font-weight:bold;">Menetapkan</td>
+    <td style="width:2%; vertical-align:top;">:</td>
+    <td style="vertical-align:top; text-align:justify; font-weight:bold;">KEPUTUSAN DEKAN FAKULTAS ILMU TARBIYAH DAN KEGURUAN UNIVERSITAS ISLAM NEGERI SIBER SYEKH NURJATI CIREBON TENTANG CUTI KULIAH MAHASISWA PROGRAM S1 FAKULTAS ILMU TARBIYAH DAN KEGURUAN UIN SIBER SYEKH NURJATI CIREBON.</td>
   </tr>
   <tr>
-    <td style="vertical-align:top; font-weight:bold; padding-top:6px;">KESATU</td>
-    <td style="vertical-align:top; font-weight:bold; padding-top:6px;">:</td>
-    <td style="vertical-align:top; text-align:justify; padding-top:6px;">
-      Menerbitkan persetujuan permohonan ' . e($jenis->nama) . ' kepada mahasiswa dengan data sebagai berikut:<br>
-      Nama : <strong>{nama}</strong><br>
-      NIM : {nim}<br>
-      Program Studi : {program_studi}<br>
-      Semester : {semester_romawi} ({semester_jenis})<br>
-      Tahun Akademik : {tahun_akademik}
-    </td>
+    <td style="vertical-align:top; font-weight:bold;">KESATU</td>
+    <td style="vertical-align:top;">:</td>
+    <td style="vertical-align:top; text-align:justify;">Memberi Rekomendasi kepada Saudara <strong>{nama}</strong> mahasiswa Fakultas Ilmu Tarbiyah dan Keguruan Program Studi Jurusan/Prodi {program_studi}, Semester {semester_romawi}, NIM. {nim} terhitung mulai {tanggal_surat} dinyatakan cuti kuliah di semester {semester_jenis} tahun akademik {tahun_akademik} pada Jurusan/Prodi tersebut.</td>
   </tr>
   <tr>
-    <td style="vertical-align:top; font-weight:bold; padding-top:6px;">KEDUA</td>
-    <td style="vertical-align:top; font-weight:bold; padding-top:6px;">:</td>
-    <td style="vertical-align:top; text-align:justify; padding-top:6px;">
-      Keputusan ini berlaku sejak tanggal ditetapkan dengan ketentuan apabila di kemudian hari terdapat kekeliruan akan diubah dan diperbaiki sebagaimana mestinya.
-    </td>
+    <td style="vertical-align:top; font-weight:bold;">KEDUA</td>
+    <td style="vertical-align:top;">:</td>
+    <td style="vertical-align:top; text-align:justify;">Mahasiswa yang bersangkutan diwajibkan menyelesaikan studi sesuai dengan program studinya dan diwajibkan menyelesaikan administrasi akademik sesuai dengan ketentuan pedoman akademik yang berlaku.</td>
+  </tr>
+  <tr>
+    <td style="vertical-align:top; font-weight:bold;">KETIGA</td>
+    <td style="vertical-align:top;">:</td>
+    <td style="vertical-align:top; text-align:justify;">Surat Keputusan ini berlaku terhitung mulai {tanggal_surat}, dengan ketentuan apabila terdapat kekeliruan akan diperbaiki di kemudian hari.</td>
   </tr>
 </table>
 
-<div style="display:flex; justify-content:flex-end; margin-top:20px; page-break-inside:avoid;">
+<div style="display:flex; justify-content:flex-end; margin-top:14px; page-break-inside:avoid;">
   <div style="width:260px; font-size:10.5pt; line-height:1.35;">
     Ditetapkan di Cirebon<br>
-    Pada tanggal {tanggal_surat}<br>
-    DEKAN FAKULTAS ILMU TARBIYAH DAN KEGURUAN,<br>
-    <div style="height:55px;">{qr_code}</div>
+    pada tanggal {tanggal_surat}<br><br>
+    <strong>DEKAN FAKULTAS ILMU TARBIYAH DAN KEGURUAN,</strong><br>
+    <div style="margin:6px 0;">{qr_code}</div>
+    <div style="font-size:7.5pt; font-family:\'Courier New\',Courier,monospace; color:#222; margin:2px 0 4px;">Token : {token}</div>
+    <strong><u>{nama_pejabat}</u></strong>
+  </div>
+</div>
+
+<div style="margin-top:14px; font-size:9pt; line-height:1.35;">
+  <strong>Tembusan:</strong>
+  <ol style="margin:2px 0 0; padding-left:20px;">
+    <li>Rektor UIN Siber Syekh Nurjati Cirebon;</li>
+    <li>Kepala Biro AKU UIN Siber Syekh Nurjati Cirebon;</li>
+    <li>Wakil Rektor Bidang Akademik UIN Siber Syekh Nurjati Cirebon;</li>
+    <li>Wakil Dekan Bidang Akademik Fakultas Ilmu Tarbiyah dan Keguruan;</li>
+    <li>Ketua Jurusan {program_studi} Fakultas Ilmu Tarbiyah dan Keguruan.</li>
+    <li>Kepala Pusat Teknologi, Informasi dan Komunikasi UIN Siber Syekh Nurjati Cirebon;</li>
+  </ol>
+</div>';
+        }
+
+        // =====================================================================
+        // 4. SK AKTIF KULIAH  (layout: SK_AKTIF)
+        // =====================================================================
+        if ($layout === 'SK_AKTIF' || str_contains(strtoupper($nama), 'AKTIF')) {
+            return '<!-- Template: SK Aktif Kuliah -->
+<div style="text-align:center; margin-bottom:14px;">
+  <img src="' . $logoUrl . '" alt="Logo UINSSC" style="width:68px; height:auto; margin-bottom:6px; display:block; margin-left:auto; margin-right:auto;">
+  <h4 style="font-size:11.5pt; margin:0; font-weight:bold; line-height:1.3;">KEPUTUSAN DEKAN FAKULTAS ILMU TARBIYAH DAN KEGURUAN<br>UNIVERSITAS ISLAM NEGERI SIBER SYEKH NURJATI CIREBON</h4>
+  <p style="text-transform:uppercase; margin-top:4px; font-weight:bold;">NOMOR {nomor_surat} TAHUN {tahun}</p>
+  <p style="margin-top:6px; font-weight:bold;">TENTANG<br>AKTIF KULIAH MAHASISWA PROGRAM S1<br>FAKULTAS ILMU TARBIYAH DAN KEGURUAN<br>UIN SIBER SYEKH NURJATI CIREBON</p>
+</div>
+
+<table style="width:100%; border-collapse:collapse; margin-bottom:6px; font-size:10.5pt;">
+  <tr>
+    <td style="width:16%; vertical-align:top; font-weight:bold;">Menimbang</td>
+    <td style="width:2%; vertical-align:top;">:</td>
+    <td style="vertical-align:top; text-align:justify;">
+      <div style="margin-bottom:4px;"><strong>a.</strong> surat Permohonan dari Saudara <strong>{nama}</strong> tanggal {tanggal_surat} tentang Permohonan Aktif Kuliah setelah Izin Cuti Akademik.;</div>
+      <div><strong>b.</strong> bahwa berdasarkan pertimbangan sebagaimana dimaksud dalam huruf a, dan untuk ketertiban dan kelancaran pelaksanaan perkuliahan, dipandang perlu menetapkan Keputusan Dekan Fakultas Ilmu Tarbiyah dan Keguruan UIN Siber Syekh Nurjati Cirebon tentang Aktif Kuliah Mahasiswa Program S1 setelah Izin Cuti Akademik atas nama <strong>{nama}</strong> terhitung mulai {tanggal_surat};</div>
+    </td>
+  </tr>
+  <tr><td colspan="3" style="height:4px;"></td></tr>
+  <tr>
+    <td style="vertical-align:top; font-weight:bold;">Mengingat</td>
+    <td style="vertical-align:top;">:</td>
+    <td style="vertical-align:top; text-align:justify;">
+      1. Undang-Undang Nomor 20 Tahun 2003 tentang Sistem Pendidikan Nasional;<br>
+      2. Undang-Undang Nomor 12 Tahun 2012 tentang Pendidikan Tinggi;<br>
+      3. Peraturan Pemerintah Nomor 4 Tahun 2014 tentang Penyelenggaraan Pendidikan Tinggi dan Pengelolaan Perguruan Tinggi;<br>
+      4. Peraturan Presiden Republik Indonesia Nomor 60 Tahun 2024 tentang Universitas Islam Negeri Siber Syekh Nurjati Cirebon;<br>
+      5. Peraturan Menteri Pendidikan, Kebudayaan, Riset, dan Teknologi Republik Indonesia Nomor 53 Tahun 2023 Tentang Penjaminan Mutu Pendidikan Tinggi;<br>
+      6. Peraturan Menteri Agama Nomor 31 Tahun 2024 tentang Organisasi dan Tata Kerja Universitas Islam Negeri Siber Syekh Nurjati Cirebon;<br>
+      7. Peraturan Menteri Agama Nomor 1 Tahun 2025 tentang Statuta Universitas Islam Negeri Siber Syekh Nurjati Cirebon;
+    </td>
+  </tr>
+</table>
+
+<div style="text-align:center; font-weight:bold; margin:8px 0 6px;">MEMUTUSKAN :</div>
+
+<table style="width:100%; border-collapse:collapse; margin-bottom:6px; font-size:10.5pt;">
+  <tr>
+    <td style="width:16%; vertical-align:top; font-weight:bold;">Menetapkan</td>
+    <td style="width:2%; vertical-align:top;">:</td>
+    <td style="vertical-align:top; text-align:justify; font-weight:bold;">KEPUTUSAN DEKAN FAKULTAS ILMU TARBIYAH DAN KEGURUAN UNIVERSITAS ISLAM NEGERI SIBER SYEKH NURJATI CIREBON TENTANG AKTIF KULIAH MAHASISWA PROGRAM S1 FAKULTAS ILMU TARBIYAH DAN KEGURUAN UIN SIBER SYEKH NURJATI CIREBON.</td>
+  </tr>
+  <tr>
+    <td style="vertical-align:top; font-weight:bold;">KESATU</td>
+    <td style="vertical-align:top;">:</td>
+    <td style="vertical-align:top; text-align:justify;">Memberi Rekomendasi kepada Saudara <strong>{nama}</strong> mahasiswa Fakultas Ilmu Tarbiyah dan Keguruan Program Studi Jurusan/Prodi {program_studi}, Semester {semester_romawi}, NIM. {nim} terhitung mulai {tanggal_surat} dinyatakan aktif kembali sebagai mahasiswa aktif di semester {semester_jenis} {tahun_akademik} pada Jurusan/Prodi tersebut.</td>
+  </tr>
+  <tr>
+    <td style="vertical-align:top; font-weight:bold;">KEDUA</td>
+    <td style="vertical-align:top;">:</td>
+    <td style="vertical-align:top; text-align:justify;">Mahasiswa yang bersangkutan diwajibkan menyelesaikan studi sesuai dengan program studinya dan diwajibkan menyelesaikan administrasi akademik sesuai dengan ketentuan pedoman akademik yang berlaku.</td>
+  </tr>
+  <tr>
+    <td style="vertical-align:top; font-weight:bold;">KETIGA</td>
+    <td style="vertical-align:top;">:</td>
+    <td style="vertical-align:top; text-align:justify;">Surat Keputusan ini berlaku terhitung mulai bulan {tanggal_surat}, dengan ketentuan apabila terdapat kekeliruan akan diperbaiki di kemudian hari.</td>
+  </tr>
+</table>
+
+<div style="display:flex; justify-content:flex-end; margin-top:14px; page-break-inside:avoid;">
+  <div style="width:260px; font-size:10.5pt; line-height:1.35;">
+    Ditetapkan di Cirebon<br>
+    pada tanggal {tanggal_surat}<br><br>
+    <strong>DEKAN FAKULTAS ILMU TARBIYAH DAN KEGURUAN,</strong><br>
+    <div style="margin:6px 0;">{qr_code}</div>
+    <div style="font-size:7.5pt; font-family:\'Courier New\',Courier,monospace; color:#222; margin:2px 0 4px;">Token : {token}</div>
+    <strong><u>{nama_pejabat}</u></strong>
+  </div>
+</div>
+
+<div style="margin-top:14px; font-size:9pt; line-height:1.35;">
+  <strong>Tembusan:</strong>
+  <ol style="margin:2px 0 0; padding-left:20px;">
+    <li>Rektor UIN Siber Syekh Nurjati Cirebon;</li>
+    <li>Kepala Biro AKU UIN Siber Syekh Nurjati Cirebon;</li>
+    <li>Wakil Rektor Bidang Akademik UIN Siber Syekh Nurjati Cirebon;</li>
+    <li>Wakil Dekan Bidang Akademik Fakultas Ilmu Tarbiyah dan Keguruan;</li>
+    <li>Ketua Jurusan {program_studi} Fakultas Ilmu Tarbiyah dan Keguruan.</li>
+    <li>Kepala Pusat Teknologi, Informasi dan Komunikasi UIN Siber Syekh Nurjati Cirebon;</li>
+  </ol>
+</div>';
+        }
+
+        // =====================================================================
+        // 5. SK PEMBIMBING SKRIPSI / MUNAQOSAH  (layout: SK_PEMBIMBING)
+        // =====================================================================
+        if ($layout === 'SK_PEMBIMBING' || str_contains(strtoupper($nama), 'PEMBIMBING') || str_contains(strtoupper($nama), 'MUNAQOSAH')) {
+            return '<!-- Template: SK Pembimbing Skripsi/Munaqosah -->
+<div style="text-align:center; margin-bottom:4px;">
+  <img src="' . $logoUrl . '" alt="Logo" style="width:62px; height:auto;">
+</div>
+<p style="text-align:center; font-weight:bold; margin:1px 0; line-height:1.25; font-size:12.5pt;">KEPUTUSAN DEKAN</p>
+<p style="text-align:center; font-weight:bold; margin:1px 0; line-height:1.25; font-size:10.5pt;">FAKULTAS ILMU TARBIYAH DAN KEGURUAN</p>
+<p style="text-align:center; font-weight:bold; margin:1px 0; line-height:1.25; font-size:10.5pt;">UNIVERSITAS ISLAM NEGERI (UIN) SIBER SYEKH NURJATI CIREBON</p>
+<p style="text-align:center; margin:2px 0; font-size:10pt;">Nomor: {nomor_surat}</p>
+<p style="text-align:center; margin:2px 0; font-size:10pt;">tentang</p>
+<p style="text-align:center; font-weight:bold; text-decoration:underline; margin:2px 0; font-size:11pt;">PENETAPAN DOSEN PEMBIMBING SKRIPSI</p>
+<p style="text-align:center; font-weight:bold; margin:6px 0 2px; font-size:10pt;">DENGAN RAHMAT TUHAN YANG MAHA ESA</p>
+<p style="text-align:center; font-weight:bold; margin-bottom:8px; font-size:10pt;">DEKAN FAKULTAS ILMU TARBIYAH DAN KEGURUAN UIN SIBER SYEKH NURJATI CIREBON</p>
+
+<table style="width:100%; border-collapse:collapse; font-size:10pt; line-height:1.32;">
+  <tr>
+    <td style="width:14%; vertical-align:top; font-weight:bold;">Menimbang</td>
+    <td style="width:2%; font-weight:bold; text-align:center; vertical-align:top;">:</td>
+    <td style="vertical-align:top; text-align:justify;">
+      <ol style="margin:0; padding-left:18px; list-style-type:lower-alpha;">
+        <li style="margin-bottom:2px;">Bahwa untuk kelancaran penulisan skripsi mahasiswa Fakultas Ilmu Tarbiyah dan Keguruan perlu ditetapkan Dosen Pembimbing Skripsi;</li>
+        <li>Mereka yang namanya disebut dalam surat keputusan ini dipandang mampu dan memenuhi syarat untuk melakukan bimbingan penulisan skripsi mahasiswa Fakultas Ilmu Tarbiyah dan Keguruan;</li>
+      </ol>
+    </td>
+  </tr>
+  <tr>
+    <td style="vertical-align:top; font-weight:bold;">Mengingat</td>
+    <td style="font-weight:bold; text-align:center; vertical-align:top;">:</td>
+    <td style="vertical-align:top; text-align:justify;">
+      <ol style="margin:0; padding-left:18px;">
+        <li style="margin-bottom:2px;">Undang-undang Nomor 20 Tahun 2003, tentang Sistem Pendidikan Nasional;</li>
+        <li style="margin-bottom:2px;">Peraturan Pemerintah Nomor 4 Tahun 2014, tentang Penyelenggaraan Pendidikan Tinggi dan Pengelolaan Perguruan Tinggi;</li>
+        <li style="margin-bottom:2px;">Peraturan Presiden Republik Indonesia Nomor 60 Tahun 2024 tentang Universitas Islam Negeri Siber Syekh Nurjati Cirebon;</li>
+        <li style="margin-bottom:2px;">Peraturan Menteri Agama Nomor 31 Tahun 2024 tentang Organisasi dan Tata Kerja UIN Siber Syekh Nurjati Cirebon;</li>
+        <li>Peraturan Menteri Agama Nomor 1 Tahun 2025 tentang Statuta UIN Siber Syekh Nurjati Cirebon.</li>
+      </ol>
+    </td>
+  </tr>
+</table>
+
+<p style="text-align:center; font-weight:bold; margin:8px 0 4px;">MEMUTUSKAN</p>
+<table style="width:100%; border-collapse:collapse; font-size:10pt; line-height:1.32;">
+  <tr>
+    <td style="width:14%; vertical-align:top; font-weight:bold;">Menetapkan</td>
+    <td style="width:2%; font-weight:bold; text-align:center; vertical-align:top;">:</td>
+    <td style="vertical-align:top;"><strong>Keputusan Dekan Fakultas Ilmu Tarbiyah dan Keguruan UIN Siber Syekh Nurjati Cirebon tentang Penetapan Dosen Pembimbing Skripsi</strong></td>
+  </tr>
+  <tr>
+    <td style="vertical-align:top; font-weight:bold;">Pertama</td>
+    <td style="font-weight:bold; text-align:center; vertical-align:top;">:</td>
+    <td style="vertical-align:top;">
+      Menugaskan Saudara:
+      <table style="border-collapse:collapse; margin:2px 0 4px; font-size:10pt;">
+        <tr>
+          <td style="padding-right:8px;">1.</td>
+          <td style="padding-right:20px;"><strong>{pembimbing_1}</strong></td>
+          <td>Sebagai Dosen Pembimbing I</td>
+        </tr>
+        <tr>
+          <td>2.</td>
+          <td style="padding-right:20px;"><strong>{pembimbing_2}</strong></td>
+          <td>Sebagai Dosen Pembimbing II</td>
+        </tr>
+      </table>
+      Dalam penulisan skripsi saudara : <strong>{nama}</strong> &nbsp; NIM : <strong>{nim}</strong> &nbsp; Jurusan : {program_studi} dengan judul : <strong><em>&ldquo;{judul_skripsi}&rdquo;</em></strong>
+      <p style="margin-top:6px; margin-bottom:2px; text-align:justify;">
+        Bimbingan dilaksanakan mulai tanggal {tanggal_surat} sampai dengan mahasiswa tersebut menyelesaikan ujian munaqosah.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td style="vertical-align:top; font-weight:bold;">Kedua</td>
+    <td style="font-weight:bold; text-align:center; vertical-align:top;">:</td>
+    <td style="vertical-align:top; text-align:justify;">
+      Keputusan ini berlaku sejak tanggal ditetapkan dan akan ditinjau serta diperbaiki kembali sebagaimana mestinya, apabila terdapat kekeliruan dalam penetapan ini.
+    </td>
+  </tr>
+</table>
+
+<div style="display:flex; justify-content:flex-end; margin-top:14px; page-break-inside:avoid;">
+  <div style="width:270px; font-size:10pt; line-height:1.3;">
+    <table style="border-collapse:collapse; font-size:10pt;">
+      <tr><td style="padding-right:6px;">Ditetapkan di</td><td>: Cirebon</td></tr>
+      <tr><td>Pada Tanggal</td><td>: {tanggal_surat}</td></tr>
+    </table>
+    a.n. Dekan<br>
+    Wakil Dekan I,<br>
+    <div style="margin:4px 0 2px;">{qr_code}</div>
+    <div style="font-size:7.5pt; font-family:\'Courier New\',Courier,monospace; color:#222; margin:2px 0 3px;">Token : {token}</div>
     <strong><u>{nama_pejabat}</u></strong><br>
     NIP. {nip_pejabat}
   </div>
 </div>
 
-<div style="margin-top:16px; font-size:9.5pt; line-height:1.4;">
-  <strong>Tembusan:</strong><br>
-  1. &nbsp;Rektor UIN Siber Syekh Nurjati Cirebon;<br>
-  2. &nbsp;Wakil Dekan Bidang Akademik FITK UIN Siber Cirebon;<br>
-  3. &nbsp;Ketua Jurusan {program_studi} FITK.
+<div style="margin-top:10px; font-size:8.5pt; line-height:1.3; page-break-inside:avoid;">
+  <strong>Tembusan :</strong>
+  <ol style="margin:2px 0; padding-left:18px;">
+    <li>Ketua Jurusan / Prodi {program_studi};</li>
+    <li>Pengelola Akademik Fakultas Ilmu Tarbiyah dan Keguruan.</li>
+  </ol>
 </div>';
         }
 
-        // Default untuk surat permohonan / izin / rekomendasi / keterangan umum
-        // Gunakan INLINE STYLE penuh agar Quill editor bisa render tanpa bergantung stylesheet eksternal
-        $nonSkHtml = '<div style="display:flex; align-items:flex-start; gap:14px; border-bottom:3px double #000000; padding-bottom:10px; margin-bottom:14px;">
+        // =====================================================================
+        // 6. SURAT PENGANTAR MUTASI  (layout: SK_MUTASI / MUTASI)
+        // =====================================================================
+        if ($layout === 'SK_MUTASI' || str_contains(strtoupper($nama), 'MUTASI')) {
+            return '<!-- Template: Surat Pengantar Mutasi -->
+<div style="display:flex; align-items:center; gap:14px; border-bottom:3px double #000; padding-bottom:8px; margin-bottom:16px;">
+  <img src="' . $logoUrl . '" alt="Logo" style="width:88px; height:auto; flex-shrink:0;">
+  <div style="flex:1; text-align:center; line-height:1.3;">
+    <div style="font-weight:bold; font-size:11.5pt; line-height:1.25;">KEMENTERIAN AGAMA REPUBLIK INDONESIA</div>
+    <div style="font-weight:bold; font-size:11.5pt; line-height:1.25;">UNIVERSITAS ISLAM NEGERI SIBER SYEKH NURJATI CIREBON</div>
+    <div style="font-weight:bold; font-size:13pt; line-height:1.25;">FAKULTAS ILMU TARBIYAH DAN KEGURUAN</div>
+    <div style="font-size:8pt; line-height:1.3; margin-top:3px;">Jl. Perjuangan By Pass Sunyaragi Cirebon 45131 Telp. (0231) 481264<br>Website: www.fitk.syekhnurjati.ac.id &bull; Email: fitk@syekhnurjati.ac.id</div>
+  </div>
+</div>
+
+<table style="width:100%; margin-bottom:15px; border-collapse:collapse;">
+  <tr>
+    <td style="width:14%; vertical-align:top; padding:2px 0;">Nomor</td>
+    <td style="width:2%; vertical-align:top; padding:2px 0;">:</td>
+    <td style="width:46%; vertical-align:top; padding:2px 0;">{nomor_surat}</td>
+    <td style="width:38%; text-align:right; vertical-align:top;">Cirebon, {tanggal_surat}</td>
+  </tr>
+  <tr>
+    <td style="vertical-align:top; padding:2px 0;">Lampiran</td>
+    <td style="vertical-align:top; padding:2px 0;">:</td>
+    <td colspan="2" style="vertical-align:top; padding:2px 0;">1 (satu berkas)</td>
+  </tr>
+  <tr>
+    <td style="vertical-align:top; padding:2px 0;">Hal</td>
+    <td style="vertical-align:top; padding:2px 0;">:</td>
+    <td colspan="2" style="vertical-align:top; padding:2px 0;"><strong>Surat Pengantar Pembuatan SK Mutasi Kuliah<br>(Pengunduran Diri)</strong></td>
+  </tr>
+</table>
+
+<div style="margin-left:38px; margin-top:15px; margin-bottom:14px; line-height:1.4;">
+  Kepada:<br>
+  Yth. <strong>Rektor UIN Siber Syekh Nurjati Cirebon</strong><br>
+  di<br>
+  &nbsp;&nbsp;&nbsp;&nbsp;Cirebon
+</div>
+
+<div style="margin-left:38px;">
+  <p style="margin-top:14px; margin-bottom:10px;"><em>Assalamu\'alaikum Wr. Wb.</em></p>
+
+  <p style="text-align:justify; text-indent:32px; margin-bottom:14px; line-height:1.45;">
+    Berdasarkan surat permohonan saudara/i <strong>{nama}</strong> Nomor Induk Mahasiswa <strong>{nim}</strong> jurusan <strong>{program_studi}</strong> pada tanggal {tanggal_surat}, sebagaimana pada pokok surat diatas, maka pada prinsipnya kami tidak keberatan yang bersangkutan Mutasi kuliah di Fakultas Ilmu Tarbiyah dan Keguruan UIN Siber Syekh Nurjati Cirebon dan diberikan SK Mutasi Kuliah (Keluar).
+  </p>
+
+  <p style="text-align:justify; text-indent:32px; margin-bottom:14px; line-height:1.45;">
+    Demikian Surat Pengantar ini kami sampaikan, atas perhatian dan kerja samanya kami ucapkan terimakasih.
+  </p>
+
+  <p style="margin-top:15px; margin-bottom:25px;"><em>Wassalamu\'alaikum Wr. Wb.</em></p>
+</div>
+
+<div style="display:flex; justify-content:flex-end; margin-top:25px; page-break-inside:avoid;">
+  <div style="width:270px; font-size:11pt; line-height:1.35;">
+    Dekan Fakultas Ilmu Tarbiyah dan Keguruan,<br>
+    <div style="margin:8px 0;">{qr_code}</div>
+    <div style="font-size:8pt; font-family:\'Courier New\',Courier,monospace; color:#222; margin:2px 0 4px;">Token : {token}</div>
+    <strong><u>{nama_pejabat}</u></strong><br>
+    NIP. {nip_pejabat}
+  </div>
+</div>
+
+<div style="margin-top:30px; font-size:9.5pt; line-height:1.4;">
+  <strong>Tembusan:</strong>
+  <ol style="margin:3px 0 0 18px; padding:0; line-height:1.4;">
+    <li>Wakil Rektor I Bid. Akademik UIN Siber Syekh Nurjati Cirebon;</li>
+    <li>Kepala Biro AKU UIN Siber Syekh Nurjati Cirebon;</li>
+  </ol>
+</div>';
+        }
+
+        // =====================================================================
+        // 7. SURAT KETERANGAN LULUS (SKL)  (layout: KETERANGAN_LULUS)
+        // =====================================================================
+        if ($layout === 'KETERANGAN_LULUS' || str_contains(strtoupper($nama), 'LULUS') || str_contains(strtoupper($nama), 'SKL')) {
+            return '<!-- Template: Surat Keterangan Lulus -->
+<div style="display:flex; align-items:center; gap:14px; border-bottom:3px double #000; padding-bottom:6px; margin-bottom:14px;">
+  <img src="' . $logoUrl . '" alt="Logo" style="width:84px; height:auto; flex-shrink:0;">
+  <div style="flex:1; text-align:center; line-height:1.3;">
+    <div style="font-weight:bold; font-size:11pt;">KEMENTERIAN AGAMA REPUBLIK INDONESIA</div>
+    <div style="font-weight:bold; font-size:11pt;">UNIVERSITAS ISLAM NEGERI SIBER SYEKH NURJATI CIREBON</div>
+    <div style="font-weight:bold; font-size:12.5pt;">FAKULTAS ILMU TARBIYAH DAN KEGURUAN</div>
+    <div style="font-size:8pt; margin-top:3px;">Jl. Perjuangan By Pass Sunyaragi Cirebon 45131 Telp. (0231) 481264<br>Website: www.fitk.syekhnurjati.ac.id &bull; Email: fitk@syekhnurjati.ac.id</div>
+  </div>
+</div>
+
+<div style="text-align:center; margin:14px 0 18px;">
+  <p style="font-size:13pt; font-weight:bold; text-decoration:underline; margin:0; text-transform:uppercase; letter-spacing:0.5px;">SURAT KETERANGAN LULUS</p>
+  <p style="font-size:11pt; margin:4px 0 0;">Nomor : {nomor_surat}</p>
+</div>
+
+<p style="text-align:justify; line-height:1.5; margin:8px 0;">
+  Dekan Fakultas Ilmu Tarbiyah dan Keguruan Universitas Islam Negeri Siber Syekh Nurjati Cirebon, menerangkan bahwa:
+</p>
+
+<table style="width:100%; border-collapse:collapse; margin:6px 0 10px 16px; font-size:11pt;">
+  <tr><td style="width:160px; padding:2.5px 0; vertical-align:top;">Nama Lengkap</td><td style="width:14px; text-align:center; vertical-align:top;">:</td><td style="vertical-align:top;"><strong>{nama}</strong></td></tr>
+  <tr><td style="padding:2.5px 0; vertical-align:top;">NIM</td><td style="text-align:center; vertical-align:top;">:</td><td style="vertical-align:top;"><strong>{nim}</strong></td></tr>
+  <tr><td style="padding:2.5px 0; vertical-align:top;">Tempat, Tanggal Lahir</td><td style="text-align:center; vertical-align:top;">:</td><td style="vertical-align:top;">{ttl}</td></tr>
+  <tr><td style="padding:2.5px 0; vertical-align:top;">Program Studi / Jurusan</td><td style="text-align:center; vertical-align:top;">:</td><td style="vertical-align:top;">{program_studi}</td></tr>
+  <tr><td style="padding:2.5px 0; vertical-align:top;">Fakultas</td><td style="text-align:center; vertical-align:top;">:</td><td style="vertical-align:top;">Fakultas Ilmu Tarbiyah dan Keguruan</td></tr>
+</table>
+
+<p style="text-align:justify; line-height:1.5; margin:8px 0;">
+  Telah menyelesaikan seluruh beban studi kurikulum yang dipersyaratkan dan dinyatakan <strong>LULUS</strong> dalam sidang <em>munaqosah</em> pada tanggal <strong>{tanggal_munaqosah}</strong> dengan judul skripsi:
+</p>
+
+<div style="text-align:center; font-weight:bold; font-style:italic; margin:8px 24px 10px; line-height:1.4;">
+  &ldquo; {judul_skripsi} &rdquo;
+</div>
+
+<p style="text-align:justify; line-height:1.5; margin:8px 0;">
+  dan telah mengikuti sidang yudisium pada tanggal <strong>{tanggal_yudisium}</strong>, kepada yang bersangkutan berhak menyandang gelar <strong>{gelar}</strong>.
+</p>
+
+<p style="text-align:justify; line-height:1.5; margin:8px 0;">
+  Surat keterangan ini berlaku selama 6 (enam) bulan sejak diterbitkan dan dapat dipergunakan sebagai dokumen pengganti sementara sebelum ijazah asli diterbitkan.
+</p>
+
+<p style="text-align:justify; line-height:1.5; margin:8px 0;">
+  Demikian surat keterangan ini diberikan dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya.
+</p>
+
+<div style="display:flex; justify-content:flex-end; margin-top:24px; page-break-inside:avoid;">
+  <div style="width:270px; font-size:11pt; line-height:1.35;">
+    Cirebon, {tanggal_surat}<br>
+    Dekan Fakultas Ilmu Tarbiyah dan Keguruan,<br>
+    <div style="margin:6px 0 3px;">{qr_code}</div>
+    <div style="font-size:7.5pt; font-family:\'Courier New\',Courier,monospace; color:#222; margin:2px 0 4px;">Token : {token}</div>
+    <strong><u>{nama_pejabat}</u></strong><br>
+    NIP. {nip_pejabat}
+  </div>
+</div>';
+        }
+
+        // =====================================================================
+        // 8. FALLBACK: Surat Keterangan UMUM (default untuk jenis lain)
+        // =====================================================================
+        return '<!-- Template: Surat Keterangan Umum -->
+<div style="display:flex; align-items:flex-start; gap:14px; border-bottom:3px double #000000; padding-bottom:10px; margin-bottom:14px;">
   <img src="{logo_url}" alt="Logo UIN Siber" style="width:76px; height:auto; flex-shrink:0;">
   <div style="flex:1; text-align:center; line-height:1.3;">
     <div style="font-weight:bold; font-size:11pt; line-height:1.25;">KEMENTERIAN AGAMA REPUBLIK INDONESIA</div>
@@ -326,7 +865,7 @@ class SuratService
 </div>
 
 <div style="text-align:center; margin:14px 0;">
-  <h3 style="margin:0; font-size:13pt; font-weight:bold; text-decoration:underline; text-transform:uppercase;">' . strtoupper(e($jenis->nama)) . '</h3>
+  <h3 style="margin:0; font-size:13pt; font-weight:bold; text-decoration:underline; text-transform:uppercase;">' . $namaUC . '</h3>
   <p style="margin:4px 0 0; font-size:11pt; font-weight:bold;">Nomor : {nomor_surat}</p>
 </div>
 
@@ -360,8 +899,6 @@ class SuratService
     NIP. {nip_pejabat}
   </div>
 </div>';
-
-        return $nonSkHtml;
     }
 
     /**
@@ -411,6 +948,8 @@ class SuratService
             '{tahun_akademik}'      => $data['tahun_akademik'] ?? '',
             '{tanggal_surat}'       => $data['tanggal_surat'] ?? '',
             '{tanggal_permohonan}'  => $data['tanggal_permohonan'] ?? '',
+            '{tanggal_munaqosah}'   => $data['tanggal_munaqosah'] ?? '-',
+            '{tanggal_yudisium}'    => $data['tanggal_yudisium'] ?? '-',
             '{tujuan_surat}'        => $data['tujuan_surat'] ?? '',
             '{lokasi_kegiatan}'     => $data['lokasi_kegiatan'] ?? '',
             '{alamat_kegiatan}'     => $data['alamat_kegiatan'] ?? 'Tempat',
@@ -438,10 +977,16 @@ class SuratService
         $fields = config('surat.field_tambahan', []);
         foreach ($fields as $key => $def) {
             $val = $data[$key] ?? '';
-            if ($def['type'] === 'date' && !empty($val)) {
-                $map['{' . $key . '}'] = ($val instanceof Carbon)
-                    ? $val->translatedFormat('j F Y')
-                    : Carbon::parse($val)->translatedFormat('j F Y');
+            if (($def['type'] ?? '') === 'date' && !empty($val) && $val !== '-') {
+                if ($val instanceof Carbon) {
+                    $map['{' . $key . '}'] = $val->translatedFormat('j F Y');
+                } else {
+                    try {
+                        $map['{' . $key . '}'] = Carbon::parse($val)->translatedFormat('j F Y');
+                    } catch (\Throwable $e) {
+                        $map['{' . $key . '}'] = (string) $val;
+                    }
+                }
             } else {
                 $map['{' . $key . '}'] = (string) $val;
             }
@@ -451,6 +996,16 @@ class SuratService
         // Deteksi dengan kehadiran tag HTML
         $isHtmlTemplate = preg_match('/<(div|table|p|h[1-6]|strong|span|br)\b/i', $template);
         if ($isHtmlTemplate) {
+            if (!empty($data['daftar_mahasiswa']) && count($data['daftar_mahasiswa']) > 1) {
+                $rows = '';
+                foreach ($data['daftar_mahasiswa'] as $i => $m) {
+                    $no = $i + 1;
+                    $nm = htmlspecialchars($m['nama'] ?? '', ENT_QUOTES, 'UTF-8');
+                    $ni = htmlspecialchars($m['nim'] ?? '', ENT_QUOTES, 'UTF-8');
+                    $rows .= "<tr><td style=\"border:1px solid #333; padding:5px 8px; text-align:center;\">{$no}</td><td style=\"border:1px solid #333; padding:5px 8px;\"><strong>{$nm}</strong></td><td style=\"border:1px solid #333; padding:5px 8px; text-align:center;\">{$ni}</td></tr>";
+                }
+                $template = preg_replace('/<tr>(?:(?!<\/tr>).)*?\{nama\}(?:(?!<\/tr>).)*?<\/tr>/is', $rows, $template);
+            }
             return strtr($template, $map);
         }
 

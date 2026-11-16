@@ -167,8 +167,7 @@ class SuratController extends Controller
 
                 $pengajuan->update([
                     'status' => 'SELESAI',
-                    'nomor_surat' => $cleanNomorSurat,
-                    'tanggal_selesai' => now(),
+                    'tanggal_disetujui' => $pengajuan->tanggal_disetujui ?? now(),
                 ]);
 
                 StatusLog::create([
@@ -216,20 +215,11 @@ class SuratController extends Controller
             'pengajuan.mahasiswa.user', 'pengajuan.jenisSurat', 'pengajuan.anggota', 'pejabat'
         ])->find($id);
 
-        // Jika user adalah Mahasiswa, prioritaskan berkas milik mahasiswa yang sedang login
-        if ($user && $user->isMahasiswa()) {
-            if ($pengajuanCandidate && $pengajuanCandidate->mahasiswa && $pengajuanCandidate->mahasiswa->user_id === $user->id && $pengajuanCandidate->surat) {
-                $pengajuan = $pengajuanCandidate;
-            } elseif ($suratCandidate && $suratCandidate->pengajuan && $suratCandidate->pengajuan->mahasiswa && $suratCandidate->pengajuan->mahasiswa->user_id === $user->id) {
-                $pengajuan = $suratCandidate->pengajuan;
-            }
-        } else {
-            // Admin / Petugas: jika $pengajuanCandidate ditemukan dan ada surat, gunakan itu
-            if ($pengajuanCandidate && $pengajuanCandidate->surat) {
-                $pengajuan = $pengajuanCandidate;
-            } elseif ($suratCandidate && $suratCandidate->pengajuan) {
-                $pengajuan = $suratCandidate->pengajuan;
-            }
+        // Cari pengajuan yang memiliki surat diterbitkan
+        if ($pengajuanCandidate && $pengajuanCandidate->surat) {
+            $pengajuan = $pengajuanCandidate;
+        } elseif ($suratCandidate && $suratCandidate->pengajuan) {
+            $pengajuan = $suratCandidate->pengajuan;
         }
 
         if (!$pengajuan || !$pengajuan->surat) {
@@ -300,9 +290,15 @@ class SuratController extends Controller
         $perluLampiran = count($daftarMhs) > 8;
         $gelar = ProgramStudi::where('nama', $pengajuan->mahasiswa->program_studi ?? '')->value('gelar') ?? 'Sarjana Komputer (S.Kom)';
 
-        $semesterNum = (int) ($pengajuan->semester ?? ($pengajuan->data_khusus['semester'] ?? 1));
-        $romawiMap = [1=>'I', 2=>'II', 3=>'III', 4=>'IV', 5=>'V', 6=>'VI', 7=>'VII', 8=>'VIII', 9=>'IX', 10=>'X', 11=>'XI', 12=>'XII', 13=>'XIII', 14=>'XIV'];
-        $semesterRomawi = $romawiMap[$semesterNum] ?? (string)$semesterNum;
+        $rawSem = $pengajuan->semester ?? ($pengajuan->data_khusus['semester'] ?? 1);
+        $romanToInt = ['I'=>1, 'II'=>2, 'III'=>3, 'IV'=>4, 'V'=>5, 'VI'=>6, 'VII'=>7, 'VIII'=>8, 'IX'=>9, 'X'=>10, 'XI'=>11, 'XII'=>12, 'XIII'=>13, 'XIV'=>14];
+        if (is_string($rawSem) && isset($romanToInt[strtoupper(trim($rawSem))])) {
+            $semesterNum = $romanToInt[strtoupper(trim($rawSem))];
+            $semesterRomawi = strtoupper(trim($rawSem));
+        } else {
+            $semesterNum = (int) $rawSem ?: 1;
+            $semesterRomawi = SuratService::angkaKeRomawi($semesterNum);
+        }
         $semesterJenis = ($semesterNum % 2 === 0) ? 'genap' : 'ganjil';
 
         $tahunSekarang = $surat->tanggal_surat ? (int)$surat->tanggal_surat->format('Y') : (int)date('Y');
@@ -334,6 +330,7 @@ class SuratController extends Controller
             'nim'                => $pengajuan->mahasiswa->nim ?? '',
             'program_studi'      => $prodi,
             'fakultas'           => $pengajuan->mahasiswa->fakultas ?? 'Fakultas Ilmu Tarbiyah dan Keguruan',
+            'semester'           => $semesterRomawi,
             'semester_romawi'    => $semesterRomawi,
             'semester_jenis'     => $semesterJenis,
             'tahun_akademik'     => $tahunAkademik,
@@ -348,6 +345,13 @@ class SuratController extends Controller
             'pembimbing_2'       => $pengajuan->pembimbing_2 ?? '',
             'judul_kegiatan'     => $pengajuan->judul_skripsi ?? $pengajuan->judul_kegiatan ?? '',
             'judul_skripsi'      => $pengajuan->judul_skripsi ?? $pengajuan->judul_kegiatan ?? '',
+            'tanggal_munaqosah'  => (!empty($pengajuan->tanggal_munaqosah) && $pengajuan->tanggal_munaqosah !== '-') ? (function() use ($pengajuan) {
+                try { return ($pengajuan->tanggal_munaqosah instanceof \Carbon\Carbon) ? $pengajuan->tanggal_munaqosah->translatedFormat('j F Y') : \Carbon\Carbon::parse($pengajuan->tanggal_munaqosah)->translatedFormat('j F Y'); } catch (\Throwable $e) { return (string)$pengajuan->tanggal_munaqosah; }
+            })() : '-',
+            'tanggal_yudisium'   => (!empty($pengajuan->tanggal_yudisium) && $pengajuan->tanggal_yudisium !== '-') ? (function() use ($pengajuan) {
+                try { return ($pengajuan->tanggal_yudisium instanceof \Carbon\Carbon) ? $pengajuan->tanggal_yudisium->translatedFormat('j F Y') : \Carbon\Carbon::parse($pengajuan->tanggal_yudisium)->translatedFormat('j F Y'); } catch (\Throwable $e) { return (string)$pengajuan->tanggal_yudisium; }
+            })() : '-',
+            'daftar_mahasiswa'   => $daftarMhs,
             'token'              => $surat->qr_kode ?? '',
             'gelar'              => $gelar,
             'ttl'                => $ttl,

@@ -229,7 +229,8 @@
                       class="w-full text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 px-3 py-2 text-slate-800 dark:text-slate-200 outline-none focus:border-emerald-500 transition font-medium">
                 <option value="">Semua Semester</option>
                 @for ($s = 1; $s <= 14; $s++)
-                  <option value="{{ $s }}">Semester {{ $s }}</option>
+                  @php $rom = \App\Services\SuratService::angkaKeRomawi($s); @endphp
+                  <option value="{{ $rom }}">Semester {{ $rom }}</option>
                 @endfor
               </select>
             </div>

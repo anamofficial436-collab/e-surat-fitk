@@ -104,38 +104,46 @@ class LetterRequestController extends Controller
             // Cari berkas lembar persetujuan yang sudah ada, atau buat baru
             $berkasPersetujuan = $pengajuan->berkas()
                 ->where(function ($q) {
-                    $q->where('nama_berkas', 'like', '%Persetujuan%')
-                      ->orWhere('nama_berkas', 'like', '%DocuSign%')
+                    $q->where('nama_file', 'like', '%Persetujuan%')
+                      ->orWhere('nama_file', 'like', '%DocuSign%')
+                      ->orWhere('file_nama_asli', 'like', '%Persetujuan%')
+                      ->orWhere('file_nama_asli', 'like', '%DocuSign%')
                       ->orWhere('label', 'like', '%Persetujuan%')
                       ->orWhere('label', 'like', '%DocuSign%');
                 })->first();
 
             if ($berkasPersetujuan) {
-                if (Storage::disk('private')->exists($berkasPersetujuan->path_file ?? '')) {
-                    Storage::disk('private')->delete($berkasPersetujuan->path_file);
+                $oldPath = $berkasPersetujuan->path ?: $berkasPersetujuan->file_path;
+                if ($oldPath && Storage::disk('private')->exists($oldPath)) {
+                    Storage::disk('private')->delete($oldPath);
                 }
 
                 $berkasPersetujuan->update([
-                    'path_file'         => $path,
-                    'nama_asli'         => $namaFileAsli,
-                    'ekstensi'          => $ekstensi,
-                    'mime_type'         => $mime,
-                    'ukuran_byte'       => $ukuran,
-                    'status_verifikasi' => 'MENUNGGU',
-                    'catatan'           => 'Berkas terotorisasi via DocuSign UIN SSC telah diunggah kembali.',
+                    'path'           => $path,
+                    'file_path'      => $path,
+                    'nama_file'      => $namaFileAsli,
+                    'file_nama_asli' => $namaFileAsli,
+                    'tipe_file'      => $mime,
+                    'ukuran_bytes'   => $ukuran,
+                    'status'         => 'MENUNGGU',
+                    'is_valid'       => null,
+                    'catatan'        => 'Berkas terotorisasi via DocuSign UIN SSC telah diunggah kembali.',
+                    'uploaded_at'    => now(),
                 ]);
             } else {
                 $pengajuan->berkas()->create([
-                    'persyaratan_id'    => null,
-                    'label'             => 'Lembar Persetujuan Ber-TTD DocuSign',
-                    'nama_berkas'       => 'Lembar Persetujuan Ber-TTD DocuSign',
-                    'path_file'         => $path,
-                    'nama_asli'         => $namaFileAsli,
-                    'ekstensi'          => $ekstensi,
-                    'mime_type'         => $mime,
-                    'ukuran_byte'       => $ukuran,
-                    'status_verifikasi' => 'MENUNGGU',
-                    'catatan'           => 'Berkas terotorisasi via DocuSign UIN SSC.',
+                    'persyaratan_surat_id' => null,
+                    'label'                => 'Lembar Persetujuan Ber-TTD DocuSign',
+                    'nama_file'            => $namaFileAsli,
+                    'file_nama_asli'       => $namaFileAsli,
+                    'path'                 => $path,
+                    'file_path'            => $path,
+                    'tipe_file'            => $mime,
+                    'ukuran_bytes'         => $ukuran,
+                    'status'               => 'MENUNGGU',
+                    'is_valid'             => null,
+                    'catatan'              => 'Berkas terotorisasi via DocuSign UIN SSC.',
+                    'uploaded_at'          => now(),
                 ]);
             }
 
@@ -166,10 +174,8 @@ class LetterRequestController extends Controller
         DB::transaction(function () use ($pengajuan, $user, $request) {
             foreach ($pengajuan->berkas as $b) {
                 $b->update([
-                    'status_verifikasi' => 'VALID',
-                    'status'            => 'VALID',
-                    'diverifikasi_oleh' => $user->id,
-                    'diverifikasi_pada' => now(),
+                    'status'   => 'VALID',
+                    'is_valid' => 1,
                 ]);
             }
 

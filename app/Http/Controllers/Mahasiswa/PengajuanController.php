@@ -195,17 +195,37 @@ class PengajuanController extends Controller
             $mahasiswa, $jenis, $tujuanSurat, $keperluan, $keterangan, $dataTambahan,
             $request, $uploadService, $hasilBerkas, &$pengajuanId, &$barisBerkas
         ) {
-            $nomorPengajuan = SuratService::generateNomorPengajuan();
+            $pengajuan = null;
+            $attempts = 0;
+            $maxAttempts = 5;
 
-            $pengajuan = Pengajuan::create(array_merge([
-                'nomor_pengajuan' => $nomorPengajuan,
-                'mahasiswa_id' => $mahasiswa->id,
-                'jenis_surat_id' => $jenis->id,
-                'tujuan_surat' => $tujuanSurat,
-                'keperluan' => $keperluan,
-                'keterangan' => $keterangan,
-                'status' => 'DIAJUKAN',
-            ], $dataTambahan));
+            while ($attempts < $maxAttempts) {
+                try {
+                    $nomorPengajuan = SuratService::generateNomorPengajuan();
+
+                    $pengajuan = Pengajuan::create(array_merge([
+                        'nomor_pengajuan' => $nomorPengajuan,
+                        'mahasiswa_id' => $mahasiswa->id,
+                        'jenis_surat_id' => $jenis->id,
+                        'tujuan_surat' => $tujuanSurat,
+                        'keperluan' => $keperluan,
+                        'keterangan' => $keterangan,
+                        'status' => 'DIAJUKAN',
+                    ], $dataTambahan));
+
+                    break;
+                } catch (\Illuminate\Database\UniqueConstraintViolationException|\Illuminate\Database\QueryException $e) {
+                    if (str_contains($e->getMessage(), 'Duplicate entry') || $e->getCode() == 23000) {
+                        $attempts++;
+                        if ($attempts >= $maxAttempts) {
+                            throw $e;
+                        }
+                        usleep(50000); // 50ms pause before retry
+                        continue;
+                    }
+                    throw $e;
+                }
+            }
 
             $pengajuanId = $pengajuan->id;
 
@@ -227,6 +247,7 @@ class PengajuanController extends Controller
                             'pengajuan_id' => $pengajuanId,
                             'nama' => $nama,
                             'nim' => $nim,
+                            'prodi' => $mahasiswa->program_studi ?? null,
                             'urutan' => $urutan++,
                         ]);
                     }

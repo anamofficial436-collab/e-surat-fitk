@@ -36,6 +36,17 @@ class Mahasiswa extends Model
         $this->attributes['nomor_hp'] = $value;
     }
 
+    public function getSemesterAttribute($value): string
+    {
+        if (empty($value)) return 'I';
+        return \App\Services\SuratService::formatSemesterRomawi($value);
+    }
+
+    public function getSemesterRomawiAttribute(): string
+    {
+        return $this->semester;
+    }
+
     public function getProgramStudiAttribute(): string
     {
         return $this->prodi?->nama_prodi ?? 'Pendidikan Agama Islam';

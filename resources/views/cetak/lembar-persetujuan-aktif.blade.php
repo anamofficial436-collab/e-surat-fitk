@@ -3,7 +3,7 @@
   $namaMhs   = $mhs->nama_lengkap ?? '..................................................';
   $nimMhs    = $mhs->nim ?? '....................';
   $prodiMhs  = $mhs->prodi->nama_prodi ?? '....................';
-  $semMhs    = $mhs->semester ?? '-';
+  $semMhs    = $mhs ? \App\Services\SuratService::formatSemesterRomawi($mhs->semester) : '-';
   $namaDkn   = (is_array($dekan ?? null) ? ($dekan['nama'] ?? null) : ($dekan->nama ?? null)) ?: 'Dr. H. Saifuddin, M.Ag';
   $nipDkn    = (is_array($dekan ?? null) ? ($dekan['nip'] ?? null) : ($dekan->nip ?? null)) ?: '197201072003121001';
   // Dosen Pembimbing Akademik — prioritas dari $dosenPa, fallback dari data mahasiswa

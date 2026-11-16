@@ -39,39 +39,46 @@ class CredentialChecker implements CredentialCheckerContract
 
         // 1. Jika bukan format email (NIM atau NIP) -> Verifikasi Live ke Server SSO Kampus
         if (!filter_var($identifier, FILTER_VALIDATE_EMAIL)) {
-            $ssoData = $this->bridgeSSO->authenticate($identifier, $password);
-            if ($ssoData) {
-                // Cari atau sinkronisasi user lokal
-                $email = !empty($ssoData['email']) ? $ssoData['email'] : "{$identifier}@uinssc.ac.id";
-                $user = User::where('email', $email)->first();
-                if (!$user) {
-                    $mhs = Mahasiswa::where('nim', $identifier)->first();
-                    if ($mhs && $mhs->user) {
-                        $user = $mhs->user;
-                    }
-                }
-
-                if ($user) {
-                    $user->password = Hash::make($password);
-                    $user->save();
-                    return $user;
-                }
-
-                // Buat user baru dari data SSO jika belum ada
-                return User::create([
-                    'name'     => $ssoData['nama'] ?? $ssoData['name'] ?? "Pengguna {$identifier}",
-                    'email'    => $email,
-                    'role'     => strtolower((string)($ssoData['role'] ?? 'mahasiswa')),
-                    'password' => Hash::make($password),
-                ]);
-            }
-
-            // Jika autentikasi SSO kampus gagal, jangan izinkan login dengan password palsu
-            return null;
+            return $this->checkPortalAkademik($identifier, $password);
         }
 
         // 2. Format Email -> Database Lokal (Akun Staf/Admin/TU)
         return $this->checkLocalDatabase($identifier, $password);
+    }
+
+    /**
+     * Periksa via Portal Akademik eksternal (Bridge API v2 eCampuz / SSO).
+     */
+    public function checkPortalAkademik(string $identifier, string $password): ?User
+    {
+        $ssoData = $this->bridgeSSO->authenticate($identifier, $password);
+        if ($ssoData) {
+            // Cari atau sinkronisasi user lokal
+            $email = !empty($ssoData['email']) ? $ssoData['email'] : "{$identifier}@uinssc.ac.id";
+            $user = User::where('email', $email)->first();
+            if (!$user) {
+                $mhs = Mahasiswa::where('nim', $identifier)->first();
+                if ($mhs && $mhs->user) {
+                    $user = $mhs->user;
+                }
+            }
+
+            if ($user) {
+                $user->password = Hash::make($password);
+                $user->save();
+                return $user;
+            }
+
+            // Buat user baru dari data SSO jika belum ada
+            return User::create([
+                'name'     => $ssoData['nama'] ?? $ssoData['name'] ?? "Pengguna {$identifier}",
+                'email'    => $email,
+                'role'     => strtolower((string)($ssoData['role'] ?? 'mahasiswa')),
+                'password' => Hash::make($password),
+            ]);
+        }
+
+        return null;
     }
 
     /**

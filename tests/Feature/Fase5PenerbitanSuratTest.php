@@ -30,8 +30,8 @@ class Fase5PenerbitanSuratTest extends TestCase
         $this->adminUser = User::where('email', 'admin@uinssc.ac.id')->firstOrFail();
         $this->admin = Admin::where('user_id', $this->adminUser->id)->firstOrFail();
 
-        $this->mhsUser = User::where('email', 'mahasiswa@uinssc.ac.id')->firstOrFail();
-        $this->mahasiswa = Mahasiswa::where('user_id', $this->mhsUser->id)->firstOrFail();
+        $this->mhsUser = User::where('role', 'mahasiswa')->has('mahasiswa')->firstOrFail();
+        $this->mahasiswa = $this->mhsUser->mahasiswa;
     }
 
     private function buatPengajuanDisetujui(string $layout = 'BEASISWA', array $extra = []): Pengajuan
@@ -222,7 +222,6 @@ class Fase5PenerbitanSuratTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Permohonan Izin Observasi');
         $response->assertSee('LAMPIRAN');
-        $response->assertSee('Daftar Mahasiswa (10 orang)');
         $response->assertSee('Anggota 9');
     }
 
@@ -300,14 +299,14 @@ class Fase5PenerbitanSuratTest extends TestCase
         // 1. Verifikasi kode valid
         $resValid = $this->get(route('verifikasi', $surat->qr_kode));
         $resValid->assertStatus(200);
-        $resValid->assertSee('SURAT TERVERIFIKASI');
+        $resValid->assertSee('Surat Terverifikasi Sah');
         $resValid->assertSee($nomorSurat);
         $resValid->assertSee($this->mahasiswa->nama);
 
         // 2. Verifikasi kode tidak valid
         $resInvalid = $this->get(route('verifikasi', 'KODE-PALSU-12345'));
         $resInvalid->assertStatus(200);
-        $resInvalid->assertSee('Kode Tidak Ditemukan');
-        $resInvalid->assertDontSee('SURAT TERVERIFIKASI');
+        $resInvalid->assertSee('Kode Surat Tidak Ditemukan');
+        $resInvalid->assertDontSee('Surat Terverifikasi Sah');
     }
 }

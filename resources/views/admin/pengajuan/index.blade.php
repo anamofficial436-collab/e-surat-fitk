@@ -152,45 +152,51 @@
           <p class="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto mt-1">Coba sesuaikan kata kunci pencarian atau ubah filter status di atas.</p>
         </div>
       @else
-        {{-- Desktop Table --}}
-        <div class="hidden md:block w-full overflow-x-auto">
+        {{-- Desktop Table (Fit 100% Pas Tanpa Geser Horizontal) --}}
+        <div class="hidden md:block w-full overflow-hidden">
           <table class="w-full text-left border-collapse text-xs">
             <thead>
               <tr class="border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[11px]">
-                <th class="py-3 px-4 w-12 text-center">No</th>
-                <th class="py-3 px-4">Nomor Pengajuan</th>
-                <th class="py-3 px-4">Nama Mahasiswa</th>
-                <th class="py-3 px-4">NIM</th>
-                <th class="py-3 px-4">Jurusan</th>
-                <th class="py-3 px-4">Jenis Surat</th>
-                <th class="py-3 px-4">Tanggal</th>
-                <th class="py-3 px-4">Status</th>
-                <th class="py-3 px-4 text-right">Aksi</th>
+                <th class="py-3 px-3 w-10 text-center">No</th>
+                <th class="py-3 px-3">No. Pengajuan</th>
+                <th class="py-3 px-3">Mahasiswa</th>
+                <th class="py-3 px-3">Jurusan</th>
+                <th class="py-3 px-3">Jenis Surat</th>
+                <th class="py-3 px-3">Tanggal</th>
+                <th class="py-3 px-3">Status</th>
+                <th class="py-3 px-3 text-right">Aksi</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
               @foreach ($rows as $i => $p)
+                @php
+                  $cleanProdi = trim(preg_replace('/\s*\([^)]*\)\s*$/', '', $p->mahasiswa->program_studi ?? '-'));
+                @endphp
                 <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition-colors">
-                  <td class="py-3.5 px-4 text-center font-bold text-slate-400">{{ $rows->firstItem() + $i }}</td>
-                  <td class="py-3.5 px-4 font-bold text-slate-900 dark:text-slate-100 font-mono">{{ $p->nomor_pengajuan }}</td>
-                  <td class="py-3.5 px-4 font-semibold text-slate-800 dark:text-slate-200">{{ $p->mahasiswa->nama ?? '-' }}</td>
-                  <td class="py-3.5 px-4 text-slate-500 dark:text-slate-400 font-mono">{{ $p->mahasiswa->nim ?? '-' }}</td>
-                  <td class="py-3.5 px-4 text-slate-500 dark:text-slate-400">{{ $p->mahasiswa->program_studi ?? '-' }}</td>
-                  <td class="py-3.5 px-4">
+                  <td class="py-3 px-3 text-center font-bold text-slate-400">{{ $rows->firstItem() + $i }}</td>
+                  <td class="py-3 px-3 font-bold text-slate-900 dark:text-slate-100 font-mono text-[11px] whitespace-nowrap">{{ $p->nomor_pengajuan }}</td>
+                  <td class="py-3 px-3">
+                    <span class="font-bold text-slate-900 dark:text-slate-100 block">{{ $p->mahasiswa->nama ?? '-' }}</span>
+                    <span class="text-[11px] text-slate-500 dark:text-slate-400 font-mono block">{{ $p->mahasiswa->nim ?? '-' }}</span>
+                  </td>
+                  <td class="py-3 px-3">
+                    <span class="text-slate-600 dark:text-slate-400 block truncate max-w-[140px]" title="{{ $p->mahasiswa->program_studi ?? '-' }}">{{ $cleanProdi }}</span>
+                  </td>
+                  <td class="py-3 px-3">
                     <span class="font-semibold text-slate-800 dark:text-slate-200 block">{{ $p->jenisSurat->nama ?? '-' }}</span>
                     @if ($p->isLembarPersetujuan())
-                      <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 mt-0.5">
+                      <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 mt-0.5">
                         Draf Prasyarat SK
                       </span>
                     @endif
                   </td>
-                  <td class="py-3.5 px-4 text-slate-500 dark:text-slate-400 whitespace-nowrap">{{ $p->created_at->translatedFormat('j F Y') }}</td>
-                  <td class="py-3.5 px-4">
-                    <span class="badge {{ $p->status_badge_class }} text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
+                  <td class="py-3 px-3 text-slate-500 dark:text-slate-400 whitespace-nowrap">{{ $p->created_at->translatedFormat('d M Y') }}</td>
+                  <td class="py-3 px-3 whitespace-nowrap">
+                    <span class="badge {{ $p->status_badge_class }} text-[11px] font-semibold px-2 py-0.5 rounded-full">
                       {{ $p->status_label }}
                     </span>
                   </td>
-                  <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                  <td class="py-3 px-3 text-right whitespace-nowrap">
                     <div class="inline-flex items-center gap-1.5">
                       <a href="{{ route('admin.pengajuan.show', $p->id) }}" 
                          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 shadow-xs transition-all active:scale-[0.97]"

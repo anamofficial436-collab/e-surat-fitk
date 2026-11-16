@@ -142,7 +142,7 @@
       @if ($ttl)
         <tr><td class="b-label">Tempat, Tanggal Lahir</td><td class="b-titik">:</td><td>{{ $ttl }}</td></tr>
       @endif
-      <tr><td class="b-label">Semester/Jurusan</td><td class="b-titik">:</td><td>{{ ($pengajuan->semester ?: '-') . ' / ' . $prodi }}</td></tr>
+      <tr><td class="b-label">Semester/Jurusan</td><td class="b-titik">:</td><td>{{ (\App\Services\SuratService::formatSemesterRomawi($pengajuan->semester) ?: '-') . ' / ' . $prodi }}</td></tr>
       <tr><td class="b-label">Fakultas</td><td class="b-titik">:</td><td>{{ $pengajuan->mahasiswa->fakultas }}</td></tr>
       @if ($pengajuan->mahasiswa->no_whatsapp)
         <tr><td class="b-label">Narahubung</td><td class="b-titik">:</td><td>{{ $pengajuan->mahasiswa->no_whatsapp }}</td></tr>
