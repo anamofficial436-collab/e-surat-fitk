@@ -290,20 +290,27 @@ input:disabled, input[readonly] { background: #F1F5F9; color: #64748B; }
 
 .stat-card {
   background: #FFFFFF;
-  border: 1px solid #F1F5F9;
+  border: 1px solid #E2E8F0;
   border-radius: 12px; padding: 18px;
   box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 4px 12px rgba(0,0,0,0.02);
   display: flex; align-items: center; gap: 14px;
   transition: transform .18s ease, box-shadow .18s ease;
 }
 .stat-card:hover { box-shadow: 0 6px 18px rgba(0,0,0,0.08); transform: translateY(-2px); }
+html.dark .stat-card {
+  background: #0f172a;
+  border-color: #1e293b;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+}
 .stat-icon { width: 44px; height: 44px; border-radius: 10px; background: rgba(6,95,70,0.10); color: var(--emerald); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .stat-icon.warning { background: rgba(245,158,11,0.12); color: #D97706; }
 .stat-icon.success { background: rgba(16,185,129,0.12); color: #059669; }
 .stat-icon.info    { background: rgba(14,165,233,0.12);  color: #0284C7; }
 .stat-icon.purple  { background: rgba(99,102,241,0.12);  color: #4F46E5; }
 .stat-value { font-size: 24px; font-weight: 700; color: #0F172A; margin: 0; line-height: 1.2; }
+html.dark .stat-value { color: #f8fafc; }
 .stat-label { font-size: 12.5px; color: #64748B; font-weight: 500; margin: 2px 0 0; }
+html.dark .stat-label { color: #94a3b8; }
 
 /* ============================================================
    List Rows & Table
@@ -341,14 +348,27 @@ table th {
   vertical-align: middle;
   white-space: nowrap;
 }
+html.dark table th {
+  background: #0f172a;
+  color: #94A3B8;
+  border-bottom-color: #1E293B;
+}
 table td {
   padding: 12px 18px;
   border-bottom: 1px solid #F1F5F9;
   vertical-align: middle;
   color: #1E293B;
 }
+html.dark table td {
+  border-bottom-color: #1E293B;
+  color: #E2E8F0;
+}
 table tr:hover td {
-  background: #F8FAFC;
+  background: #f0fdf4 !important;
+}
+html.dark table tr:hover td {
+  background: #1E293B !important;
+  color: #FFFFFF !important;
 }
 
 /* --- Table Action Buttons & Cell Utilities (Clean & Proportional) --- */

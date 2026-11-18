@@ -319,13 +319,67 @@
     line-height: 1.6;
   }
 
-  /* ── Responsive ── */
+  /* ── Responsive Mobile Optimizations ── */
   @media (max-width: 480px) {
+    .login-card-new {
+      border-radius: 18px;
+      box-shadow: 0 4px 20px -2px rgba(15,23,42,0.08);
+      max-width: 100%;
+    }
     .login-card-body {
-      padding: 28px 20px 24px;
+      padding: 24px 18px 20px;
+    }
+    .login-header {
+      margin-bottom: 20px;
+    }
+    .login-logo-wrap {
+      margin-bottom: 12px;
+    }
+    .login-logo-circle {
+      width: 58px;
+      height: 58px;
+      padding: 8px;
+      box-shadow: 0 0 0 3px rgba(16,185,129,0.12), 0 3px 10px -2px rgba(16,185,129,0.22);
     }
     .login-title {
-      font-size: 21px;
+      font-size: 20px;
+      margin-bottom: 4px;
+    }
+    .login-subtitle {
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .login-field {
+      margin-bottom: 15px;
+    }
+    .login-label {
+      font-size: 12.5px;
+      margin-bottom: 5px;
+    }
+    .login-input {
+      height: 42px;
+      font-size: 13px;
+      padding: 0 12px;
+      border-radius: 10px;
+    }
+    .login-hint {
+      font-size: 11px;
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+    .pwd-toggle-btn {
+      width: 36px;
+      height: 36px;
+    }
+    .login-submit-btn {
+      height: 44px;
+      font-size: 13.5px;
+      border-radius: 10px;
+    }
+    .login-footer-note {
+      font-size: 11px;
+      margin-top: 18px;
+      line-height: 1.5;
     }
   }
 </style>

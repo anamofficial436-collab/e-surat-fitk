@@ -56,91 +56,91 @@
   </div>
 
   {{-- 4 KPI Metric Cards --}}
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
     {{-- Total Pengajuan --}}
-    <div class="animate-fade-in-up delay-75 dashboard-card-hover group relative overflow-hidden rounded-2xl bg-white dark:bg-slate-900 p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm transition-all duration-300 hover:border-blue-200 dark:hover:border-blue-900/50">
-      <div class="flex items-center justify-between">
-        <div>
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ __('Total Pengajuan') }}</p>
-          <h3 class="text-3xl font-black text-slate-900 dark:text-slate-100 mt-1 tracking-tight">{{ $stats['total'] }}</h3>
-          <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">Seluruh berkas diajukan</p>
+    <div class="animate-fade-in-up delay-75 dashboard-card-hover group relative overflow-hidden rounded-2xl bg-white dark:bg-slate-900 p-4 sm:p-5 border-t-4 border-t-blue-500 border border-slate-200 dark:border-slate-800 shadow-sm transition-all duration-300 hover:shadow-md">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <p class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">{{ __('Total Pengajuan') }}</p>
+          <h3 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-slate-100 mt-0.5 sm:mt-1 tracking-tight">{{ $stats['total'] }}</h3>
+          <p class="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 sm:mt-1 font-medium truncate">Seluruh berkas diajukan</p>
         </div>
-        <div class="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-100 dark:border-blue-900/60 group-hover:scale-110 transition-transform duration-300">
-          <x-icon name="file" :size="24" />
+        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-200/70 dark:border-blue-900/60 shrink-0 group-hover:scale-110 transition-transform duration-300">
+          <x-icon name="file" :size="20" />
         </div>
       </div>
-      <div class="mt-3 h-1 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+      <div class="mt-3 sm:mt-3.5 h-1 sm:h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
         <div class="h-full bg-blue-500 rounded-full" style="width: {{ min(100, max(15, $stats['total'] * 10)) }}%"></div>
       </div>
     </div>
 
     {{-- Sedang Diproses --}}
-    <div class="animate-fade-in-up delay-150 dashboard-card-hover group relative overflow-hidden rounded-2xl bg-white dark:bg-slate-900 p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm transition-all duration-300 hover:border-purple-200 dark:hover:border-purple-900/50">
-      <div class="flex items-center justify-between">
-        <div>
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ __('Sedang Diproses') }}</p>
-          <h3 class="text-3xl font-black text-slate-900 dark:text-slate-100 mt-1 tracking-tight">{{ $stats['sedang_diproses'] }}</h3>
-          <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">Dalam tahap verifikasi</p>
+    <div class="animate-fade-in-up delay-150 dashboard-card-hover group relative overflow-hidden rounded-2xl bg-white dark:bg-slate-900 p-4 sm:p-5 border-t-4 border-t-purple-500 border border-slate-200 dark:border-slate-800 shadow-sm transition-all duration-300 hover:shadow-md">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <p class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">{{ __('Sedang Diproses') }}</p>
+          <h3 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-slate-100 mt-0.5 sm:mt-1 tracking-tight">{{ $stats['sedang_diproses'] }}</h3>
+          <p class="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 sm:mt-1 font-medium truncate">Dalam verifikasi</p>
         </div>
-        <div class="w-12 h-12 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center border border-purple-100 dark:border-purple-900/60 group-hover:scale-110 transition-transform duration-300">
-          <x-icon name="clock" :size="24" />
+        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center border border-purple-200/70 dark:border-purple-900/60 shrink-0 group-hover:scale-110 transition-transform duration-300">
+          <x-icon name="clock" :size="20" />
         </div>
       </div>
-      <div class="mt-3 h-1 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+      <div class="mt-3 sm:mt-3.5 h-1 sm:h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
         <div class="h-full bg-purple-500 rounded-full" style="width: {{ min(100, max(15, $stats['sedang_diproses'] * 20)) }}%"></div>
       </div>
     </div>
 
     {{-- Perlu Revisi --}}
-    <div class="animate-fade-in-up delay-200 dashboard-card-hover group relative overflow-hidden rounded-2xl bg-white dark:bg-slate-900 p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm transition-all duration-300 hover:border-amber-200 dark:hover:border-amber-900/50">
-      <div class="flex items-center justify-between">
-        <div>
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ __('Perlu Revisi') }}</p>
-          <h3 class="text-3xl font-black {{ ($stats['perlu_revisi'] ?? 0) > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-slate-100' }} mt-1 tracking-tight">{{ $stats['perlu_revisi'] }}</h3>
-          <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">Menunggu perbaikan</p>
+    <div class="animate-fade-in-up delay-200 dashboard-card-hover group relative overflow-hidden rounded-2xl bg-white dark:bg-slate-900 p-4 sm:p-5 border-t-4 border-t-amber-500 border border-slate-200 dark:border-slate-800 shadow-sm transition-all duration-300 hover:shadow-md">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <p class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">{{ __('Perlu Revisi') }}</p>
+          <h3 class="text-2xl sm:text-3xl font-black {{ ($stats['perlu_revisi'] ?? 0) > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-slate-100' }} mt-0.5 sm:mt-1 tracking-tight">{{ $stats['perlu_revisi'] }}</h3>
+          <p class="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 sm:mt-1 font-medium truncate">Menunggu perbaikan</p>
         </div>
-        <div class="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center border border-amber-100 dark:border-amber-900/60 group-hover:scale-110 transition-transform duration-300">
-          <x-icon name="alert" :size="24" />
+        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center border border-amber-200/70 dark:border-amber-900/60 shrink-0 group-hover:scale-110 transition-transform duration-300">
+          <x-icon name="alert" :size="20" />
         </div>
       </div>
-      <div class="mt-3 h-1 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+      <div class="mt-3 sm:mt-3.5 h-1 sm:h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
         <div class="h-full bg-amber-500 rounded-full" style="width: {{ min(100, max(15, $stats['perlu_revisi'] * 30)) }}%"></div>
       </div>
     </div>
 
     {{-- Selesai --}}
-    <div class="animate-fade-in-up delay-250 dashboard-card-hover group relative overflow-hidden rounded-2xl bg-white dark:bg-slate-900 p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm transition-all duration-300 hover:border-emerald-200 dark:hover:border-emerald-900/50">
-      <div class="flex items-center justify-between">
-        <div>
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ __('Selesai') }}</p>
-          <h3 class="text-3xl font-black text-emerald-600 dark:text-emerald-400 mt-1 tracking-tight">{{ $stats['selesai'] }}</h3>
-          <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">Siap diunduh / valid</p>
+    <div class="animate-fade-in-up delay-250 dashboard-card-hover group relative overflow-hidden rounded-2xl bg-white dark:bg-slate-900 p-4 sm:p-5 border-t-4 border-t-emerald-500 border border-slate-200 dark:border-slate-800 shadow-sm transition-all duration-300 hover:shadow-md">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <p class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">{{ __('Selesai') }}</p>
+          <h3 class="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400 mt-0.5 sm:mt-1 tracking-tight">{{ $stats['selesai'] }}</h3>
+          <p class="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 sm:mt-1 font-medium truncate">Siap diunduh</p>
         </div>
-        <div class="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-100 dark:border-emerald-900/60 group-hover:scale-110 transition-transform duration-300">
-          <x-icon name="check" :size="24" />
+        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-200/70 dark:border-emerald-900/60 shrink-0 group-hover:scale-110 transition-transform duration-300">
+          <x-icon name="check" :size="20" />
         </div>
       </div>
-      <div class="mt-3 h-1 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+      <div class="mt-3 sm:mt-3.5 h-1 sm:h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
         <div class="h-full bg-emerald-500 rounded-full" style="width: {{ min(100, max(15, $stats['selesai'] * 20)) }}%"></div>
       </div>
     </div>
   </div>
 
   {{-- Pengajuan Terbaru Section with Alpine.js Shimmer Loader --}}
-  <div x-data="{ loading: true }" x-init="setTimeout(() => loading = false, 500)" class="animate-fade-in-up delay-300 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+  <div x-data="{ loading: true }" x-init="setTimeout(() => loading = false, 500)" class="animate-fade-in-up delay-300 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
     {{-- Card Header --}}
-    <div class="p-5 md:px-6 md:py-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between flex-wrap gap-4 bg-slate-50/50 dark:bg-slate-900/50">
+    <div class="p-5 md:px-6 md:py-4.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between flex-wrap gap-4 bg-slate-50/80 dark:bg-slate-800/40">
       <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center border border-emerald-200/60 dark:border-emerald-800">
+        <div class="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center border border-emerald-200/70 dark:border-emerald-800">
           <x-icon name="file" :size="18" />
         </div>
         <div>
-          <h2 class="text-base font-bold text-slate-900 dark:text-slate-100 tracking-tight">Pengajuan Terbaru</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Pantau progres pengajuan persuratan Anda</p>
+          <h2 class="text-base font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">Pengajuan Terbaru</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Pantau progres pengajuan persuratan Anda</p>
         </div>
       </div>
       <a href="{{ route('mahasiswa.pengajuan.index') }}" 
-         class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900 transition-all duration-150 active:scale-[0.97]">
+         class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900 transition-all duration-150 active:scale-[0.97]">
         <span>Lihat Semua</span>
         <x-icon name="arrow-right" :size="12" />
       </a>
@@ -182,7 +182,7 @@
       @else
         <div class="divide-y divide-slate-100 dark:divide-slate-800">
           @foreach ($pengajuanTerbaru as $p)
-            <div class="table-row-hover p-4 md:px-6 md:py-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50/80 dark:hover:bg-slate-800/60 transition-all duration-200">
+            <div class="table-row-hover p-4 md:px-6 md:py-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all duration-200">
               <div class="space-y-1 min-w-0 flex-1">
                 <div class="flex items-center gap-2 flex-wrap">
                   <h4 class="text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight">{{ $p->jenisSurat->nama ?? '-' }}</h4>

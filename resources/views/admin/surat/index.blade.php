@@ -38,18 +38,18 @@
   </div>
 
   {{-- Filter Toolbar --}}
-  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm space-y-4">
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
     <form method="GET" action="{{ route('admin.surat.index') }}">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="relative lg:col-span-1">
           <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 pointer-events-none">
             <x-icon name="search" :size="15" />
           </span>
-          <input type="text" name="q" placeholder="Cari nomor, nama, NIM..." value="{{ $q }}" class="w-full h-11 pl-9 pr-3 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:bg-white dark:focus:bg-slate-900 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none transition">
+          <input type="text" name="q" placeholder="Cari nomor, nama, NIM..." value="{{ $q }}" class="w-full h-11 pl-9 pr-3 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:bg-white dark:focus:bg-slate-900 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none transition">
         </div>
 
         <div>
-          <select name="jenis" onchange="this.form.submit()" class="w-full h-11 px-3 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-900 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none transition">
+          <select name="jenis" onchange="this.form.submit()" class="w-full h-11 px-3 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-900 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none transition">
             <option value="">Semua Kategori &amp; Jenis Surat</option>
             <optgroup label="Kategori Khusus SK &amp; Mutasi">
               <option value="sk_cuti" {{ (string)$jenis === 'sk_cuti' ? 'selected' : '' }}>SK Cuti Kuliah</option>
@@ -65,7 +65,7 @@
         </div>
 
         <div>
-          <select name="jurusan" onchange="this.form.submit()" class="w-full h-11 px-3 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-900 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none transition">
+          <select name="jurusan" onchange="this.form.submit()" class="w-full h-11 px-3 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-900 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none transition">
             <option value="">Semua Jurusan</option>
             @foreach ($prodiList as $p)
               <option value="{{ $p->nama }}" {{ $jurusan === $p->nama ? 'selected' : '' }}>{{ $p->nama }}</option>
@@ -102,7 +102,7 @@
 
   {{-- Table Card with Shimmer Effect --}}
   <div x-data="{ loading: true }" x-init="setTimeout(() => loading = false, 400)" 
-       class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden w-full">
+       class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden w-full">
     
     {{-- Skeleton Shimmer Loader --}}
     <div x-show="loading" class="p-6 space-y-4">
@@ -217,7 +217,7 @@
                 <span class="font-medium">{{ $s->tanggal_surat ? $s->tanggal_surat->translatedFormat('d F Y') : '-' }}</span>
               </div>
               <div class="flex items-center gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
-                <a href="{{ route('admin.surat.show', $s->id) }}" class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 text-xs font-semibold rounded-lg text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 transition active:scale-[0.97]">
+                <a href="{{ route('admin.surat.show', $s->id) }}" class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 text-xs font-semibold rounded-lg text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition active:scale-[0.97]">
                   <x-icon name="eye" :size="12" /> Detail
                 </a>
                 <a href="{{ route('admin.surat.cetak', $s->pengajuan_id) }}" target="_blank" class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 text-xs font-semibold rounded-lg text-white bg-emerald-600 hover:bg-emerald-500 transition active:scale-[0.97]">

@@ -48,7 +48,7 @@
   </div>
 
   {{-- Filter Toolbar Card --}}
-  <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs space-y-4">
+  <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
     <form method="GET" action="{{ route('admin.pengajuan.index') }}" id="filterForm">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         {{-- Search Input --}}
@@ -57,12 +57,12 @@
             <x-icon name="search" :size="16" />
           </span>
           <input type="text" name="q" placeholder="Cari nomor, nama, atau NIM..." value="{{ $q }}" 
-                 class="w-full h-11 pl-10 pr-4 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all">
+                 class="w-full h-11 pl-10 pr-4 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all">
         </div>
 
         {{-- Status Filter --}}
         <div>
-          <select name="status" class="w-full h-11 px-3 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all">
+          <select name="status" class="w-full h-11 px-3 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all">
             <option value="">Semua Status</option>
             <option value="DIAJUKAN_DIPROSES" {{ in_array($status, ['DIAJUKAN_DIPROSES', 'DIAJUKAN', 'SEDANG_DIVERIFIKASI']) ? 'selected' : '' }}>Diajukan / Diproses</option>
             <option value="PERLU_REVISI" {{ $status === 'PERLU_REVISI' ? 'selected' : '' }}>Perlu Revisi</option>
@@ -72,7 +72,7 @@
 
         {{-- Jenis Surat Filter --}}
         <div>
-          <select name="jenis" class="w-full h-11 px-3 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all">
+          <select name="jenis" class="w-full h-11 px-3 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all">
             <option value="">Semua Jenis Surat</option>
             @foreach ($jenisSuratList as $j)
               <option value="{{ $j->id }}" {{ (string)$jenis === (string)$j->id ? 'selected' : '' }}>{{ $j->nama }}</option>
@@ -82,7 +82,7 @@
 
         {{-- Jurusan Filter --}}
         <div class="flex gap-2">
-          <select name="jurusan" class="flex-1 h-11 px-3 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all">
+          <select name="jurusan" class="flex-1 h-11 px-3 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all">
             <option value="">Semua Jurusan</option>
             @foreach ($prodiList as $p)
               <option value="{{ $p->nama }}" {{ $jurusan === $p->nama ? 'selected' : '' }}>{{ $p->nama }}</option>
@@ -104,16 +104,16 @@
       <div class="flex items-center gap-2 mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex-wrap text-xs">
         <span class="text-slate-400 dark:text-slate-500 font-bold uppercase tracking-wider text-[11px] mr-1">Filter Periode:</span>
         <a href="{{ request()->fullUrlWithQuery(['periode' => '', 'page' => 1]) }}"
-           class="px-3 py-1.5 rounded-lg font-semibold transition-all active:scale-[0.97] {{ $periode === '' ? 'bg-slate-900 text-white dark:bg-emerald-600' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700' }}">
+           class="px-3 py-1.5 rounded-lg font-semibold transition-all active:scale-[0.97] {{ $periode === '' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700' }}">
           Semua Waktu
         </a>
         <a href="{{ request()->fullUrlWithQuery(['periode' => 'hari_ini', 'page' => 1]) }}"
-           class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg font-semibold transition-all active:scale-[0.97] {{ $periode === 'hari_ini' ? 'bg-slate-900 text-white dark:bg-emerald-600' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700' }}">
+           class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg font-semibold transition-all active:scale-[0.97] {{ $periode === 'hari_ini' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700' }}">
           <x-icon name="clock" :size="12" />
           <span>Hari Ini</span>
         </a>
         <a href="{{ request()->fullUrlWithQuery(['periode' => 'bulan_ini', 'page' => 1]) }}"
-           class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg font-semibold transition-all active:scale-[0.97] {{ $periode === 'bulan_ini' ? 'bg-slate-900 text-white dark:bg-emerald-600' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700' }}">
+           class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg font-semibold transition-all active:scale-[0.97] {{ $periode === 'bulan_ini' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700' }}">
           <x-icon name="history" :size="12" />
           <span>Bulan Ini</span>
         </a>
@@ -122,7 +122,7 @@
   </div>
 
   {{-- Table Card with Alpine.js Shimmer Loader --}}
-  <div x-data="{ loading: true }" x-init="setTimeout(() => loading = false, 500)" class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+  <div x-data="{ loading: true }" x-init="setTimeout(() => loading = false, 500)" class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
     {{-- Shimmer Loader --}}
     <div x-show="loading" class="p-6 space-y-4">
       <div class="grid grid-cols-6 gap-4 py-3 border-b border-slate-100 dark:border-slate-800">
@@ -239,14 +239,14 @@
               </p>
               <div class="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
                 <a href="{{ route('admin.pengajuan.show', $p->id) }}" 
-                   class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 transition active:scale-[0.97]">
+                   class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition active:scale-[0.97]">
                   <x-icon name="eye" :size="12" />
                   <span>Detail &amp; Verifikasi</span>
                 </a>
                 @if (!in_array($p->status, ['DISETUJUI', 'PENOMORAN', 'SELESAI']))
                   <button type="button" 
                           onclick="confirmHapusPengajuan('{{ route('admin.pengajuan.destroy', $p->id) }}', '{{ $p->nomor_pengajuan }}', '{{ addslashes($p->mahasiswa->nama ?? 'Mahasiswa') }}')"
-                          class="px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 hover:bg-rose-100 transition active:scale-[0.97]">
+                          class="px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-900/60 hover:bg-rose-100 dark:hover:bg-rose-900 transition active:scale-[0.97]">
                     <x-icon name="trash" :size="12" />
                     <span>Hapus</span>
                   </button>

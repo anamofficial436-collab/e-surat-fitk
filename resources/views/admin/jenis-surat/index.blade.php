@@ -54,7 +54,7 @@
 
   {{-- Card Table with Alpine Shimmer Loader --}}
   <div x-data="{ loading: true }" x-init="setTimeout(() => loading = false, 400)" 
-       class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden w-full">
+       class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden w-full">
     
     {{-- Shimmer Loader --}}
     <div x-show="loading" class="p-6 space-y-4">
@@ -173,7 +173,7 @@
           <div class="p-4 space-y-2.5 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors {{ !$j->aktif ? 'opacity-60 bg-slate-50/30' : '' }}">
             <div class="flex items-center justify-between gap-2">
               <span class="font-bold text-xs text-slate-900 dark:text-slate-100">{{ $j->nama }}</span>
-              <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold {{ $j->aktif ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-slate-100 text-slate-600 border border-slate-200' }}">
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold {{ $j->aktif ? 'bg-emerald-100 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800' : 'bg-slate-100 text-slate-600 border border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700' }}">
                 {{ $j->aktif ? 'Aktif' : 'Nonaktif' }}
               </span>
             </div>
@@ -183,7 +183,7 @@
               <span>{{ $j->pengajuan_count }} pengajuan</span>
             </div>
             <div class="flex items-center gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
-              <a href="{{ route('admin.jenis-surat.persyaratan', $j->id) }}" class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 text-xs font-semibold rounded-lg text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition active:scale-[0.97]">
+              <a href="{{ route('admin.jenis-surat.persyaratan', $j->id) }}" class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 text-xs font-semibold rounded-lg text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition active:scale-[0.97]">
                 <x-icon name="image" :size="12" /> Berkas
               </a>
               <a href="{{ route('admin.jenis-surat.edit', $j->id) }}" class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 text-xs font-semibold rounded-lg text-white bg-emerald-600 hover:bg-emerald-500 transition active:scale-[0.97]">
@@ -191,7 +191,7 @@
               </a>
               <form method="POST" action="{{ route('admin.jenis-surat.toggle', $j->id) }}" class="inline m-0">
                 @csrf
-                <button type="submit" class="px-3 py-1.5 text-xs font-semibold rounded-lg border transition active:scale-[0.97] {{ $j->aktif ? 'text-rose-600 bg-rose-50 border-rose-200' : 'text-emerald-700 bg-emerald-50 border-emerald-200' }}">
+                <button type="submit" class="px-3 py-1.5 text-xs font-semibold rounded-lg border transition active:scale-[0.97] {{ $j->aktif ? 'text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 border-rose-200 dark:border-rose-900/60 hover:bg-rose-100 dark:hover:bg-rose-900' : 'text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100' }}">
                   {{ $j->aktif ? 'Nonaktifkan' : 'Aktifkan' }}
                 </button>
               </form>

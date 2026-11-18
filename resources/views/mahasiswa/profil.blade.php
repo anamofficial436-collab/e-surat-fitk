@@ -95,5 +95,29 @@
       <p class="leading-relaxed">Biodata mahasiswa disinkronisasi langsung dari sistem informasi pangkalan data akademik kampus FITK UIN. Apabila terdapat ketidaksesuaian data diri, silakan hubungi bagian Tata Usaha / Bagian Akademik Fakultas.</p>
     </div>
   </div>
+
+  {{-- Card Sesi & Logout (Sangat Memudahkan di Perangkat Mobile/HP) --}}
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3.5">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center border border-rose-200/80 dark:border-rose-900/60 shrink-0">
+        <x-icon name="logout" :size="18" />
+      </div>
+      <div>
+        <h3 class="text-sm font-bold text-slate-900 dark:text-slate-100">Sesi & Keluar Akun</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Selesaikan sesi jika Anda menggunakan perangkat bersama atau ponsel.</p>
+      </div>
+    </div>
+
+    <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
+      <form method="POST" action="{{ route('logout') }}" onsubmit="return confirm('Apakah Anda yakin ingin keluar dari akun E-Surat FITK?');">
+        @csrf
+        <button type="submit"
+                class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs sm:text-sm font-bold text-rose-600 dark:text-rose-400 bg-rose-50/80 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 hover:bg-rose-100 dark:hover:bg-rose-900/50 hover:border-rose-300 transition-all active:scale-[0.98] cursor-pointer shadow-xs">
+          <x-icon name="logout" :size="16" />
+          <span>Keluar dari Akun (Logout)</span>
+        </button>
+      </form>
+    </div>
+  </div>
 </div>
 @endsection

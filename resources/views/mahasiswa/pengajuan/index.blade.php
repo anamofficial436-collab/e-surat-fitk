@@ -38,7 +38,7 @@
   </div>
 
   {{-- Tab Filter Status --}}
-  <div class="animate-fade-in-up delay-75 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-2 shadow-xs">
+  <div class="animate-fade-in-up delay-75 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-2 shadow-sm">
     <div class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none text-xs font-semibold">
       <a href="{{ route('mahasiswa.pengajuan.index', ['tab' => 'semua']) }}"
          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition-all duration-150 active:scale-[0.97] whitespace-nowrap {{ ($tab ?? 'semua') === 'semua' ? 'bg-emerald-600 text-white font-bold shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800' }}">
@@ -87,7 +87,7 @@
   </div>
 
   {{-- List Card with Alpine.js Shimmer Loader --}}
-  <div x-data="{ loading: true }" x-init="setTimeout(() => loading = false, 500)" class="animate-fade-in-up delay-150 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+  <div x-data="{ loading: true }" x-init="setTimeout(() => loading = false, 500)" class="animate-fade-in-up delay-150 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
     {{-- Shimmer Loader --}}
     <div x-show="loading" class="p-6 space-y-4">
       <div class="flex items-center justify-between p-4 rounded-xl border border-slate-100 dark:border-slate-800">
@@ -130,7 +130,7 @@
       @else
         <div class="divide-y divide-slate-100 dark:divide-slate-800">
           @foreach ($list as $p)
-            <div class="table-row-hover p-4 md:px-6 md:py-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50/80 dark:hover:bg-slate-800/60 transition-all duration-200">
+            <div class="table-row-hover p-4 md:px-6 md:py-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all duration-200">
               <div class="flex items-center gap-3.5 min-w-0 flex-1">
                 <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 {{ $p->status === 'SELESAI' ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800' : ($p->status === 'PERLU_REVISI' ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700') }}">
                   <x-icon :name="$p->status === 'SELESAI' ? 'check-circle' : ($p->status === 'PERLU_REVISI' ? 'alert' : 'file')" :size="20" />

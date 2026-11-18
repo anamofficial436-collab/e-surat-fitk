@@ -360,6 +360,65 @@ class PengajuanController extends Controller
             }
         }
 
+        // Validasi: Cegah pengajuan ulang tanpa melakukan perubahan apapun
+        $revisiAktif = Revisi::where('pengajuan_id', $pengajuan->id)
+            ->whereNull('resolved_at')
+            ->latest()
+            ->first();
+
+        $tipeRevisi = strtoupper($revisiAktif->tipe_revisi ?? 'SEMUA');
+        $hasNewFiles = $hasFiles && !empty($hasil['valid']);
+
+        $dataChanged = false;
+        foreach ($dataUpdate as $field => $val) {
+            $oldVal = $pengajuan->getRawOriginal($field) ?? $pengajuan->$field;
+            if ($oldVal instanceof \Carbon\Carbon || $oldVal instanceof \DateTimeInterface) {
+                $oldValStr = $oldVal->format('Y-m-d');
+            } else {
+                $oldValStr = (string)$oldVal;
+            }
+            $newValStr = (string)$val;
+            if (trim($oldValStr) !== trim($newValStr)) {
+                $dataChanged = true;
+                break;
+            }
+        }
+
+        // Cek perubahan anggota jika ada
+        if (!$dataChanged && $request->has('anggota') && is_array($request->input('anggota'))) {
+            $oldAnggota = $pengajuan->anggota->map(fn($a) => ['nama' => trim($a->nama), 'nim' => trim($a->nim)])->toArray();
+            $newAnggota = [];
+            foreach ($request->input('anggota') as $item) {
+                $nMhs = trim((string)($item['nama'] ?? ''));
+                $nNim = trim((string)($item['nim'] ?? ''));
+                if ($nMhs !== '' || $nNim !== '') {
+                    $newAnggota[] = ['nama' => $nMhs, 'nim' => $nNim];
+                }
+            }
+            if ($oldAnggota !== $newAnggota) {
+                $dataChanged = true;
+            }
+        }
+
+        if ($tipeRevisi === 'BERKAS') {
+            if (!$hasNewFiles) {
+                return back()->withInput()->with('error', 'Admin meminta revisi Berkas Dokumen. Silakan unggah minimal satu berkas perbaikan sebelum mengirim kembali.');
+            }
+        } elseif ($tipeRevisi === 'DATA') {
+            if (!$dataChanged) {
+                return back()->withInput()->with('error', 'Admin meminta revisi Data Surat. Anda belum melakukan perubahan data apapun. Silakan periksa dan perbaiki data yang diminta sebelum mengirim.');
+            }
+        } else {
+            // Tipe SEMUA (Data & Berkas)
+            $adaBerkasTidakValid = $pengajuan->berkas()->where('status', 'TIDAK_VALID')->exists();
+            if ($adaBerkasTidakValid && !$hasNewFiles) {
+                return back()->withInput()->with('error', 'Admin meminta revisi berkas dokumen (terdapat berkas yang tidak valid). Silakan unggah berkas pengganti yang diminta.');
+            }
+            if (!$hasNewFiles && !$dataChanged) {
+                return back()->withInput()->with('error', 'Anda belum melakukan perbaikan data maupun berkas. Silakan periksa kembali catatan revisi dari admin dan lakukan perbaikan sebelum mengirim.');
+            }
+        }
+
         DB::transaction(function () use ($pengajuan, $hasil, $hasFiles, $uploadService, $dataUpdate, $request) {
             // Update berkas dokumen jika ada yang diunggah ulang
             if ($hasFiles && !empty($hasil['valid'])) {

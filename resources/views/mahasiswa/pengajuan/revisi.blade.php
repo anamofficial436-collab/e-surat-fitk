@@ -188,7 +188,7 @@
                 $status = $ada ? $ada[0]->status : null;
               @endphp
 
-              <div class="slot-card rounded-xl border p-4 transition duration-200 {{ $status === 'TIDAK_VALID' ? 'border-rose-300 bg-rose-50/40 dark:border-rose-900/60 dark:bg-rose-950/20' : ($status === 'VALID' ? 'border-emerald-200 bg-emerald-50/30 dark:border-emerald-900/40 dark:bg-emerald-950/20' : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40') }}" data-nama="{{ $p->nama }}">
+              <div class="slot-card rounded-xl border p-4 transition duration-200 {{ $status === 'TIDAK_VALID' ? 'border-rose-300 bg-rose-50/40 dark:border-rose-900/60 dark:bg-rose-950/20' : ($status === 'VALID' ? 'border-emerald-200 bg-emerald-50/30 dark:border-emerald-900/40 dark:bg-emerald-950/20' : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40') }}" data-nama="{{ $p->nama }}" data-status="{{ $status }}">
                 <div class="flex items-center justify-between gap-3 flex-wrap mb-2">
                   <span class="font-semibold text-sm text-slate-900 dark:text-slate-100 flex items-center gap-2">
                     <x-icon name="file-text" :size="15" class="text-slate-400 dark:text-slate-500" />
@@ -288,16 +288,46 @@ document.getElementById('revisiForm').addEventListener('submit', function (e) {
       }
     }
 
-    // Jika hanya berkas (bukan data), wajib ada minimal 1 file
-    if (!showData && !adaFile) {
-      return tampil('Lengkapi dulu — unggah minimal 1 berkas perbaikan sebelum mengirim ulang.');
     }
   }
 
-  // Jika hanya data, pastikan ada minimal 1 field yang diisi
-  if (showData && !showBerkas) {
-    const inputs = document.querySelectorAll('[name^="keperluan"], [name^="tujuan_surat"], [name^="keterangan"], [name^="judul_skripsi"], [name^="judul_kegiatan"], [name^="mata_kuliah"], [name^="semester"], [name^="pembimbing"]');
-    // Data revision is valid as long as form submits (fields pre-filled)
+  // Cek apakah ada perubahan data teks
+  let dataBerubah = false;
+  if (showData) {
+    const textInputs = form.querySelectorAll('input:not([type="file"]):not([type="hidden"]), textarea, select');
+    for (const inp of textInputs) {
+      if (inp.type === 'select-one') {
+        const defaultSelected = Array.from(inp.options).find(o => o.defaultSelected);
+        if (defaultSelected && inp.value !== defaultSelected.value) {
+          dataBerubah = true;
+          break;
+        }
+      } else if (inp.value !== inp.defaultValue) {
+        dataBerubah = true;
+        break;
+      }
+    }
+  }
+
+  // Jika tipe DATA saja dan tidak ada perubahan data
+  if (showData && !showBerkas && !dataBerubah) {
+    return tampil('Admin meminta revisi Data Surat. Anda belum melakukan perubahan data apapun. Silakan periksa dan perbaiki data yang diminta sebelum mengirim.');
+  }
+
+  // Jika tipe BERKAS saja dan tidak ada berkas diunggah
+  if (!showData && showBerkas && !adaFile) {
+    return tampil('Admin meminta revisi Berkas Dokumen. Silakan unggah minimal 1 berkas perbaikan sebelum mengirim ulang.');
+  }
+
+  // Jika tipe SEMUA (Data & Berkas)
+  if (showData && showBerkas) {
+    const adaBerkasInvalid = document.querySelector('.slot-card[data-status="TIDAK_VALID"]');
+    if (adaBerkasInvalid && !adaFile) {
+      return tampil('Terdapat berkas yang dinyatakan Tidak Valid oleh verifikator. Silakan pilih dan unggah berkas pengganti.');
+    }
+    if (!adaFile && !dataBerubah) {
+      return tampil('Anda belum melakukan perbaikan data maupun berkas. Silakan perbaiki data atau unggah berkas perbaikan sesuai catatan verifikator.');
+    }
   }
 });
 

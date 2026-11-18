@@ -81,7 +81,7 @@
 
   {{-- 2. Card Table Daftar Prodi with Shimmer Effect --}}
   <div x-data="{ loading: true }" x-init="setTimeout(() => loading = false, 400)" 
-       class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden w-full">
+       class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden w-full">
     
     {{-- Shimmer Loader --}}
     <div x-show="loading" class="p-6 space-y-4">
@@ -117,8 +117,8 @@
         </div>
       </div>
 
-      <div class="w-full">
-        <table class="w-full text-left text-xs border-collapse">
+      <div class="w-full overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse min-w-[600px] md:min-w-0">
           <thead class="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[11px] border-b border-slate-200 dark:border-slate-800">
             <tr>
               <th class="py-3.5 px-4 w-12 text-center">No</th>

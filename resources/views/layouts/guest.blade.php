@@ -124,6 +124,12 @@
       min-height: 100vh;
     }
 
+    @media (max-width: 480px) {
+      .guest-content-wrapper {
+        padding: 16px 12px;
+      }
+    }
+
     /* Dark mode overrides for login card elements */
     html.dark .login-card-new {
       background: rgba(15, 23, 42, 0.95) !important;
@@ -155,6 +161,24 @@
 </head>
 <body>
   <div class="guest-bg-pattern"></div>
+  
+  {{-- Tombol Toggle Tema (Mode Terang / Gelap) di Halaman Login --}}
+  <div class="fixed top-3 right-3 sm:top-4 sm:right-4 z-50">
+    <button type="button"
+            onclick="toggleGuestTheme()"
+            class="w-9 h-9 rounded-full flex items-center justify-center text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200 dark:border-slate-800 shadow-xs transition-all active:scale-95"
+            title="Ganti Tema">
+      <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 9H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+      <svg class="w-4 h-4 block dark:hidden text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+    </button>
+  </div>
+  <script>
+    function toggleGuestTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    }
+  </script>
+
   <div class="guest-content-wrapper">
     @yield('content')
   </div>

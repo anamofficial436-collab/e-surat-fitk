@@ -33,13 +33,13 @@
 <div class="space-y-6 animate-fade-in w-full max-w-full pb-8">
 
   {{-- 1. HEADER HALAMAN --}}
-  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200/80 dark:border-slate-800 animate-fade-in-up">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-4 border-b border-slate-200/80 dark:border-slate-800 animate-fade-in-up">
     <div>
-      <div class="flex items-center gap-2.5 flex-wrap">
-        <h1 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-slate-100 tracking-tight font-['Plus_Jakarta_Sans',sans-serif]">
+      <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+        <h1 class="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 dark:text-slate-100 tracking-tight font-['Plus_Jakarta_Sans',sans-serif]">
           Dashboard Administrasi
         </h1>
-        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold tracking-wider shadow-xs" style="{{ $badgeStyle }}">
+        <span class="inline-flex items-center px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-bold tracking-wider shadow-xs" style="{{ $badgeStyle }}">
           {{ $adminRoleBadge }}
         </span>
       </div>
@@ -48,88 +48,92 @@
       </p>
     </div>
     <div class="flex items-center gap-2.5 flex-wrap self-start sm:self-auto">
-      <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold shadow-xs">
+      <div class="inline-flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold shadow-xs">
         <x-icon name="calendar" :size="14" class="text-emerald-600 dark:text-emerald-400" />
         <span>{{ \Carbon\Carbon::now()->translatedFormat('l, d F Y') }}</span>
       </div>
     </div>
   </div>
 
-  {{-- 2. 4 KPI CARDS --}}
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+  {{-- 2. 4 KPI CARDS (RESPONSIF 2 KOLOM DI MOBILE) --}}
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
     {{-- Total Pengajuan --}}
     <a href="{{ route('admin.pengajuan.index') }}"
-       class="group relative overflow-hidden rounded-2xl bg-white dark:bg-slate-900 p-5 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md hover:border-blue-300 dark:hover:border-blue-700 hover:-translate-y-0.5 transition-all duration-200 block">
-      <div class="flex items-center justify-between">
-        <div>
-          <p class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Total Pengajuan</p>
-          <h3 class="text-3xl font-black text-slate-900 dark:text-slate-100 mt-1 tracking-tight font-mono">{{ $stats['total'] }}</h3>
-          <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">Akumulasi permohonan</p>
+       class="group relative overflow-hidden rounded-2xl bg-white dark:bg-slate-900 p-3.5 sm:p-5 border border-slate-200 dark:border-slate-800 border-t-4 border-t-blue-500 shadow-sm hover:shadow-lg hover:border-blue-400 dark:hover:border-blue-600 hover:-translate-y-0.5 transition-all duration-200 block">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <p class="text-[10.5px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">Total Pengajuan</p>
+          <h3 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-slate-100 mt-0.5 sm:mt-1 tracking-tight font-mono">{{ $stats['total'] }}</h3>
+          <p class="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 sm:mt-1 truncate">Akumulasi permohonan</p>
         </div>
-        <div class="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-100 dark:border-blue-900/60 group-hover:scale-110 transition-transform duration-200 shadow-xs">
-          <x-icon name="file" :size="22" />
+        <div class="w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-200/80 dark:border-blue-800 group-hover:scale-110 transition-transform duration-200 shadow-xs shrink-0">
+          <x-icon name="file" :size="18" class="sm:hidden" />
+          <x-icon name="file" :size="22" class="hidden sm:block" />
         </div>
       </div>
-      <div class="mt-4 h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+      <div class="mt-3 sm:mt-4 h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
         <div class="h-full bg-blue-500 rounded-full" style="width: {{ min(100, max(10, $stats['total'] * 4)) }}%"></div>
       </div>
     </a>
 
     {{-- Pengajuan Masuk --}}
     <a href="{{ route('admin.pengajuan.index', ['status' => 'DIAJUKAN_DIPROSES']) }}"
-       class="group relative overflow-hidden rounded-2xl bg-white dark:bg-slate-900 p-5 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md hover:border-indigo-300 dark:hover:border-indigo-700 hover:-translate-y-0.5 transition-all duration-200 block">
-      <div class="flex items-center justify-between">
-        <div>
+       class="group relative overflow-hidden rounded-2xl bg-white dark:bg-slate-900 p-3.5 sm:p-5 border border-slate-200 dark:border-slate-800 border-t-4 border-t-indigo-500 shadow-sm hover:shadow-lg hover:border-indigo-400 dark:hover:border-indigo-600 hover:-translate-y-0.5 transition-all duration-200 block">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
           <div class="flex items-center gap-1.5">
-            <p class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Pengajuan Masuk</p>
+            <p class="text-[10.5px] sm:text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 truncate">Pengajuan Masuk</p>
             @if ($perluTindakan > 0)
-              <span class="w-2 h-2 rounded-full bg-indigo-500 animate-ping"></span>
+              <span class="w-2 h-2 rounded-full bg-indigo-500 animate-ping shrink-0"></span>
             @endif
           </div>
-          <h3 class="text-3xl font-black text-indigo-600 dark:text-indigo-400 mt-1 tracking-tight font-mono">{{ $perluTindakan }}</h3>
-          <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">{{ $stats['baru'] }} baru &bull; {{ $stats['verifikasi'] }} verifikasi</p>
+          <h3 class="text-2xl sm:text-3xl font-black text-indigo-600 dark:text-indigo-400 mt-0.5 sm:mt-1 tracking-tight font-mono">{{ $perluTindakan }}</h3>
+          <p class="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 sm:mt-1 truncate">{{ $stats['baru'] }} baru &bull; {{ $stats['verifikasi'] }} verifikasi</p>
         </div>
-        <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-100 dark:border-indigo-900/60 group-hover:scale-110 transition-transform duration-200 shadow-xs">
-          <x-icon name="inbox" :size="22" />
+        <div class="w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-200/80 dark:border-indigo-800 group-hover:scale-110 transition-transform duration-200 shadow-xs shrink-0">
+          <x-icon name="inbox" :size="18" class="sm:hidden" />
+          <x-icon name="inbox" :size="22" class="hidden sm:block" />
         </div>
       </div>
-      <div class="mt-4 h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+      <div class="mt-3 sm:mt-4 h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
         <div class="h-full bg-indigo-500 rounded-full" style="width: {{ min(100, max(10, $perluTindakan * 15)) }}%"></div>
       </div>
     </a>
 
     {{-- Perlu Revisi --}}
     <a href="{{ route('admin.pengajuan.index', ['status' => 'PERLU_REVISI']) }}"
-       class="group relative overflow-hidden rounded-2xl bg-white dark:bg-slate-900 p-5 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md hover:border-amber-300 dark:hover:border-amber-700 hover:-translate-y-0.5 transition-all duration-200 block">
-      <div class="flex items-center justify-between">
-        <div>
-          <p class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Perlu Revisi</p>
-          <h3 class="text-3xl font-black text-amber-600 dark:text-amber-400 mt-1 tracking-tight font-mono">{{ $stats['revisi'] }}</h3>
-          <p class="text-xs text-amber-600/80 dark:text-amber-500 mt-1">Data / berkas bermasalah</p>
+       class="group relative overflow-hidden rounded-2xl bg-white dark:bg-slate-900 p-3.5 sm:p-5 border border-slate-200 dark:border-slate-800 border-t-4 border-t-amber-500 shadow-sm hover:shadow-lg hover:border-amber-400 dark:hover:border-amber-600 hover:-translate-y-0.5 transition-all duration-200 block">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <p class="text-[10.5px] sm:text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 truncate">Perlu Revisi</p>
+          <h3 class="text-2xl sm:text-3xl font-black text-amber-600 dark:text-amber-400 mt-0.5 sm:mt-1 tracking-tight font-mono">{{ $stats['revisi'] }}</h3>
+          <p class="text-[10px] sm:text-xs text-amber-600/90 dark:text-amber-500 mt-0.5 sm:mt-1 truncate">Data/berkas perbaikan</p>
         </div>
-        <div class="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center border border-amber-200 dark:border-amber-800 group-hover:scale-110 transition-transform duration-200 shadow-xs">
-          <x-icon name="alert" :size="22" />
+        <div class="w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center border border-amber-200/80 dark:border-amber-800 group-hover:scale-110 transition-transform duration-200 shadow-xs shrink-0">
+          <x-icon name="alert" :size="18" class="sm:hidden" />
+          <x-icon name="alert" :size="22" class="hidden sm:block" />
         </div>
       </div>
-      <div class="mt-4 h-1.5 w-full bg-amber-100 dark:bg-slate-800 rounded-full overflow-hidden">
+      <div class="mt-3 sm:mt-4 h-1.5 w-full bg-amber-100 dark:bg-slate-800 rounded-full overflow-hidden">
         <div class="h-full bg-amber-500 rounded-full" style="width: {{ min(100, max(10, $stats['revisi'] * 20)) }}%"></div>
       </div>
     </a>
 
     {{-- Surat Diterbitkan --}}
     <a href="{{ route('admin.surat.index') }}"
-       class="group relative overflow-hidden rounded-2xl bg-white dark:bg-slate-900 p-5 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md hover:border-emerald-300 dark:hover:border-emerald-700 hover:-translate-y-0.5 transition-all duration-200 block">
-      <div class="flex items-center justify-between">
-        <div>
-          <p class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Surat Diterbitkan</p>
-          <h3 class="text-3xl font-black text-emerald-600 dark:text-emerald-400 mt-1 tracking-tight font-mono">{{ $stats['selesai'] }}</h3>
-          <p class="text-xs text-emerald-600/80 dark:text-emerald-500 mt-1">Sah &amp; bernomor resmi</p>
+       class="group relative overflow-hidden rounded-2xl bg-white dark:bg-slate-900 p-3.5 sm:p-5 border border-slate-200 dark:border-slate-800 border-t-4 border-t-emerald-500 shadow-sm hover:shadow-lg hover:border-emerald-400 dark:hover:border-emerald-600 hover:-translate-y-0.5 transition-all duration-200 block">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <p class="text-[10.5px] sm:text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 truncate">Surat Diterbitkan</p>
+          <h3 class="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400 mt-0.5 sm:mt-1 tracking-tight font-mono">{{ $stats['selesai'] }}</h3>
+          <p class="text-[10px] sm:text-xs text-emerald-600/90 dark:text-emerald-500 mt-0.5 sm:mt-1 truncate">Sah &amp; bernomor resmi</p>
         </div>
-        <div class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-200 dark:border-emerald-800 group-hover:scale-110 transition-transform duration-200 shadow-xs">
-          <x-icon name="check-circle" :size="22" />
+        <div class="w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-200/80 dark:border-emerald-800 group-hover:scale-110 transition-transform duration-200 shadow-xs shrink-0">
+          <x-icon name="check-circle" :size="18" class="sm:hidden" />
+          <x-icon name="check-circle" :size="22" class="hidden sm:block" />
         </div>
       </div>
-      <div class="mt-4 h-1.5 w-full bg-emerald-100 dark:bg-slate-800 rounded-full overflow-hidden">
+      <div class="mt-3 sm:mt-4 h-1.5 w-full bg-emerald-100 dark:bg-slate-800 rounded-full overflow-hidden">
         <div class="h-full bg-emerald-600 rounded-full" style="width: {{ min(100, max(10, $stats['selesai'] * 10)) }}%"></div>
       </div>
     </a>
@@ -352,7 +356,7 @@
                 <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
                   <span class="text-xs text-slate-500 dark:text-slate-400 font-mono">{{ $mhsNim }}</span>
                   <span class="text-slate-300">&bull;</span>
-                  <span class="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
+                  <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">
                     {{ $cleanProdi }}
                   </span>
                 </div>
@@ -363,7 +367,7 @@
               </div>
               <div class="pt-1">
                 <a href="{{ route('admin.pengajuan.show', $p->id) }}"
-                   class="inline-flex items-center justify-center gap-1.5 w-full py-2 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 transition active:scale-[0.97]">
+                   class="inline-flex items-center justify-center gap-1.5 w-full py-2 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 transition active:scale-[0.97]">
                   <span>Lihat Detail &amp; Verifikasi</span>
                   <x-icon name="arrow-right" :size="12" />
                 </a>

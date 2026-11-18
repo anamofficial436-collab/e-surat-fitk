@@ -68,7 +68,7 @@
     }
     body {
       font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
-      background-color: #f8fafc;
+      background-color: #eef2f6;
       color: #0f172a;
       -webkit-font-smoothing: antialiased;
       transition: background-color 0.2s ease, color 0.2s ease;
@@ -185,11 +185,24 @@
     }
     .dashboard-card-hover:hover {
       transform: translateY(-3px);
-      box-shadow: 0 10px 25px -5px rgba(5, 150, 105, 0.12), 0 8px 10px -6px rgba(5, 150, 105, 0.08);
+      box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.14), 0 8px 10px -6px rgba(16, 185, 129, 0.08);
+      border-color: #a7f3d0 !important;
     }
-    .table-row-hover { transition: background-color 0.15s ease; }
-    .table-row-hover:hover { background-color: rgba(236, 253, 245, 0.65); }
-    html.dark .table-row-hover:hover { background-color: rgba(6, 78, 59, 0.25); }
+    html.dark .dashboard-card-hover:hover {
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+      border-color: #065f46 !important;
+    }
+    .table-row-hover {
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .table-row-hover:hover {
+      background-color: #ecfdf5 !important;
+      box-shadow: inset 4px 0 0 0 #059669;
+    }
+    html.dark .table-row-hover:hover {
+      background-color: #1e293b !important;
+      box-shadow: inset 4px 0 0 0 #10b981;
+    }
 
     /* Print styles */
     @media print {
@@ -219,7 +232,7 @@
           localStorage.setItem('admin_sidebar_collapsed', this.sidebarCollapsed);
         }
       }"
-      class="min-h-screen flex flex-col font-sans selection:bg-emerald-500 selection:text-white">
+      class="min-h-screen flex flex-col font-sans selection:bg-emerald-500 selection:text-white bg-[#eef2f6] dark:bg-[#020617]">
 
 @php
   $user      = auth()->user();
@@ -437,14 +450,14 @@
     </aside>
 
     {{-- 2. MAIN WORKSPACE AREA --}}
-    <div class="flex-1 flex flex-col min-w-0 transition-all duration-300 ease-in-out w-full max-w-full overflow-x-hidden"
+    <div class="flex-1 flex flex-col min-w-0 transition-all duration-300 ease-in-out w-full max-w-full overflow-x-hidden bg-[#eef2f6] dark:bg-[#020617]"
          :class="{
            'lg:pl-64': !sidebarCollapsed,
            'lg:pl-20': sidebarCollapsed
          }">
 
       {{-- Top Header Minimalis --}}
-      <header class="sticky top-0 z-30 h-16 glass-header border-b border-slate-200/80 dark:border-slate-800 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+      <header class="sticky top-0 z-30 h-14 sm:h-16 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b-2 border-slate-200 dark:border-slate-800 px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-4 shadow-xs">
         
         <div class="flex items-center gap-3">
           <button @click="mobileSidebarOpen = true" class="lg:hidden text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">
@@ -515,7 +528,7 @@
       </header>
 
       {{-- Konten Utama Admin --}}
-      <main class="flex-1 w-full max-w-full px-4 sm:px-6 lg:px-8 py-6 overflow-x-hidden">
+      <main class="flex-1 w-full max-w-full px-3 sm:px-6 lg:px-8 py-4 sm:py-6 overflow-x-hidden">
         @if (session('success'))
           <div class="mb-5 rounded-2xl p-4 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs font-semibold flex items-center gap-2.5 shadow-xs">
             <x-icon name="check-circle" :size="17" class="text-emerald-600 shrink-0" />
@@ -543,7 +556,7 @@
 
   {{-- 1. DESKTOP / TABLET: FLOATING PILL NAVBAR MELAYANG --}}
   <header class="hidden md:block fixed top-4 inset-x-0 z-50 px-4 sm:px-6 pointer-events-none">
-    <div class="max-w-5xl mx-auto glass-pill rounded-full border border-slate-200/90 dark:border-slate-800 shadow-xl shadow-slate-900/5 px-4 sm:px-5 py-2.5 flex items-center justify-between gap-4 pointer-events-auto">
+    <div class="max-w-5xl mx-auto bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-full border border-slate-200 dark:border-slate-800 shadow-lg shadow-slate-900/5 px-4 sm:px-5 py-2 flex items-center justify-between gap-4 pointer-events-auto">
       
       {{-- Brand Logo & Nama E-Surat FITK: WARNA TEGAS & GELAP (TIDAK PUTIH DI LATAR PUTIH) --}}
       <a href="{{ route('mahasiswa.dashboard') }}" class="flex items-center gap-2.5 group shrink-0">
@@ -561,27 +574,27 @@
       </a>
 
       {{-- Nav Links Capsule --}}
-      <nav class="flex items-center gap-1 bg-slate-100/80 dark:bg-slate-800/60 p-1 rounded-full border border-slate-200/70 dark:border-slate-700/60 text-xs font-semibold">
+      <nav class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-full border border-slate-200/90 dark:border-slate-700/80 text-xs font-semibold">
         <a href="{{ route('mahasiswa.dashboard') }}"
-           class="px-3.5 py-1.5 rounded-full flex items-center gap-1.5 transition-all {{ request()->routeIs('mahasiswa.dashboard') ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 shadow-sm font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white' }}">
+           class="px-3.5 py-1.5 rounded-full flex items-center gap-1.5 transition-all duration-200 {{ request()->routeIs('mahasiswa.dashboard') ? 'bg-emerald-600 text-white shadow-xs font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 hover:bg-white dark:hover:bg-slate-700 hover:shadow-xs' }}">
           <x-icon name="dashboard" :size="15" />
           <span>Beranda</span>
         </a>
 
         <a href="{{ route('mahasiswa.pengajuan.create') }}"
-           class="px-3.5 py-1.5 rounded-full flex items-center gap-1.5 transition-all {{ request()->routeIs('mahasiswa.pengajuan.create') ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-sm font-bold shadow-emerald-600/30' : 'text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400' }}">
+           class="px-3.5 py-1.5 rounded-full flex items-center gap-1.5 transition-all duration-200 {{ request()->routeIs('mahasiswa.pengajuan.create') ? 'bg-emerald-600 text-white shadow-xs font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 hover:bg-white dark:hover:bg-slate-700 hover:shadow-xs' }}">
           <x-icon name="plus" :size="15" />
           <span>Ajukan Surat</span>
         </a>
 
         <a href="{{ route('mahasiswa.pengajuan.index') }}"
-           class="px-3.5 py-1.5 rounded-full flex items-center gap-1.5 transition-all {{ request()->routeIs('mahasiswa.pengajuan.index') || request()->routeIs('mahasiswa.pengajuan.show') ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 shadow-sm font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white' }}">
+           class="px-3.5 py-1.5 rounded-full flex items-center gap-1.5 transition-all duration-200 {{ request()->routeIs('mahasiswa.pengajuan.index') || request()->routeIs('mahasiswa.pengajuan.show') ? 'bg-emerald-600 text-white shadow-xs font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 hover:bg-white dark:hover:bg-slate-700 hover:shadow-xs' }}">
           <x-icon name="file" :size="15" />
           <span>Pengajuan Saya</span>
         </a>
 
         <a href="{{ route('mahasiswa.panduan') }}"
-           class="px-3 py-1.5 rounded-full flex items-center gap-1.5 transition-all {{ request()->routeIs('mahasiswa.panduan') ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 shadow-sm font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white' }}">
+           class="px-3 py-1.5 rounded-full flex items-center gap-1.5 transition-all duration-200 {{ request()->routeIs('mahasiswa.panduan') ? 'bg-emerald-600 text-white shadow-xs font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 hover:bg-white dark:hover:bg-slate-700 hover:shadow-xs' }}">
           <x-icon name="external-link" :size="14" />
           <span>Panduan</span>
         </a>
@@ -591,7 +604,7 @@
       <div class="flex items-center gap-2">
         <button type="button"
                 @click="toggleDark()"
-                class="w-8 h-8 rounded-full flex items-center justify-center text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60 hover:scale-105 transition-all shadow-xs"
+                class="w-8 h-8 rounded-full flex items-center justify-center text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 transition-all shadow-xs"
                 title="Ganti Tema">
           <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 9H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
@@ -604,13 +617,13 @@
         {{-- Dropdown Profile Mahasiswa --}}
         <div class="relative" x-data="{ open: false }" @click.outside="open = false">
           <button @click="open = !open"
-                  class="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-full bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/70 hover:border-emerald-300 dark:hover:border-emerald-700 transition-all text-left">
+                  class="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 transition-all text-left">
             <div class="w-7 h-7 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shrink-0 uppercase shadow-xs">
               {{ substr($namaMhs, 0, 1) }}
             </div>
             <div class="max-w-[120px] truncate leading-tight hidden lg:block">
               <span class="text-xs font-bold text-slate-800 dark:text-slate-200 block truncate">{{ $namaMhs }}</span>
-              <span class="text-[10px] text-slate-400 block font-mono">{{ $nimMhs }}</span>
+              <span class="text-[10px] text-slate-500 dark:text-slate-400 block font-mono font-medium">{{ $nimMhs }}</span>
             </div>
             <svg class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200" :class="{ 'rotate-180': open }" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
@@ -643,14 +656,13 @@
   </header>
 
   {{-- 2. MOBILE TOP HEADER (JELAS, TEGAS & RAPI) --}}
-  <header class="md:hidden fixed top-0 inset-x-0 h-14 glass-pill border-b border-slate-200/80 dark:border-slate-800 z-40 px-4 flex items-center justify-between">
-    <a href="{{ route('mahasiswa.dashboard') }}" class="flex items-center gap-2">
+  <header class="md:hidden fixed top-0 inset-x-0 h-14 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 z-40 px-4 flex items-center justify-between shadow-xs">
+    <a href="{{ route('mahasiswa.dashboard') }}" class="flex items-center gap-2.5">
       <img src="{{ $logoUrl }}" alt="Logo" class="w-7 h-7 object-contain">
       <div>
-        {{-- Tulisan E-Surat FITK di Ponsel: TEGAS & GELAP (HITAM/EMERALD) --}}
         <div class="flex items-center gap-1 leading-none">
           <span class="text-sm font-black text-slate-900 dark:text-white">E-Surat</span>
-          <span class="text-sm font-black text-emerald-700 dark:text-emerald-400">FITK</span>
+          <span class="text-sm font-black text-emerald-600 dark:text-emerald-400">FITK</span>
         </div>
         <span class="text-[9.5px] text-slate-500 dark:text-slate-400 font-bold block mt-0.5">Portal Mahasiswa</span>
       </div>
@@ -659,19 +671,60 @@
     <div class="flex items-center gap-2">
       <button type="button"
               @click="toggleDark()"
-              class="w-8 h-8 rounded-full flex items-center justify-center text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 shadow-xs">
+              class="w-8 h-8 rounded-full flex items-center justify-center text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xs"
+              title="Ganti Tema">
         <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 9H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
         <svg class="w-4 h-4 block dark:hidden text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
       </button>
 
-      <a href="{{ route('mahasiswa.profil') }}" class="w-8 h-8 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center uppercase shadow-xs">
-        {{ substr($namaMhs, 0, 1) }}
-      </a>
+      {{-- Dropdown Profile Mahasiswa (Mobile - Persis Versi Web Sesuai Gambar) --}}
+      <div class="relative" x-data="{ open: false }" @click.outside="open = false">
+        <button @click="open = !open"
+                class="flex items-center gap-1.5 pl-1.5 pr-2 py-1 rounded-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 transition-all text-left">
+          <div class="w-7 h-7 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shrink-0 uppercase shadow-xs">
+            {{ substr($namaMhs, 0, 1) }}
+          </div>
+          <div class="max-w-[75px] sm:max-w-[120px] truncate leading-tight">
+            <span class="text-[11px] sm:text-xs font-bold text-slate-800 dark:text-slate-200 block truncate">{{ $namaMhs }}</span>
+            <span class="text-[9.5px] sm:text-[10px] text-slate-500 dark:text-slate-400 block font-mono font-medium truncate">{{ $nimMhs }}</span>
+          </div>
+          <svg class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200 shrink-0" :class="{ 'rotate-180': open }" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <div x-show="open" x-cloak
+             x-transition:enter="transition ease-out duration-150"
+             x-transition:enter-start="opacity-0 scale-95"
+             x-transition:enter-end="opacity-100 scale-100"
+             x-transition:leave="transition ease-in duration-100"
+             x-transition:leave-start="opacity-100 scale-100"
+             x-transition:leave-end="opacity-0 scale-95"
+             class="absolute right-0 mt-2 w-56 bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200/80 dark:border-slate-800 py-1.5 z-50 text-xs">
+          <div class="px-4 py-2.5 border-b border-slate-100 dark:border-slate-800">
+            <p class="font-bold text-slate-900 dark:text-white truncate text-xs">{{ $namaMhs }}</p>
+            <p class="text-[11px] text-slate-400 font-mono mt-0.5">NIM: {{ $nimMhs }}</p>
+            <p class="text-[10.5px] text-emerald-600 dark:text-emerald-400 mt-0.5 truncate">{{ $prodiMhs }}</p>
+          </div>
+          <a href="{{ route('mahasiswa.profil') }}" @click="open = false" class="flex items-center gap-2.5 px-4 py-2.5 text-slate-700 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-slate-800/70 hover:text-emerald-700 dark:hover:text-emerald-400">
+            <x-icon name="user" :size="15" />
+            <span>Profil &amp; Biodata Mahasiswa</span>
+          </a>
+          <div class="border-t border-slate-100 dark:border-slate-800 my-1"></div>
+          <form method="POST" action="{{ route('logout') }}">
+            @csrf
+            <button type="submit" class="w-full flex items-center gap-2.5 px-4 py-2.5 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-left font-semibold">
+              <x-icon name="logout" :size="15" />
+              <span>Keluar dari Akun</span>
+            </button>
+          </form>
+        </div>
+      </div>
     </div>
   </header>
 
   {{-- 3. AREA KONTEN MAHASISWA (RESPONSIF PADDING) --}}
-  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-16 md:pt-28 pb-24 md:pb-12">
+  <main class="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 pt-20 md:pt-28 pb-24 md:pb-12">
     @if (session('success'))
       <div class="mb-5 rounded-2xl p-4 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs font-semibold flex items-center gap-2.5 shadow-xs">
         <x-icon name="check-circle" :size="17" class="text-emerald-600 shrink-0" />
@@ -690,13 +743,13 @@
   </main>
 
   {{-- 4. MOBILE BOTTOM TAB BAR (NATIVE APP FEEL) --}}
-  <nav class="md:hidden fixed bottom-0 inset-x-0 z-50 glass-bottom-bar border-t border-slate-200/90 dark:border-slate-800 shadow-[0_-8px_25px_rgba(0,0,0,0.08)] px-2 py-1.5">
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-50 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] px-2 py-1.5">
     <div class="grid grid-cols-4 items-center relative">
       {{-- Tab 1: Beranda --}}
       <a href="{{ route('mahasiswa.dashboard') }}"
-         class="flex flex-col items-center justify-center py-1 rounded-xl transition-all {{ request()->routeIs('mahasiswa.dashboard') ? 'text-emerald-700 dark:text-emerald-400 font-bold' : 'text-slate-400 dark:text-slate-500 hover:text-slate-700' }}">
+         class="flex flex-col items-center justify-center py-1 rounded-xl transition-all {{ request()->routeIs('mahasiswa.dashboard') ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800' }}">
         <x-icon name="dashboard" :size="20" />
-        <span class="text-[10px] mt-1">Beranda</span>
+        <span class="text-[10px] mt-1 font-semibold">Beranda</span>
       </a>
 
       {{-- Tab 2: Ajukan Surat (Elevated Floating Action Button) --}}
@@ -705,22 +758,22 @@
           <div class="w-12 h-12 rounded-full bg-gradient-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center shadow-lg shadow-emerald-600/40 border-4 border-slate-50 dark:border-slate-950 group-active:scale-95 transition-transform duration-200">
             <x-icon name="plus" :size="24" class="stroke-[2.5]" />
           </div>
-          <span class="text-[10px] mt-7 font-bold text-emerald-700 dark:text-emerald-400">Ajukan</span>
+          <span class="text-[10px] mt-7 font-bold text-emerald-600 dark:text-emerald-400">Ajukan</span>
         </a>
       </div>
 
       {{-- Tab 3: Pengajuan Saya --}}
       <a href="{{ route('mahasiswa.pengajuan.index') }}"
-         class="flex flex-col items-center justify-center py-1 rounded-xl transition-all {{ request()->routeIs('mahasiswa.pengajuan.index') || request()->routeIs('mahasiswa.pengajuan.show') ? 'text-emerald-700 dark:text-emerald-400 font-bold' : 'text-slate-400 dark:text-slate-500 hover:text-slate-700' }}">
+         class="flex flex-col items-center justify-center py-1 rounded-xl transition-all {{ request()->routeIs('mahasiswa.pengajuan.index') || request()->routeIs('mahasiswa.pengajuan.show') ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800' }}">
         <x-icon name="file" :size="20" />
-        <span class="text-[10px] mt-1">Pengajuan</span>
+        <span class="text-[10px] mt-1 font-semibold">Pengajuan</span>
       </a>
 
       {{-- Tab 4: Profil Mahasiswa --}}
       <a href="{{ route('mahasiswa.profil') }}"
-         class="flex flex-col items-center justify-center py-1 rounded-xl transition-all {{ request()->routeIs('mahasiswa.profil') ? 'text-emerald-700 dark:text-emerald-400 font-bold' : 'text-slate-400 dark:text-slate-500 hover:text-slate-700' }}">
+         class="flex flex-col items-center justify-center py-1 rounded-xl transition-all {{ request()->routeIs('mahasiswa.profil') ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800' }}">
         <x-icon name="user" :size="20" />
-        <span class="text-[10px] mt-1">Profil</span>
+        <span class="text-[10px] mt-1 font-semibold">Profil</span>
       </a>
     </div>
   </nav>
