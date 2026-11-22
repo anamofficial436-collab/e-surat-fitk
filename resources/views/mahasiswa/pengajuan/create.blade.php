@@ -221,14 +221,27 @@
         <div id="groupAnggota" style="display:none; margin-top:16px; padding-top:16px; border-top:1px solid #e2e8f0;">
           <label style="font-size:14px; font-weight:700; display:block; margin-bottom:6px;">Daftar Anggota Kelompok</label>
           <p class="text-muted" style="font-size:12.5px; margin:0 0 10px;">Pemohon utama otomatis tercantum sebagai ketua kelompok. Masukkan nama dan NIM anggota lainnya:</p>
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px 14px; margin-bottom:10px;">
-            <div style="display:flex; align-items:center; gap:10px;">
-              <span class="badge" style="background:#0F172A; color:#fff; font-size:11px; font-weight:700;">No. 1</span>
-              <span style="font-weight:600; font-size:13.5px; color:#0f172a;">{{ $mahasiswa->nama }}</span>
-              <span class="text-muted" style="font-size:12.5px;">(NIM: {{ $mahasiswa->nim }})</span>
+
+          {{-- Card Ketua Pemohon (responsif mobile) --}}
+          <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:12px 14px; margin-bottom:10px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span class="badge" style="background:#0F172A; color:#fff; font-size:11px; font-weight:700; flex-shrink:0;">No. 1</span>
+                <span class="badge" style="background:#eff6ff; color:#1e40af; border:1px solid #dbeafe; font-size:11px; flex-shrink:0;">Ketua Pemohon</span>
+              </div>
             </div>
-            <span class="badge" style="background:#eff6ff; color:#1e40af; border:1px solid #dbeafe; font-size:11px;">Ketua Pemohon</span>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <div>
+                <div style="font-size:11px; color:#64748b; margin-bottom:2px;">Nama</div>
+                <div style="font-weight:600; font-size:13px; color:#0f172a; word-break:break-word;">{{ $mahasiswa->nama }}</div>
+              </div>
+              <div>
+                <div style="font-size:11px; color:#64748b; margin-bottom:2px;">NIM</div>
+                <div style="font-weight:600; font-size:13px; color:#0f172a;">{{ $mahasiswa->nim }}</div>
+              </div>
+            </div>
           </div>
+
           <div id="anggotaRows"></div>
           <button type="button" class="btn btn-outline btn-sm" id="btnTambahAnggota" style="margin-top:8px;">
             <x-icon name="plus" :size="13" /> Tambah Anggota Kelompok
@@ -762,7 +775,7 @@ function renumberAnggota() {
   document.querySelectorAll('#anggotaRows > div').forEach((baris, i) => {
     const idx = i + 2;
     const badge = baris.querySelector('.no-badge');
-    if (badge) badge.textContent = 'No. ' + idx;
+    if (badge) badge.textContent = 'Anggota #' + idx;
     const inNama = baris.querySelector('input[name="anggota_nama[]"]');
     if (inNama) inNama.placeholder = 'Nama anggota ' + idx;
     const inNim = baris.querySelector('input[name="anggota_nim[]"]');
@@ -772,26 +785,57 @@ function renumberAnggota() {
 
 function tambahAnggota() {
   const idx = $('anggotaRows').children.length + 2;
-  const baris = el('div', { class: 'grid-2', style: 'margin-bottom:8px; align-items:center;' }, [
-    el('div', { style: 'display:flex; align-items:center; gap:8px;' }, [
-      el('span', { class: 'badge no-badge', style: 'background:#f1f5f9; color:#475569; font-size:11px; padding:3px 8px; font-weight:600; flex-shrink:0;', text: 'No. ' + idx }),
-      el('input', { type: 'text', name: 'anggota_nama[]', placeholder: 'Nama anggota ' + idx, style: 'flex:1;' }),
-    ]),
-    el('div', { style: 'display:flex; gap:6px;' }, [
-      el('input', { type: 'text', name: 'anggota_nim[]', placeholder: 'NIM anggota ' + idx, style: 'flex:1;' }),
-      el('button', { type: 'button', class: 'btn btn-outline btn-sm', text: 'Hapus' }),
-    ]),
+
+  /* ── Tombol Hapus ── */
+  const btnHapus = el('button', {
+    type: 'button',
+    class: 'btn btn-outline btn-sm',
+    style: 'color:#dc2626; border-color:#fca5a5; padding:0 10px; height:30px; font-size:12px; flex-shrink:0;',
+    text: 'Hapus',
+  });
+
+  /* ── Header card: badge + tombol hapus ── */
+  const header = el('div', {
+    style: 'display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;',
+  }, [
+    el('span', {
+      class: 'badge no-badge',
+      style: 'background:#f1f5f9; color:#475569; font-size:11px; padding:3px 10px; font-weight:700; flex-shrink:0; border:1px solid #e2e8f0;',
+      text: 'Anggota #' + idx,
+    }),
+    btnHapus,
   ]);
-  baris.querySelector('button').addEventListener('click', () => { baris.remove(); renumberAnggota(); });
+
+  /* ── Input Nama ── */
+  const labelNama = el('label', { style: 'font-size:11.5px; font-weight:600; color:#475569; display:block; margin-bottom:4px;', text: 'Nama Anggota' });
+  const inputNama = el('input', { type: 'text', name: 'anggota_nama[]', placeholder: 'Nama anggota ' + idx, style: 'width:100%; box-sizing:border-box;' });
+  const colNama = el('div', {}, [labelNama, inputNama]);
+
+  /* ── Input NIM ── */
+  const labelNim = el('label', { style: 'font-size:11.5px; font-weight:600; color:#475569; display:block; margin-bottom:4px;', text: 'NIM Anggota' });
+  const inputNim = el('input', { type: 'text', name: 'anggota_nim[]', placeholder: 'NIM anggota ' + idx, style: 'width:100%; box-sizing:border-box;' });
+  const colNim = el('div', {}, [labelNim, inputNim]);
+
+  /* ── Grid input (1 kolom mobile, 2 kolom ≥sm) ── */
+  const gridInput = el('div', { class: 'grid-2' }, [colNama, colNim]);
+
+  /* ── Card wrapper ── */
+  const baris = el('div', {
+    style: 'background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px 14px; margin-bottom:10px;',
+  }, [header, gridInput]);
+
+  btnHapus.addEventListener('click', () => { baris.remove(); renumberAnggota(); });
   $('anggotaRows').appendChild(baris);
 }
 
 function daftarAnggota() {
   const hasil = [];
-  document.querySelectorAll('#anggotaRows > div').forEach((row) => {
+  document.querySelectorAll('#anggotaRows input[name="anggota_nama[]"]').forEach((inpNama) => {
+    const card = inpNama.closest('div[style*="border-radius"]') || inpNama.closest('div');
+    const inpNim = card ? card.querySelector('input[name="anggota_nim[]"]') : null;
     hasil.push({
-      nama: row.querySelector('input[name="anggota_nama[]"]').value.trim(),
-      nim: row.querySelector('input[name="anggota_nim[]"]').value.trim(),
+      nama: inpNama.value.trim(),
+      nim: inpNim ? inpNim.value.trim() : '',
     });
   });
   return hasil;

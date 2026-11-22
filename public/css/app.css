@@ -1,5 +1,5 @@
-/* ============================================================
-   E-Surat FITK — public/css/app.css
+﻿/* ============================================================
+   E-Surat FITK â€” public/css/app.css
    Design Tokens: Slate Navy #0F172A | Deep Emerald Green #065F46
    Struktur komponen diambil dari referensi_laravel9/public/css/app.css
    Warna primer diganti ke token E-Surat FITK.
@@ -64,7 +64,7 @@ a { color: inherit; text-decoration: none; }
 .icon { display: inline-block; vertical-align: -4px; flex-shrink: 0; }
 
 /* ============================================================
-   App Shell — Sidebar + Main
+   App Shell â€” Sidebar + Main
    ============================================================ */
 .app-shell { display: flex; min-height: 100vh; }
 
@@ -622,7 +622,7 @@ textarea.uc, input.uc { text-transform: uppercase; }
 
 
 /* ============================================================
-   Navbar Enhanced — Breadcrumb & Role Pill
+   Navbar Enhanced â€” Breadcrumb & Role Pill
    ============================================================ */
 .navbar-role-pill {
   display: inline-flex; align-items: center; gap: 5px;
@@ -696,7 +696,7 @@ textarea.uc, input.uc { text-transform: uppercase; }
 }
 
 /* ============================================================
-   Navbar Enhanced v2 — Gradient & Polish
+   Navbar Enhanced v2 â€” Gradient & Polish
    ============================================================ */
 .navbar {
   background: linear-gradient(to right, #ffffff 60%, #F0FDF4);
@@ -724,7 +724,7 @@ textarea.uc, input.uc { text-transform: uppercase; }
 .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 4px; }
 
 /* ============================================================
-   Step Wizard — Form Pengajuan
+   Step Wizard â€” Form Pengajuan
    ============================================================ */
 .wizard-nav {
   display: flex; align-items: flex-start; justify-content: center;
@@ -813,7 +813,7 @@ textarea.uc, input.uc { text-transform: uppercase; }
 
 
 /* ============================================================
-   MOBILE RESPONSIVE COMPREHENSIVE — added for mobile UX fix
+   MOBILE RESPONSIVE COMPREHENSIVE â€” added for mobile UX fix
    ============================================================ */
 
 /* Detail grid: stack on mobile */
@@ -822,7 +822,7 @@ textarea.uc, input.uc { text-transform: uppercase; }
   .detail-grid { grid-template-columns: 1fr 280px; gap: 20px; }
 }
 
-/* ── ≤ 767px (smartphones landscape + portrait) ──────────── */
+/* â”€â”€ â‰¤ 767px (smartphones landscape + portrait) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 @media (max-width: 767px) {
 
   /* Page padding */
@@ -831,7 +831,7 @@ textarea.uc, input.uc { text-transform: uppercase; }
   /* Sembunyikan date widget di mobile agar header lega */
   .date-widget { display: none !important; }
 
-  /* Page header flex — stack vertically */
+  /* Page header flex â€” stack vertically */
   .flex.items-center.justify-between {
     flex-wrap: wrap !important;
     gap: 10px !important;
@@ -856,7 +856,7 @@ textarea.uc, input.uc { text-transform: uppercase; }
   .table-responsive.has-mobile-cards table { display: none !important; }
   .mobile-cards { display: block !important; }
 
-  /* List rows — clean vertical stack on mobile */
+  /* List rows â€” clean vertical stack on mobile */
   .list-row {
     flex-direction: column !important;
     align-items: flex-start !important;
@@ -878,14 +878,14 @@ textarea.uc, input.uc { text-transform: uppercase; }
     text-align: center !important;
   }
 
-  /* Badge inside list-row – keep inline */
+  /* Badge inside list-row â€“ keep inline */
   .list-row .badge { flex-shrink: 0; }
 
   /* Buttons */
   .btn { font-size: 12.5px !important; }
   .btn-sm { height: 32px !important; padding: 0 10px !important; font-size: 12px !important; }
 
-  /* Table – ensure horizontal scroll */
+  /* Table â€“ ensure horizontal scroll */
   .table-responsive {
     overflow-x: auto !important;
     -webkit-overflow-scrolling: touch !important;
@@ -918,10 +918,10 @@ textarea.uc, input.uc { text-transform: uppercase; }
     text-align: center !important;
   }
 
-  /* Grid 2 columns — stack on mobile */
+  /* Grid 2 columns â€” stack on mobile */
   .grid-2 { grid-template-columns: 1fr !important; gap: 12px !important; }
 
-  /* Filter grid — always single column on mobile */
+  /* Filter grid â€” always single column on mobile */
   .filter-grid,
   .filter-grid-surat {
     grid-template-columns: 1fr !important;
@@ -934,7 +934,7 @@ textarea.uc, input.uc { text-transform: uppercase; }
     padding: 12px 14px !important;
   }
 
-  /* Admin pengajuan show — header action buttons */
+  /* Admin pengajuan show â€” header action buttons */
   div.flex.items-center.gap-2 { flex-wrap: wrap !important; gap: 8px !important; }
   div.flex.items-center.gap-2 .btn { flex: 1 1 auto !important; justify-content: center !important; }
 
@@ -947,21 +947,21 @@ textarea.uc, input.uc { text-transform: uppercase; }
   /* Navbar / sidebar adjustments (already handled by sidebar toggle) */
   .navbar { padding: 0 14px !important; }
 
-  /* DocuSign card buttons — stack on mobile */
+  /* DocuSign card buttons â€” stack on mobile */
   #docusignCard div[style*="flex-wrap:wrap"] { flex-direction: column !important; }
   #docusignCard div[style*="flex-wrap:wrap"] .btn { width: 100% !important; justify-content: center !important; }
 
-  /* Pengajuan index — action group buttons */
+  /* Pengajuan index â€” action group buttons */
   div[style*="display:flex; align-items:center; gap:10px; flex-wrap:wrap"] {
     width: 100% !important;
     justify-content: flex-start !important;
   }
 
-  /* Wizard btn bar – ensure buttons fill on very small screens */
+  /* Wizard btn bar â€“ ensure buttons fill on very small screens */
   .wizard-btn-bar .btn { flex: 1 !important; justify-content: center !important; }
 }
 
-/* ── ≤ 480px (small smartphones portrait) ────────────────── */
+/* â”€â”€ â‰¤ 480px (small smartphones portrait) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 @media (max-width: 480px) {
   .page { padding: 10px 10px !important; }
 
@@ -989,16 +989,94 @@ textarea.uc, input.uc { text-transform: uppercase; }
   /* Data list narrower label */
   dl.data-list { grid-template-columns: 90px 1fr !important; font-size: 12px !important; }
 
-  /* Badge – keep readable */
+  /* Badge â€“ keep readable */
   .badge { font-size: 10.5px !important; padding: 2px 7px !important; }
 
-  /* Wizard step label — hide on very small */
+  /* Wizard step label â€” hide on very small */
   .wizard-step-label { display: none !important; }
   .wizard-step-dot { width: 28px !important; height: 28px !important; font-size: 10px !important; }
 
-  /* Filter form periode buttons — wrap & fill */
+  /* Filter form periode buttons â€” wrap & fill */
   div.flex.items-center.gap-2[style*="margin-top:14px"] .btn {
     flex: 1 !important;
     justify-content: center !important;
+  }
+}
+
+/* ============================================================
+   WIZARD MOBILE FIX v2 — Form Pengajuan Responsif
+   Tambahan untuk perbaikan layout mobile create.blade.php
+   ============================================================ */
+
+/* Kontainer utama form wizard: padding bawah agar tidak
+   tertutup bottom navigation bar di HP */
+@media (max-width: 767px) {
+  /* Pastikan slot upload tidak terpotong di HP */
+  .slot-card {
+    padding: 12px !important;
+  }
+  .slot-zone {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 8px !important;
+    padding: 10px !important;
+  }
+  .slot-zone > div:last-child {
+    width: 100% !important;
+    display: flex !important;
+    gap: 6px !important;
+  }
+  .slot-zone > div:last-child .btn {
+    flex: 1 !important;
+    justify-content: center !important;
+  }
+
+  /* Tombol navigasi wizard (Kembali / Lanjut) */
+  .wizard-btn-bar {
+    gap: 8px !important;
+  }
+  .wizard-btn-bar .btn {
+    flex: 1 !important;
+    justify-content: center !important;
+    min-width: 0 !important;
+  }
+
+  /* DocuSign card & tombol unduh draf */
+  #docusignCard {
+    padding: 14px !important;
+  }
+  #docusignCard > div[style*="flex-wrap"] {
+    flex-direction: column !important;
+  }
+  #docusignCard .btn {
+    width: 100% !important;
+    justify-content: center !important;
+  }
+
+  /* Field dinamis tambahan — full width, tidak terpotong */
+  .field-dinamis input,
+  .field-dinamis select,
+  .field-dinamis textarea {
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Grid 2 kolom → 1 kolom saat sangat sempit (<400px) */
+  .grid-2 {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Khusus 400px ke bawah (HP kecil) */
+@media (max-width: 400px) {
+  .wizard-nav {
+    gap: 0 !important;
+  }
+  .wizard-step-label {
+    font-size: 8.5px !important;
+    max-width: 52px !important;
+  }
+  .wizard-card {
+    padding: 12px !important;
   }
 }
