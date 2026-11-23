@@ -67,7 +67,34 @@ class LetterRequestController extends Controller
         $kopAlamat = array_filter(array_map('trim', explode("\n", $kop['alamat'])));
         $alasan = strip_tags(trim((string)request()->input('alasan', '')));
 
-        return view($jenisMap[$jenis], compact('mahasiswa', 'dekan', 'logo', 'kop', 'kopNama', 'kopAlamat', 'user', 'alasan'));
+        // Validasi tambahan: SK Aktif Kuliah wajib ada keterangan cuti
+        if (in_array($jenis, ['aktif', 'aktif-kuliah'])) {
+            $semesterCutiQ = trim((string)request()->input('semester_cuti', ''));
+            if (empty($semesterCutiQ)) {
+                return redirect()->back(fallback: route('mahasiswa.pengajuan.create'))
+                    ->with('error', 'Mohon pilih atau isi terlebih dahulu Semester Cuti sebelum mengunduh Lembar Persetujuan Aktif Kuliah.');
+            }
+        }
+
+        // Validasi tambahan: Lembar Mutasi wajib ada nama perguruan tinggi tujuan
+        if ($jenis === 'mutasi') {
+            $namaPtQ = trim((string)request()->input('nama_pt', ''));
+            if (empty($namaPtQ)) {
+                return redirect()->back(fallback: route('mahasiswa.pengajuan.create'))
+                    ->with('error', 'Mohon isi terlebih dahulu Nama Perguruan Tinggi Tujuan sebelum mengunduh Lembar Persetujuan Mutasi.');
+            }
+        }
+
+        // Ambil data Dosen Pembimbing Akademik dari profil mahasiswa
+        $dosenPa = (object) [
+            'nama' => $mahasiswa?->nama_dosen_pa ?? null,
+            'nip'  => $mahasiswa?->nip_dosen_pa ?? null,
+        ];
+
+        // Ketua Jurusan / Kaprodi: jika tidak ada di API, biarkan kosong (null)
+        $kaprodi = null;
+
+        return view($jenisMap[$jenis], compact('mahasiswa', 'dekan', 'logo', 'kop', 'kopNama', 'kopAlamat', 'user', 'alasan', 'dosenPa', 'kaprodi'));
     }
 
     /**

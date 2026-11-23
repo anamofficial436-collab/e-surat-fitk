@@ -191,11 +191,14 @@ class LoginController extends Controller
         $mhs->tahun_masuk  = (string) ($ssoData['tahun_masuk'] ?? ($mhs->tahun_masuk ?: '2023'));
 
         // 3. Sinkronisasi Dosen Pembimbing Akademik (PA)
-        $namaDosenPa = $ssoData['nama_dosen_pa'] ?? $ssoData['dosen_pa'] ?? null;
-        $nipDosenPa  = $ssoData['nip_dosen_pa'] ?? $ssoData['nip_pa'] ?? null;
+        $namaDosenPa     = $ssoData['nama_dosen_pa'] ?? $ssoData['dosen_pa'] ?? $ssoData['dosen_wali'] ?? $ssoData['pembimbing_akademik'] ?? $ssoData['nama_pa'] ?? null;
+        $nipDosenPa      = $ssoData['nip_dosen_pa'] ?? $ssoData['nip_pa'] ?? $ssoData['dosen_wali_username'] ?? null;
+        $gelarDepanPa    = $ssoData['dosen_wali_gelar_depan'] ?? $ssoData['gelar_depan_pa'] ?? $ssoData['gelar_depan_dosen_pa'] ?? null;
+        $gelarBelakangPa = $ssoData['dosen_wali_gelar_belakang'] ?? $ssoData['gelar_belakang_pa'] ?? $ssoData['gelar_belakang_dosen_pa'] ?? null;
 
-        if (!empty($namaDosenPa)) {
-            $mhs->nama_dosen_pa = $namaDosenPa;
+        if (!empty($namaDosenPa) || !empty($nipDosenPa)) {
+            $formattedDosenPa = \App\Services\DosenService::formatNamaGelar($namaDosenPa, $nipDosenPa, $gelarDepanPa, $gelarBelakangPa);
+            $mhs->nama_dosen_pa = $formattedDosenPa;
         }
         if (!empty($nipDosenPa)) {
             $mhs->nip_dosen_pa = $nipDosenPa;

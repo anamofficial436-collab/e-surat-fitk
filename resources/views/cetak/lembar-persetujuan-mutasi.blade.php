@@ -7,12 +7,21 @@
   $namaDkn   = (is_array($dekan ?? null) ? ($dekan['nama'] ?? null) : ($dekan->nama ?? null)) ?: 'Dr. H. Saifuddin, M.Ag';
   $nipDkn    = (is_array($dekan ?? null) ? ($dekan['nip'] ?? null) : ($dekan->nip ?? null)) ?: '197201072003121001';
   // Dosen Pembimbing Akademik — prioritas dari $dosenPa, fallback dari data mahasiswa
-  $namaDosenPa = ($dosenPa->nama ?? null) ?: ($mhs->nama_dosen_pa ?? null);
-  $nipDosenPa  = ($dosenPa->nip  ?? null) ?: ($mhs->nip_dosen_pa  ?? null);
+  $rawNamaDosenPa = ($dosenPa->nama ?? null) ?: ($mhs->nama_dosen_pa ?? null);
+  $nipDosenPa     = ($dosenPa->nip  ?? null) ?: ($mhs->nip_dosen_pa  ?? null);
+  $namaDosenPa    = !empty($rawNamaDosenPa) ? \App\Services\DosenService::formatNamaGelar($rawNamaDosenPa, $nipDosenPa) : null;
+  // Ketua Jurusan / Ketua Program Studi — jika tidak tersedia di API, biarkan kosong (null)
+  $rawNamaKaprodi = $kaprodi->nama ?? null;
+  $nipKaprodi     = $kaprodi->nip ?? null;
+  $namaKaprodi    = (!empty($rawNamaKaprodi) || !empty($nipKaprodi))
+      ? \App\Services\DosenService::formatNamaGelar($rawNamaKaprodi, $nipKaprodi)
+      : null;
   $kopNama   ??= ['UNIVERSITAS ISLAM NEGERI SIBER SYEKH NURJATI CIREBON', 'FAKULTAS ILMU TARBIYAH DAN KEGURUAN'];
   $kopAlamat ??= ['Jl. Perjuangan By Pass Sunyaragi Cirebon, Telp. (0231) 481264', 'Website: fitk.uinsyekhnurjati.ac.id'];
   $logoSrc   = $logo ?? \App\Services\SuratService::logoUrl();
   $alasanVal = $alasan ?? request()->query('alasan', '');
+  // Nama Perguruan Tinggi Tujuan — dari variabel controller atau dari query string
+  $namaPtVal = $namaPt ?? request()->query('nama_pt', '');
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -76,6 +85,7 @@
     <tr><td>Fakultas</td><td>:</td><td>Ilmu Tarbiyah dan Keguruan</td></tr>
     <tr><td>Semester / Tahun Akad.</td><td>:</td><td>{{ $semMhs }} / {{ date('Y') . '/' . (date('Y')+1) }}</td></tr>
     <tr><td>Alasan Mengajukan Mutasi</td><td>:</td><td><strong>{{ !empty($alasanVal) ? $alasanVal : '................................................................................................' }}</strong></td></tr>
+    <tr><td>Perguruan Tinggi Tujuan</td><td>:</td><td><strong>{{ !empty($namaPtVal) ? $namaPtVal : '................................................................................................' }}</strong></td></tr>
   </table>
   <p>Telah disetujui untuk mengajukan Permohonan Mutasi oleh pihak-pihak di bawah ini:</p>
   <table class="ttd-table">
@@ -93,7 +103,11 @@
         Cirebon, {{ \Carbon\Carbon::now()->translatedFormat('d F Y') }}<br>
         Menyetujui,<br><strong>Ketua Jurusan / Program Studi</strong>
         <div class="ttd-space"></div>
-        ( .................................................... )<br>NIP. ...............................................
+        @if($namaKaprodi)
+          ( <strong>{{ $namaKaprodi }}</strong> )<br>NIP. {{ $nipKaprodi ?: '.......................................' }}
+        @else
+          ( .................................................... )<br>NIP. ...............................................
+        @endif
       </td>
     </tr>
   </table>

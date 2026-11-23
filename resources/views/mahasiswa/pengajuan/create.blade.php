@@ -137,7 +137,7 @@
 
         {{-- Card Integrasi DocuSign & 3 Draf Prasyarat SK --}}
         <div id="docusignCard" style="display:none; background:#f0fdf4; border:1px solid #bbf7d0; margin-top:16px; padding:18px; border-radius:12px;">
-          {{-- Kolom Input Alasan Wajib (Khusus Cuti & Mutasi) --}}
+          {{-- Kolom Input Alasan Wajib (Khusus Cuti) --}}
           <div id="boxAlasanPersetujuan" class="field" style="margin-bottom:14px; background:#ffffff; border:1px solid #bbf7d0; padding:12px 14px; border-radius:10px;">
             <label for="alasan_persetujuan" style="font-weight:700; color:#15803d; font-size:13px; display:block; margin-bottom:6px;">
               Alasan Pengajuan <span style="color:#DC2626;">* (Wajib Diisi)</span>
@@ -146,11 +146,9 @@
                       placeholder="Tuliskan alasan pengajuan secara jelas (misal: kondisi kesehatan / kendala ekonomi / urusan keluarga / keperluan studi)..."
                       style="width:100%; font-size:13px; line-height:1.5; padding:8px 10px; border:1.5px solid #a7f3d0; border-radius:8px;"></textarea>
             <span class="hint" style="color:#166534; font-size:11.5px; margin-top:4px; display:block;">
-              Keterangan alasan ini wajib diisi untuk permohonan Cuti Akademik dan Mutasi Mahasiswa, serta otomatis terekam ke dalam draf prasyarat SK yang Anda unduh.
+              Keterangan alasan ini wajib diisi untuk permohonan Cuti Akademik, serta otomatis terekam ke dalam draf prasyarat SK yang Anda unduh.
             </span>
           </div>
-
-
 
           <div style="display:flex; flex-wrap:wrap; gap:10px;">
             <a id="btnDownloadTemplate" href="#" target="_blank" class="btn btn-sm btn-primary"
@@ -221,27 +219,14 @@
         <div id="groupAnggota" style="display:none; margin-top:16px; padding-top:16px; border-top:1px solid #e2e8f0;">
           <label style="font-size:14px; font-weight:700; display:block; margin-bottom:6px;">Daftar Anggota Kelompok</label>
           <p class="text-muted" style="font-size:12.5px; margin:0 0 10px;">Pemohon utama otomatis tercantum sebagai ketua kelompok. Masukkan nama dan NIM anggota lainnya:</p>
-
-          {{-- Card Ketua Pemohon (responsif mobile) --}}
-          <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:12px 14px; margin-bottom:10px;">
-            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
-              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <span class="badge" style="background:#0F172A; color:#fff; font-size:11px; font-weight:700; flex-shrink:0;">No. 1</span>
-                <span class="badge" style="background:#eff6ff; color:#1e40af; border:1px solid #dbeafe; font-size:11px; flex-shrink:0;">Ketua Pemohon</span>
-              </div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px 14px; margin-bottom:10px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="badge" style="background:#0F172A; color:#fff; font-size:11px; font-weight:700;">No. 1</span>
+              <span style="font-weight:600; font-size:13.5px; color:#0f172a;">{{ $mahasiswa->nama }}</span>
+              <span class="text-muted" style="font-size:12.5px;">(NIM: {{ $mahasiswa->nim }})</span>
             </div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-              <div>
-                <div style="font-size:11px; color:#64748b; margin-bottom:2px;">Nama</div>
-                <div style="font-weight:600; font-size:13px; color:#0f172a; word-break:break-word;">{{ $mahasiswa->nama }}</div>
-              </div>
-              <div>
-                <div style="font-size:11px; color:#64748b; margin-bottom:2px;">NIM</div>
-                <div style="font-weight:600; font-size:13px; color:#0f172a;">{{ $mahasiswa->nim }}</div>
-              </div>
-            </div>
+            <span class="badge" style="background:#eff6ff; color:#1e40af; border:1px solid #dbeafe; font-size:11px;">Ketua Pemohon</span>
           </div>
-
           <div id="anggotaRows"></div>
           <button type="button" class="btn btn-outline btn-sm" id="btnTambahAnggota" style="margin-top:8px;">
             <x-icon name="plus" :size="13" /> Tambah Anggota Kelompok
@@ -448,10 +433,26 @@ function validateStep2ThenGo() {
   if (isMutasi && PERIODE_MUTASI === '0') return showError('Layanan Draf Prasyarat SK Mutasi / Pindah Kuliah sedang DITUTUP sesuai Kalender Akademik Universitas.');
 
   // Cek Alasan untuk Draf Prasyarat SK (Wajib untuk Cuti & Mutasi, Aktif Kuliah TIDAK butuh alasan)
-  if (isCuti || isMutasi) {
+  if (isCuti) {
     const alasanInp = $('alasan_persetujuan');
     if (!alasanInp || !alasanInp.value.trim()) {
-      return showError('Alasan pengajuan wajib diisi untuk permohonan draf prasyarat SK ini.', alasanInp);
+      return showError('Alasan pengajuan wajib diisi untuk permohonan draf prasyarat SK Cuti ini.', alasanInp);
+    }
+  }
+  if (isMutasi) {
+    const ptInp = $('tujuan_surat');
+    if (!ptInp || !ptInp.value.trim()) {
+      return showError('Nama Perguruan Tinggi Tujuan wajib diisi untuk permohonan mutasi ini.', ptInp);
+    }
+    const alasanInp = ($('keperluan') && $('keperluan').value.trim()) ? $('keperluan') : $('alasan_persetujuan');
+    if (!alasanInp || !alasanInp.value.trim()) {
+      return showError('Alasan pengajuan wajib diisi untuk permohonan mutasi ini.', $('keperluan'));
+    }
+  }
+  if (isAktif) {
+    const semInp = $('semester');
+    if (!semInp || !semInp.value.trim()) {
+      return showError('Keterangan Semester Cuti wajib dipilih terlebih dahulu.', semInp);
     }
   }
 
@@ -625,10 +626,8 @@ function updateJenisSurat() {
       semesterSel.value = defaultSemester;
     }
 
-    const romanMap = {'I':1,'II':2,'III':3,'IV':4,'V':5,'VI':6,'VII':7,'VIII':8,'IX':9,'X':10,'XI':11,'XII':12,'XIII':13,'XIV':14};
     const syncGanjilGenap = function () {
-      const raw = (semesterSel.value || '').trim().toUpperCase();
-      const val = romanMap[raw] || parseInt(raw, 10);
+      const val = parseInt(semesterSel.value, 10);
       if (!isNaN(val) && val > 0) {
         semesterJenis.value = val % 2 === 1 ? 'Ganjil' : 'Genap';
       } else {
@@ -698,7 +697,7 @@ function updateJenisSurat() {
     const boxAlasan = $('boxAlasanPersetujuan');
     const promptEl = $('alasanPrompt');
     const petunjukAlasan = $('petunjukAlasan');
-    const butuhAlasan = isCuti || isMutasi;
+    const butuhAlasan = isCuti;
 
     if (boxAlasan) {
       boxAlasan.style.display = butuhAlasan ? 'block' : 'none';
@@ -714,9 +713,6 @@ function updateJenisSurat() {
     };
 
     const updateDraftLink = function () {
-      const alasanEl = $('alasan_persetujuan');
-      const val = alasanEl ? alasanEl.value.trim() : '';
-
       if (isClosed) {
         btnDl.style.opacity = '0.5';
         btnDl.style.pointerEvents = 'none';
@@ -725,20 +721,54 @@ function updateJenisSurat() {
         return;
       }
 
-      // Khusus Aktif Kuliah: Tidak butuh kolom alasan, tombol unduh draf langsung aktif
-      if (!butuhAlasan) {
-        btnDl.style.opacity = '1';
-        btnDl.style.pointerEvents = 'auto';
-        btnDl.href = draftUrls[tmplType] || '{{ url("/persetujuan/draf") }}/' + tmplType;
-        if (promptEl) promptEl.style.display = 'none';
+      const baseUrl = draftUrls[tmplType] || '{{ url("/persetujuan/draf") }}/' + tmplType;
+
+      // Khusus Aktif Kuliah: gunakan field semester asli di bagian bawah
+      if (isAktif) {
+        const semEl = $('semester');
+        const semVal = semEl ? semEl.value.trim() : '';
+        if (semVal.length > 0) {
+          btnDl.style.opacity = '1';
+          btnDl.style.pointerEvents = 'auto';
+          btnDl.href = baseUrl + '?semester_cuti=' + encodeURIComponent(semVal);
+          if (promptEl) promptEl.style.display = 'none';
+        } else {
+          btnDl.style.opacity = '0.5';
+          btnDl.style.pointerEvents = 'none';
+          btnDl.removeAttribute('href');
+          if (promptEl) promptEl.style.display = 'flex';
+        }
         return;
       }
 
-      // Cuti & Mutasi: Wajib alasan
+      // Mutasi: gunakan field asli di bagian bawah (Nama PT Tujuan & Alasan Pengajuan)
+      if (isMutasi) {
+        const ptEl = $('tujuan_surat');
+        const alasanEl = ($('keperluan') && $('keperluan').value.trim()) ? $('keperluan') : $('alasan_persetujuan');
+        const ptVal = ptEl ? ptEl.value.trim() : '';
+        const alasanVal = alasanEl ? alasanEl.value.trim() : '';
+
+        if (ptVal.length > 0 && alasanVal.length > 0) {
+          btnDl.style.opacity = '1';
+          btnDl.style.pointerEvents = 'auto';
+          btnDl.href = baseUrl + '?alasan=' + encodeURIComponent(alasanVal) + '&nama_pt=' + encodeURIComponent(ptVal);
+          if (promptEl) promptEl.style.display = 'none';
+        } else {
+          btnDl.style.opacity = '0.5';
+          btnDl.style.pointerEvents = 'none';
+          btnDl.removeAttribute('href');
+          if (promptEl) promptEl.style.display = 'flex';
+        }
+        return;
+      }
+
+      // Cuti: wajib alasan dari alasan_persetujuan atau keperluan
+      const inAlasan = ($('alasan_persetujuan') && $('alasan_persetujuan').value.trim()) ? $('alasan_persetujuan') : $('keperluan');
+      const val = inAlasan ? inAlasan.value.trim() : '';
       if (val.length > 0) {
         btnDl.style.opacity = '1';
         btnDl.style.pointerEvents = 'auto';
-        btnDl.href = (draftUrls[tmplType] || '{{ url("/persetujuan/draf") }}/' + tmplType) + '?alasan=' + encodeURIComponent(val);
+        btnDl.href = baseUrl + '?alasan=' + encodeURIComponent(val);
         if (promptEl) promptEl.style.display = 'none';
       } else {
         btnDl.style.opacity = '0.5';
@@ -749,8 +779,15 @@ function updateJenisSurat() {
     };
 
     const alasanInp = $('alasan_persetujuan');
-    if (alasanInp) {
-      alasanInp.oninput = updateDraftLink;
+    if (alasanInp) alasanInp.oninput = updateDraftLink;
+    const tujuanInp = $('tujuan_surat');
+    if (tujuanInp) tujuanInp.oninput = updateDraftLink;
+    const keperluanInp = $('keperluan');
+    if (keperluanInp) keperluanInp.oninput = updateDraftLink;
+    const semesterInp = $('semester');
+    if (semesterInp) {
+      semesterInp.onchange = updateDraftLink;
+      semesterInp.oninput = updateDraftLink;
     }
     updateDraftLink();
 
@@ -775,7 +812,7 @@ function renumberAnggota() {
   document.querySelectorAll('#anggotaRows > div').forEach((baris, i) => {
     const idx = i + 2;
     const badge = baris.querySelector('.no-badge');
-    if (badge) badge.textContent = 'Anggota #' + idx;
+    if (badge) badge.textContent = 'No. ' + idx;
     const inNama = baris.querySelector('input[name="anggota_nama[]"]');
     if (inNama) inNama.placeholder = 'Nama anggota ' + idx;
     const inNim = baris.querySelector('input[name="anggota_nim[]"]');
@@ -785,57 +822,26 @@ function renumberAnggota() {
 
 function tambahAnggota() {
   const idx = $('anggotaRows').children.length + 2;
-
-  /* ── Tombol Hapus ── */
-  const btnHapus = el('button', {
-    type: 'button',
-    class: 'btn btn-outline btn-sm',
-    style: 'color:#dc2626; border-color:#fca5a5; padding:0 10px; height:30px; font-size:12px; flex-shrink:0;',
-    text: 'Hapus',
-  });
-
-  /* ── Header card: badge + tombol hapus ── */
-  const header = el('div', {
-    style: 'display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;',
-  }, [
-    el('span', {
-      class: 'badge no-badge',
-      style: 'background:#f1f5f9; color:#475569; font-size:11px; padding:3px 10px; font-weight:700; flex-shrink:0; border:1px solid #e2e8f0;',
-      text: 'Anggota #' + idx,
-    }),
-    btnHapus,
+  const baris = el('div', { class: 'grid-2', style: 'margin-bottom:8px; align-items:center;' }, [
+    el('div', { style: 'display:flex; align-items:center; gap:8px;' }, [
+      el('span', { class: 'badge no-badge', style: 'background:#f1f5f9; color:#475569; font-size:11px; padding:3px 8px; font-weight:600; flex-shrink:0;', text: 'No. ' + idx }),
+      el('input', { type: 'text', name: 'anggota_nama[]', placeholder: 'Nama anggota ' + idx, style: 'flex:1;' }),
+    ]),
+    el('div', { style: 'display:flex; gap:6px;' }, [
+      el('input', { type: 'text', name: 'anggota_nim[]', placeholder: 'NIM anggota ' + idx, style: 'flex:1;' }),
+      el('button', { type: 'button', class: 'btn btn-outline btn-sm', text: 'Hapus' }),
+    ]),
   ]);
-
-  /* ── Input Nama ── */
-  const labelNama = el('label', { style: 'font-size:11.5px; font-weight:600; color:#475569; display:block; margin-bottom:4px;', text: 'Nama Anggota' });
-  const inputNama = el('input', { type: 'text', name: 'anggota_nama[]', placeholder: 'Nama anggota ' + idx, style: 'width:100%; box-sizing:border-box;' });
-  const colNama = el('div', {}, [labelNama, inputNama]);
-
-  /* ── Input NIM ── */
-  const labelNim = el('label', { style: 'font-size:11.5px; font-weight:600; color:#475569; display:block; margin-bottom:4px;', text: 'NIM Anggota' });
-  const inputNim = el('input', { type: 'text', name: 'anggota_nim[]', placeholder: 'NIM anggota ' + idx, style: 'width:100%; box-sizing:border-box;' });
-  const colNim = el('div', {}, [labelNim, inputNim]);
-
-  /* ── Grid input (1 kolom mobile, 2 kolom ≥sm) ── */
-  const gridInput = el('div', { class: 'grid-2' }, [colNama, colNim]);
-
-  /* ── Card wrapper ── */
-  const baris = el('div', {
-    style: 'background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px 14px; margin-bottom:10px;',
-  }, [header, gridInput]);
-
-  btnHapus.addEventListener('click', () => { baris.remove(); renumberAnggota(); });
+  baris.querySelector('button').addEventListener('click', () => { baris.remove(); renumberAnggota(); });
   $('anggotaRows').appendChild(baris);
 }
 
 function daftarAnggota() {
   const hasil = [];
-  document.querySelectorAll('#anggotaRows input[name="anggota_nama[]"]').forEach((inpNama) => {
-    const card = inpNama.closest('div[style*="border-radius"]') || inpNama.closest('div');
-    const inpNim = card ? card.querySelector('input[name="anggota_nim[]"]') : null;
+  document.querySelectorAll('#anggotaRows > div').forEach((row) => {
     hasil.push({
-      nama: inpNama.value.trim(),
-      nim: inpNim ? inpNim.value.trim() : '',
+      nama: row.querySelector('input[name="anggota_nama[]"]').value.trim(),
+      nim: row.querySelector('input[name="anggota_nim[]"]').value.trim(),
     });
   });
   return hasil;

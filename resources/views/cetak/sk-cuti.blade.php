@@ -23,15 +23,9 @@
   $tglResmi = $tglSurat ?? ($suratModel && $suratModel->tanggal_surat ? $suratModel->tanggal_surat->translatedFormat('j F Y') : \Carbon\Carbon::now()->translatedFormat('j F Y'));
   $tglPermohonan = $pengajuan && $pengajuan->created_at ? \Carbon\Carbon::parse($pengajuan->created_at)->translatedFormat('j F Y') : $tglResmi;
 
-  $rawSem = $pengajuan->semester ?? ($pengajuan->data_khusus['semester'] ?? 1);
-  $romanToInt = ['I'=>1, 'II'=>2, 'III'=>3, 'IV'=>4, 'V'=>5, 'VI'=>6, 'VII'=>7, 'VIII'=>8, 'IX'=>9, 'X'=>10, 'XI'=>11, 'XII'=>12, 'XIII'=>13, 'XIV'=>14];
-  if (is_string($rawSem) && isset($romanToInt[strtoupper(trim($rawSem))])) {
-      $semesterNum = $romanToInt[strtoupper(trim($rawSem))];
-      $semesterRomawi = strtoupper(trim($rawSem));
-  } else {
-      $semesterNum = (int) $rawSem ?: 1;
-      $semesterRomawi = \App\Services\SuratService::angkaKeRomawi($semesterNum);
-  }
+  $semesterNum = (int) ($pengajuan->semester ?? ($pengajuan->data_khusus['semester'] ?? 1));
+  $romawiMap = [1=>'I', 2=>'II', 3=>'III', 4=>'IV', 5=>'V', 6=>'VI', 7=>'VII', 8=>'VIII', 9=>'IX', 10=>'X', 11=>'XI', 12=>'XII', 13=>'XIII', 14=>'XIV'];
+  $semesterRomawi = $romawiMap[$semesterNum] ?? (string)$semesterNum;
   $semesterJenis = ($semesterNum % 2 === 0) ? 'genap' : 'ganjil';
 
   $tahunSekarang = $suratModel && $suratModel->tanggal_surat ? (int)$suratModel->tanggal_surat->format('Y') : (int)date('Y');
@@ -137,7 +131,7 @@
         <div style="margin-bottom:6px;"><img src="{{ $logo }}" alt="Logo UINSSC" style="width:68px; height:auto;"></div>
         <h4 style="font-size:11.5pt; margin:0;">KEPUTUSAN DEKAN FAKULTAS ILMU TARBIYAH DAN KEGURUAN<br>UNIVERSITAS ISLAM NEGERI SIBER SYEKH NURJATI CIREBON</h4>
         <p style="text-transform: uppercase; margin-top:4px;">NOMOR {{ $nomorSurat }} TAHUN {{ $tahunSekarang }}</p>
-        <p style="margin-top: 6px;">TENTANG<br>CUTI KULIAH MAHASISWA PROGRAM S1<br>FAKULTAS ILMU TARBIYAH DAN KEGURUAN<br>UIN SIBER SYEKH NURJATI CIREBON</p>
+        <p style="margin-top: 6px;">TENTANG<br>CUTI KULIAH MAHASISWA<br>FAKULTAS ILMU TARBIYAH DAN KEGURUAN<br>UIN SIBER SYEKH NURJATI CIREBON</p>
     </div>
 
     <table class="content-table">
@@ -157,7 +151,7 @@
                   <strong>a.</strong> surat Permohonan dari Saudara <strong>{{ $mhs->nama ?? 'Mahasiswa' }}</strong> tanggal {{ $tglPermohonan }} tentang Permohonan Cuti Kuliah.;
                 </div>
                 <div>
-                  <strong>b.</strong> bahwa berdasarkan pertimbangan sebagaimana dimaksud dalam huruf a, dan untuk ketertiban dan kelancaran pelaksanaan perkuliahan, dipandang perlu menetapkan Keputusan Dekan Fakultas Ilmu Tarbiyah dan Keguruan UIN Siber Syekh Nurjati Cirebon tentang Cuti Kuliah Mahasiswa Program S1 atas nama <strong>{{ $mhs->nama ?? 'Mahasiswa' }}</strong> terhitung mulai {{ $tglResmi }};
+                  <strong>b.</strong> bahwa berdasarkan pertimbangan sebagaimana dimaksud dalam huruf a, dan untuk ketertiban dan kelancaran pelaksanaan perkuliahan, dipandang perlu menetapkan Keputusan Dekan Fakultas Ilmu Tarbiyah dan Keguruan UIN Siber Syekh Nurjati Cirebon tentang Cuti Kuliah Mahasiswa atas nama <strong>{{ $mhs->nama ?? 'Mahasiswa' }}</strong> terhitung mulai {{ $tglResmi }};
                 </div>
               @endif
             </td>
@@ -188,7 +182,7 @@
         <tr>
             <td width="16%"><strong>Menetapkan</strong></td>
             <td width="2%">:</td>
-            <td width="82%"><strong>KEPUTUSAN DEKAN FAKULTAS ILMU TARBIYAH DAN KEGURUAN UNIVERSITAS ISLAM NEGERI SIBER SYEKH NURJATI CIREBON TENTANG CUTI KULIAH MAHASISWA PROGRAM S1 FAKULTAS ILMU TARBIYAH DAN KEGURUAN UIN SIBER SYEKH NURJATI CIREBON.</strong></td>
+            <td width="82%"><strong>KEPUTUSAN DEKAN FAKULTAS ILMU TARBIYAH DAN KEGURUAN UNIVERSITAS ISLAM NEGERI SIBER SYEKH NURJATI CIREBON TENTANG CUTI KULIAH MAHASISWA FAKULTAS ILMU TARBIYAH DAN KEGURUAN UIN SIBER SYEKH NURJATI CIREBON.</strong></td>
         </tr>
         <tr>
             <td><strong>KESATU</strong></td>

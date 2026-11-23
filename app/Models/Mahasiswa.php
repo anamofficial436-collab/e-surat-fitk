@@ -66,6 +66,26 @@ class Mahasiswa extends Model
         return null;
     }
 
+    /**
+     * Accessor untuk nama Dosen Pembimbing Akademik (PA).
+     * Otomatis memformat, merapikan tanda baca, dan melengkapi gelar akademik resmi.
+     */
+    public function getNamaDosenPaAttribute(?string $value): ?string
+    {
+        if (empty($value) && empty($this->nip_dosen_pa)) {
+            return null;
+        }
+        return \App\Services\DosenService::formatNamaGelar($value, $this->nip_dosen_pa);
+    }
+
+    /**
+     * Alias accessor nama Dosen PA bergelar
+     */
+    public function getNamaDosenPaFormattedAttribute(): ?string
+    {
+        return $this->nama_dosen_pa;
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');

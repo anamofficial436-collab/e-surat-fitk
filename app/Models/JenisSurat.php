@@ -30,20 +30,6 @@ class JenisSurat extends Model
         return (bool) ($this->butuh_persetujuan || in_array($this->layout_surat, ['SK_CUTI', 'SK_AKTIF', 'SK_MUTASI']));
     }
 
-    public function setAktifAttribute($value): void
-    {
-        $bool = (bool) $value;
-        $this->attributes['aktif'] = $bool;
-        $this->attributes['is_active'] = $bool;
-    }
-
-    public function setIsActiveAttribute($value): void
-    {
-        $bool = (bool) $value;
-        $this->attributes['aktif'] = $bool;
-        $this->attributes['is_active'] = $bool;
-    }
-
     public function getApprovalStepsListAttribute(): array
     {
         if (!empty($this->alur_persetujuan)) {
@@ -61,7 +47,11 @@ class JenisSurat extends Model
 
     public function getNamaAttribute($value): string
     {
-        return $value ?: ($this->attributes['nama_jenis'] ?? '');
+        $nama = $value ?: ($this->attributes['nama_jenis'] ?? '');
+        if ($nama === 'SK Cuti Kuliah S1' || $nama === 'SK Cuti Kuliah Mahasiswa S1') {
+            return 'SK Cuti Kuliah';
+        }
+        return (string)$nama;
     }
 
     public function setNamaAttribute($value): void

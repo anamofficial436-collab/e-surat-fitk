@@ -28,7 +28,7 @@ class BridgeSSOService
         ?int $timeout = null,
         ?bool $mockEnabled = null
     ) {
-        $this->baseUrl     = rtrim($baseUrl ?? config('services.bridge_sso.base_url', env('BRIDGE_SSO_BASE_URL', 'https://bridge.ecampuz.com')), '/');
+        $this->baseUrl     = rtrim($baseUrl ?? config('services.bridge_sso.base_url', config('services.bridge_api.url', env('BRIDGE_SSO_BASE_URL', 'https://bridge.ecampuz.com'))), '/');
         $this->timeout     = $timeout ?? (int) config('services.bridge_sso.timeout', env('BRIDGE_SSO_TIMEOUT', 10));
         $this->mockEnabled = $mockEnabled ?? (bool) config('services.bridge_sso.mock', env('BRIDGE_SSO_MOCK', false));
     }
@@ -272,24 +272,25 @@ class BridgeSSOService
             ?? $merged['nip_pa']
             ?? null;
 
-        // Bersihkan koma di akhir nama dosen jika ada dari database kampus (contoh: "NOVIANTI MUSPIROH,")
-        if (!empty($namaDosenPa)) {
-            $namaDosenPa = rtrim(trim($namaDosenPa), ', ');
-            // Rapikan gelar dosen umum jika terpotong di portal
-            $dosenTitleMap = [
-                'NOVIANTI MUSPIROH' => 'Dr. Hj. Novianti Muspiroh, M.P.',
-                'SALUKY'            => 'Dr. SALUKY, M.Kom',
-                'HURIYAH'           => 'Dr. Hj. Huriyah, M.Pd',
-                'AHMAD ASMUNI'      => 'Dr. H. Ahmad Asmuni, M.A',
-                'MASRI\'AN'         => 'Dr. H. Masri’an, M.Pd.I',
-                'KARTIMI'           => 'Dr. Kartimi, M.Pd',
-            ];
-            foreach ($dosenTitleMap as $rawKey => $fullTitle) {
-                if (stripos($namaDosenPa, $rawKey) !== false && !str_contains($namaDosenPa, 'M.P') && !str_contains($namaDosenPa, 'M.Kom') && !str_contains($namaDosenPa, 'M.Pd') && !str_contains($namaDosenPa, 'M.A')) {
-                    $namaDosenPa = $fullTitle;
-                    break;
-                }
-            }
+        // Ambil gelar terpisah jika API mengirimkannya secara modular
+        $gelarDepanPa = $merged['dosen_wali_gelar_depan']
+            ?? $merged['gelar_depan_pa']
+            ?? $merged['gelar_depan_dosen_pa']
+            ?? null;
+
+        $gelarBelakangPa = $merged['dosen_wali_gelar_belakang']
+            ?? $merged['gelar_belakang_pa']
+            ?? $merged['gelar_belakang_dosen_pa']
+            ?? null;
+
+        // Standarisasi dan rapikan gelar dosen PA via DosenService
+        if (!empty($namaDosenPa) || !empty($nipDosenPa)) {
+            $namaDosenPa = \App\Services\DosenService::formatNamaGelar(
+                $namaDosenPa,
+                $nipDosenPa,
+                $gelarDepanPa,
+                $gelarBelakangPa
+            );
         }
 
         // Normalisasi Tahun Masuk & Semester
@@ -483,7 +484,7 @@ class BridgeSSOService
                 'alamat'        => 'Dusun 05 / Blok Kliwon RT/RW 003/009 Desa Japura Lor Kecamatan Pangenan Kabupaten Cirebon',
                 'tempat_lahir'  => 'Cirebon',
                 'tanggal_lahir' => '2003-08-17',
-                'nama_dosen_pa' => 'Dr. SALUKY, M.Kom',
+                'nama_dosen_pa' => 'Dr. Saluky, M.Kom.',
                 'nip_dosen_pa'  => '197809012005011003',
                 'fakultas'      => 'Ilmu Tarbiyah dan Keguruan',
             ],

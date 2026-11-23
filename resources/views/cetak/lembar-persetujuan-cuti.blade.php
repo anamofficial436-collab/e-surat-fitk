@@ -7,8 +7,15 @@
   $namaDkn   = (is_array($dekan ?? null) ? ($dekan['nama'] ?? null) : ($dekan->nama ?? null)) ?: 'Dr. H. Saifuddin, M.Ag';
   $nipDkn    = (is_array($dekan ?? null) ? ($dekan['nip'] ?? null) : ($dekan->nip ?? null)) ?: '197201072003121001';
   // Dosen Pembimbing Akademik — prioritas dari $dosenPa, fallback dari data mahasiswa
-  $namaDosenPa = ($dosenPa->nama ?? null) ?: ($mhs->nama_dosen_pa ?? null);
-  $nipDosenPa  = ($dosenPa->nip  ?? null) ?: ($mhs->nip_dosen_pa  ?? null);
+  $rawNamaDosenPa = ($dosenPa->nama ?? null) ?: ($mhs->nama_dosen_pa ?? null);
+  $nipDosenPa     = ($dosenPa->nip  ?? null) ?: ($mhs->nip_dosen_pa  ?? null);
+  $namaDosenPa    = !empty($rawNamaDosenPa) ? \App\Services\DosenService::formatNamaGelar($rawNamaDosenPa, $nipDosenPa) : null;
+  // Ketua Jurusan / Ketua Program Studi — jika tidak tersedia di API, biarkan kosong (null)
+  $rawNamaKaprodi = $kaprodi->nama ?? null;
+  $nipKaprodi     = $kaprodi->nip ?? null;
+  $namaKaprodi    = (!empty($rawNamaKaprodi) || !empty($nipKaprodi))
+      ? \App\Services\DosenService::formatNamaGelar($rawNamaKaprodi, $nipKaprodi)
+      : null;
   $kopNama   ??= ['UNIVERSITAS ISLAM NEGERI SIBER SYEKH NURJATI CIREBON', 'FAKULTAS ILMU TARBIYAH DAN KEGURUAN'];
   $kopAlamat ??= ['Jl. Perjuangan By Pass Sunyaragi Cirebon, Telp. (0231) 481264', 'Website: fitk.uinsyekhnurjati.ac.id'];
   $logoSrc   = $logo ?? \App\Services\SuratService::logoUrl();
@@ -93,7 +100,11 @@
         Cirebon, {{ \Carbon\Carbon::now()->translatedFormat('d F Y') }}<br>
         Menyetujui,<br><strong>Ketua Jurusan / Program Studi</strong>
         <div class="ttd-space"></div>
-        ( .................................................... )<br>NIP. ...............................................
+        @if($namaKaprodi)
+          ( <strong>{{ $namaKaprodi }}</strong> )<br>NIP. {{ $nipKaprodi ?: '.......................................' }}
+        @else
+          ( .................................................... )<br>NIP. ...............................................
+        @endif
       </td>
     </tr>
   </table>

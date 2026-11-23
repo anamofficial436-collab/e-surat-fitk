@@ -7,12 +7,27 @@
   $namaDkn   = (is_array($dekan ?? null) ? ($dekan['nama'] ?? null) : ($dekan->nama ?? null)) ?: 'Dr. H. Saifuddin, M.Ag';
   $nipDkn    = (is_array($dekan ?? null) ? ($dekan['nip'] ?? null) : ($dekan->nip ?? null)) ?: '197201072003121001';
   // Dosen Pembimbing Akademik — prioritas dari $dosenPa, fallback dari data mahasiswa
-  $namaDosenPa = ($dosenPa->nama ?? null) ?: ($mhs->nama_dosen_pa ?? null);
-  $nipDosenPa  = ($dosenPa->nip  ?? null) ?: ($mhs->nip_dosen_pa  ?? null);
+  $rawNamaDosenPa = ($dosenPa->nama ?? null) ?: ($mhs->nama_dosen_pa ?? null);
+  $nipDosenPa     = ($dosenPa->nip  ?? null) ?: ($mhs->nip_dosen_pa  ?? null);
+  $namaDosenPa    = !empty($rawNamaDosenPa) ? \App\Services\DosenService::formatNamaGelar($rawNamaDosenPa, $nipDosenPa) : null;
+  // Ketua Jurusan / Ketua Program Studi — jika tidak tersedia di API, biarkan kosong (null)
+  $rawNamaKaprodi = $kaprodi->nama ?? null;
+  $nipKaprodi     = $kaprodi->nip ?? null;
+  $namaKaprodi    = (!empty($rawNamaKaprodi) || !empty($nipKaprodi))
+      ? \App\Services\DosenService::formatNamaGelar($rawNamaKaprodi, $nipKaprodi)
+      : null;
   $kopNama   ??= ['UNIVERSITAS ISLAM NEGERI SIBER SYEKH NURJATI CIREBON', 'FAKULTAS ILMU TARBIYAH DAN KEGURUAN'];
   $kopAlamat ??= ['Jl. Perjuangan By Pass Sunyaragi Cirebon, Telp. (0231) 481264', 'Website: fitk.uinsyekhnurjati.ac.id'];
   $logoSrc   = $logo ?? \App\Services\SuratService::logoUrl();
   $alasanVal = $alasan ?? request()->query('alasan', '');
+  // Keterangan cuti — dari variabel controller atau dari query string
+  $semesterCuti      = $semesterCuti ?? request()->query('semester_cuti', '');
+  $tahunAkademikCuti = $tahunAkademikCuti ?? request()->query('tahun_akademik_cuti', '');
+  $keteranganCutiStr = '';
+  if (!empty($semesterCuti) || !empty($tahunAkademikCuti)) {
+      $thn = !empty($tahunAkademikCuti) ? $tahunAkademikCuti : (date('Y') . '/' . (date('Y')+1));
+      $keteranganCutiStr = 'Semester ' . ($semesterCuti ?: '......') . ' Tahun Akademik ' . $thn;
+  }
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -75,7 +90,7 @@
     <tr><td>Jurusan / Program Studi</td><td>:</td><td>{{ $prodiMhs }}</td></tr>
     <tr><td>Fakultas</td><td>:</td><td>Ilmu Tarbiyah dan Keguruan</td></tr>
     <tr><td>Semester / Tahun Akad.</td><td>:</td><td>{{ $semMhs }} / {{ date('Y') . '/' . (date('Y')+1) }}</td></tr>
-    <tr><td>Keterangan Cuti</td><td>:</td><td>Semester ...... Tahun Akademik .........</td></tr>
+    <tr><td>Keterangan Cuti</td><td>:</td><td>{{ !empty($keteranganCutiStr) ? $keteranganCutiStr : 'Semester ...... Tahun Akademik .........' }}</td></tr>
     <tr><td>Alasan Permohonan Aktif</td><td>:</td><td><strong>{{ !empty($alasanVal) ? $alasanVal : 'Telah menyelesaikan masa cuti/magang akademik' }}</strong></td></tr>
   </table>
   <p>Telah disetujui untuk mengajukan permohonan Aktif Kembali Kuliah oleh pihak-pihak di bawah ini:</p>
@@ -94,7 +109,11 @@
         Cirebon, {{ \Carbon\Carbon::now()->translatedFormat('d F Y') }}<br>
         Menyetujui,<br><strong>Ketua Jurusan / Program Studi</strong>
         <div class="ttd-space"></div>
-        ( .................................................... )<br>NIP. ...............................................
+        @if($namaKaprodi)
+          ( <strong>{{ $namaKaprodi }}</strong> )<br>NIP. {{ $nipKaprodi ?: '.......................................' }}
+        @else
+          ( .................................................... )<br>NIP. ...............................................
+        @endif
       </td>
     </tr>
   </table>

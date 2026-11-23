@@ -8,7 +8,7 @@
     'KETERANGAN_LULUS' => 'Surat Keterangan Lulus',
     'IZIN_OBSERVASI'   => 'Surat Permohonan Izin Observasi',
     'SK_PEMBIMBING'    => 'Surat Keputusan Pembimbing Skripsi',
-    'SK_CUTI'          => 'SK Cuti Kuliah Mahasiswa S1',
+    'SK_CUTI'          => 'SK Cuti Kuliah',
     'SK_AKTIF'         => 'SK Aktif Kuliah Setelah Cuti',
     'SK_MUTASI'        => 'Surat Pengantar Mutasi Kuliah (Keluar)',
   ]);
@@ -27,8 +27,7 @@
       $currentContent = '<p>' . nl2br(e($currentContent)) . '</p>';
   }
 
-  // Konversikan class-based .kop menjadi inline style agar Quill bisa render
-  // (Quill strips external class styles, jadi harus full inline)
+  // Konversikan class-based .kop menjadi inline style agar rendering tabel dan kop 100% konsisten
   $currentContent = str_replace(
       '<div class="kop">',
       '<div style="display:flex; align-items:flex-start; gap:14px; border-bottom:3px double #000; padding-bottom:10px; margin-bottom:14px;">',
@@ -135,7 +134,7 @@
         </div>
       </div>
 
-      {{-- Ribbon Toolbar Area (Quill toolbar akan dipindah ke sini) --}}
+      {{-- Ribbon Toolbar Area --}}
       <div style="background:#FFF; border-bottom:1px solid #CBD5E1; padding:8px 16px;">
 
         {{-- Tombol Sisipkan Variabel --}}
@@ -153,14 +152,19 @@
                 '{program_studi}'     => 'Program Studi Resmi',
                 '{semester_romawi}'   => 'Semester Angka Romawi',
                 '{tahun_akademik}'    => 'Tahun Akademik',
-                '{tujuan_surat}'      => 'Tujuan / Instansi Surat',
-                '{mata_kuliah}'       => 'Mata Kuliah',
-                '{nama_beasiswa}'     => 'Nama Beasiswa',
+                '{dosen_pa_nama}'     => 'Nama Lengkap Dosen PA',
+                '{dosen_pa_nip}'      => 'NIP Dosen PA',
+                '{kajur_nama}'        => 'Nama Kajur / Kaprodi',
+                '{kajur_nip}'         => 'NIP Kajur / Kaprodi',
+                '{nama_pejabat}'      => 'Nama Pejabat Penandatangan',
+                '{nip_pejabat}'       => 'NIP Pejabat',
+                '{jabatan_pejabat}'   => 'Jabatan Pejabat',
                 '{pembimbing_1}'      => 'Pembimbing I',
                 '{pembimbing_2}'      => 'Pembimbing II',
                 '{judul_skripsi}'     => 'Judul Skripsi',
-                '{nama_pejabat}'      => 'Nama Pejabat Penandatangan',
-                '{nip_pejabat}'       => 'NIP Pejabat',
+                '{mata_kuliah}'       => 'Mata Kuliah',
+                '{nama_beasiswa}'     => 'Nama Beasiswa',
+                '{tujuan_surat}'      => 'Tujuan / Instansi Surat',
                 '{qr_code}'           => 'Kode QR Verifikasi',
                 '{token}'             => 'Token Dokumen',
                 '{logo_url}'          => 'Logo Instansi',
@@ -314,7 +318,7 @@
                  color: #000 !important;
                  min-height: 980px;
                  background: #fff;
-               "></div>
+               ">{!! $currentContent !!}</div>
         </div>
       </div>
 
@@ -578,52 +582,20 @@
     var sel = window.getSelection();
     if (sel.rangeCount) {
       var range = sel.getRangeAt(0);
-      if (!editor.contains(range.commonAncestorContainer)) {
-        range = document.createRange();
-        range.selectNodeContents(editor);
-        range.collapse(false);
-        sel.removeAllRanges();
-        sel.addRange(range);
-      }
       range.deleteContents();
       var node = document.createTextNode(placeholder);
       range.insertNode(node);
       range.setStartAfter(node);
-      range.setEndAfter(node);
+      range.collapse(true);
       sel.removeAllRanges();
       sel.addRange(range);
     } else {
-      editor.appendChild(document.createTextNode(placeholder));
+      editor.innerHTML += placeholder;
     }
     updateWordCount();
   };
 
-  // Muat konten HTML ke dalam editor
-  function loadContent(html) {
-    if (!html || html.trim() === '' || html === '<p><br></p>') {
-      html = DEFAULT_HTML;
-    }
-    editor.innerHTML = html;
-    updateWordCount();
-  }
-
-  // Muat konten awal setelah DOM siap
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { loadContent(INITIAL_HTML); });
-  } else {
-    loadContent(INITIAL_HTML);
-  }
-
-  // Live word count
-  function updateWordCount() {
-    var text  = editor.innerText.trim();
-    var count = text.length > 0 ? text.split(/\s+/).filter(Boolean).length : 0;
-    var badge = document.getElementById('word-count-badge');
-    if (badge) badge.innerText = 'Jumlah Kata: ' + count;
-  }
-  editor.addEventListener('input', updateWordCount);
-
-  // Sisipkan blok Draf Prasyarat SK
+  // Sisipkan blok Draf Prasyarat SK (untuk jenis surat terkait)
   window.insertApprovalSection = function () {
     if (editor.innerHTML.includes('DRAF PRASYARAT SK') || editor.innerHTML.includes('LEMBAR PERSETUJUAN')) {
       alert('Draf Prasyarat SK sudah ada di dalam naskah surat.');
@@ -671,6 +643,15 @@
     updateWordCount();
   };
 
+  // Muat konten
+  function loadContent(html) {
+    if (!html || html.trim() === '' || html === '<p><br></p>') {
+      html = DEFAULT_HTML;
+    }
+    editor.innerHTML = html;
+    updateWordCount();
+  }
+
   // Pulihkan ke format resmi default
   window.resetToOfficialDefault = function () {
     if (confirm('Yakin ingin memulihkan naskah surat ke format baku default resmi instansi (lengkap dari KOP, Nomor, Tabel, hingga TTD)?')) {
@@ -686,6 +667,16 @@
       box.style.pointerEvents = active ? 'auto' : 'none';
     }
   };
+
+  // Live word count
+  function updateWordCount() {
+    var text  = editor.innerText || '';
+    var count = text.trim().length > 0 ? text.trim().split(/\s+/).filter(Boolean).length : 0;
+    var badge = document.getElementById('word-count-badge');
+    if (badge) badge.innerText = 'Jumlah Kata: ' + count;
+  }
+  editor.addEventListener('input', updateWordCount);
+  updateWordCount();
 
   // Preview Dokumen
   window.previewDoc = function () {

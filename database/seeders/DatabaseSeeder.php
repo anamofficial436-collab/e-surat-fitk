@@ -21,19 +21,19 @@ class DatabaseSeeder extends Seeder
     {
         // ── 1. Program Studi (13 Prodi Lengkap FITK) ──
         $prodiList = [
-            ['nama' => 'Pendidikan Agama Islam (PAI)', 'kode' => 'PAI', 'gelar' => 'Sarjana Pendidikan (S.Pd)', 'jurusan' => 'Tarbiyah', 'kaprodi' => 'Dr. H. Ahmad Asmuni, M.A', 'nip' => '196807101994031003'],
-            ['nama' => 'Pendidikan Bahasa Arab (PBA)', 'kode' => 'PBA', 'gelar' => 'Sarjana Pendidikan (S.Pd)', 'jurusan' => 'Tarbiyah', 'kaprodi' => 'Dr. H. Masri’an, M.Pd.I', 'nip' => '197005121998031002'],
-            ['nama' => 'Tadris Bahasa Inggris', 'kode' => 'TBI', 'gelar' => 'Sarjana Pendidikan (S.Pd)', 'jurusan' => 'Tarbiyah', 'kaprodi' => 'Dr. Hj. Huriyah, M.Pd', 'nip' => '197204152000032001'],
-            ['nama' => 'Tadris IPS', 'kode' => 'TIPS', 'gelar' => 'Sarjana Pendidikan (S.Pd)', 'jurusan' => 'Ilmu Pengetahuan Sosial', 'kaprodi' => 'Drs. H. Toto Syatori Nasehudin, M.Pd', 'nip' => '196503181992031003'],
-            ['nama' => 'Tadris Matematika', 'kode' => 'TMAT', 'gelar' => 'Sarjana Pendidikan (S.Pd)', 'jurusan' => 'MIPA', 'kaprodi' => 'Dr. Budi Manfaat, M.Si', 'nip' => '197308252000031001'],
-            ['nama' => 'Tadris Biologi', 'kode' => 'TBIO', 'gelar' => 'Sarjana Pendidikan (S.Pd)', 'jurusan' => 'MIPA', 'kaprodi' => 'Dr. Kartimi, M.Pd', 'nip' => '197109201999032001'],
-            ['nama' => 'Tadris Bahasa Indonesia', 'kode' => 'TBIN', 'gelar' => 'Sarjana Pendidikan (S.Pd)', 'jurusan' => 'Bahasa', 'kaprodi' => 'Dr. H. Suklani, M.Pd', 'nip' => '196901141995031002'],
-            ['nama' => 'Tadris Kimia', 'kode' => 'TKIM', 'gelar' => 'Sarjana Pendidikan (S.Pd)', 'jurusan' => 'MIPA', 'kaprodi' => 'Dr. Hj. Rini Sispiyati, M.Pd', 'nip' => '197410022001122001'],
-            ['nama' => 'Pendidikan Guru Madrasah Ibtidaiyah (PGMI)', 'kode' => 'PGMI', 'gelar' => 'Sarjana Pendidikan (S.Pd)', 'jurusan' => 'Tarbiyah', 'kaprodi' => 'Dr. H. Saifuddin, M.Ag', 'nip' => '197201072003121001'],
-            ['nama' => 'Pendidikan Islam Anak Usia Dini (PIAUD)', 'kode' => 'PIAUD', 'gelar' => 'Sarjana Pendidikan (S.Pd)', 'jurusan' => 'Tarbiyah', 'kaprodi' => 'Dr. Hj. Erhamwilda, M.Pd', 'nip' => '196605051993032001'],
-            ['nama' => 'Manajemen Pendidikan Islam (MPI)', 'kode' => 'MPI', 'gelar' => 'Sarjana Pendidikan (S.Pd)', 'jurusan' => 'Tarbiyah', 'kaprodi' => 'Dr. Hj. Septi Gumiandari, M.Ag', 'nip' => '197209032003122002'],
-            ['nama' => 'Informatika', 'kode' => 'IF', 'gelar' => 'Sarjana Komputer (S.Kom)', 'jurusan' => 'Teknologi Informasi', 'kaprodi' => 'Dr. M. Ali, M.Kom', 'nip' => '197802142006041002'],
-            ['nama' => 'Matematika', 'kode' => 'MAT', 'gelar' => 'Sarjana Sains (S.Si)', 'jurusan' => 'Sains', 'kaprodi' => 'Dr. Hendri Raharjo, M.Si', 'nip' => '197906102008011015'],
+            ['nama' => 'Pendidikan Agama Islam (PAI)', 'kode' => 'PAI', 'gelar' => 'Sarjana Pendidikan (S.Pd)', 'jurusan' => 'Tarbiyah', 'kaprodi' => 'Dr. H. Ahmad Asmuni, M.A.', 'nip' => '196807101994031003'],
+            ['nama' => 'Pendidikan Bahasa Arab (PBA)', 'kode' => 'PBA', 'gelar' => 'Sarjana Pendidikan (S.Pd)', 'jurusan' => 'Tarbiyah', 'kaprodi' => 'Dr. H. Masri’an, M.Pd.I.', 'nip' => '197005121998031002'],
+            ['nama' => 'Tadris Bahasa Inggris', 'kode' => 'TBI', 'gelar' => 'Sarjana Pendidikan (S.Pd)', 'jurusan' => 'Tarbiyah', 'kaprodi' => 'Dr. Hj. Huriyah, M.Pd.', 'nip' => '197204152000032001'],
+            ['nama' => 'Tadris IPS', 'kode' => 'TIPS', 'gelar' => 'Sarjana Pendidikan (S.Pd)', 'jurusan' => 'Ilmu Pengetahuan Sosial', 'kaprodi' => 'Drs. H. Toto Syatori Nasehudin, M.Pd.', 'nip' => '196503181992031003'],
+            ['nama' => 'Tadris Matematika', 'kode' => 'TMAT', 'gelar' => 'Sarjana Pendidikan (S.Pd)', 'jurusan' => 'MIPA', 'kaprodi' => 'Dr. Budi Manfaat, M.Si.', 'nip' => '197308252000031001'],
+            ['nama' => 'Tadris Biologi', 'kode' => 'TBIO', 'gelar' => 'Sarjana Pendidikan (S.Pd)', 'jurusan' => 'MIPA', 'kaprodi' => 'Dr. Kartimi, M.Pd.', 'nip' => '197109201999032001'],
+            ['nama' => 'Tadris Bahasa Indonesia', 'kode' => 'TBIN', 'gelar' => 'Sarjana Pendidikan (S.Pd)', 'jurusan' => 'Bahasa', 'kaprodi' => 'Dr. H. Suklani, M.Pd.', 'nip' => '196901141995031002'],
+            ['nama' => 'Tadris Kimia', 'kode' => 'TKIM', 'gelar' => 'Sarjana Pendidikan (S.Pd)', 'jurusan' => 'MIPA', 'kaprodi' => 'Dr. Hj. Rini Sispiyati, M.Pd.', 'nip' => '197410022001122001'],
+            ['nama' => 'Pendidikan Guru Madrasah Ibtidaiyah (PGMI)', 'kode' => 'PGMI', 'gelar' => 'Sarjana Pendidikan (S.Pd)', 'jurusan' => 'Tarbiyah', 'kaprodi' => 'Dr. H. Saifuddin, M.Ag.', 'nip' => '197201072003121001'],
+            ['nama' => 'Pendidikan Islam Anak Usia Dini (PIAUD)', 'kode' => 'PIAUD', 'gelar' => 'Sarjana Pendidikan (S.Pd)', 'jurusan' => 'Tarbiyah', 'kaprodi' => 'Dr. Hj. Erhamwilda, M.Pd.', 'nip' => '196605051993032001'],
+            ['nama' => 'Manajemen Pendidikan Islam (MPI)', 'kode' => 'MPI', 'gelar' => 'Sarjana Pendidikan (S.Pd)', 'jurusan' => 'Tarbiyah', 'kaprodi' => 'Dr. Hj. Septi Gumiandari, M.Ag.', 'nip' => '197209032003122002'],
+            ['nama' => 'Informatika', 'kode' => 'IF', 'gelar' => 'Sarjana Komputer (S.Kom)', 'jurusan' => 'Teknologi Informasi', 'kaprodi' => 'Dr. M. Ali, M.Kom.', 'nip' => '197802142006041002'],
+            ['nama' => 'Matematika', 'kode' => 'MAT', 'gelar' => 'Sarjana Sains (S.Si)', 'jurusan' => 'Sains', 'kaprodi' => 'Dr. Hendri Raharjo, M.Si.', 'nip' => '197906102008011015'],
         ];
 
         $firstProdi = null;

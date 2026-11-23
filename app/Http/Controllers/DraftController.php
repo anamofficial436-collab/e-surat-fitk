@@ -58,6 +58,7 @@ class DraftController extends Controller
 
         // Jika user sudah login, ambil data dosen PA dari profil mahasiswa
         $dosenPa = null;
+        $kaprodi = null; // Ketua Jurusan / Kaprodi: jika tidak ada di API, biarkan kosong (null)
         if (auth()->check() && auth()->user()->mahasiswa) {
             $mhs = auth()->user()->mahasiswa;
             $dosenPa = (object) [
@@ -67,7 +68,7 @@ class DraftController extends Controller
             $mahasiswa = $mhs;
         }
 
-        return view($this->jenisMap[$jenis], compact('mahasiswa', 'dekan', 'logo', 'kop', 'kopNama', 'kopAlamat', 'alasan', 'dosenPa'));
+        return view($this->jenisMap[$jenis], compact('mahasiswa', 'dekan', 'logo', 'kop', 'kopNama', 'kopAlamat', 'alasan', 'dosenPa', 'kaprodi'));
     }
 
     public function verifikasiSelesai($id)

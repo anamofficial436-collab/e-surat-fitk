@@ -123,30 +123,20 @@ class BridgeAuthService
     {
         $identifier = trim($identifier);
 
+        // 0. Coba Live Bridge API jika diaktifkan (via konfigurasi bridge_api)
+        if ($this->isBridgeApiEnabled()) {
+            $user = $this->authenticateViaBridgeApi($identifier, $password);
+            if ($user) {
+                return $user;
+            }
+        }
+
         // 1. Coba Live Bridge SSO ke server resmi kampus (https://bridge.uinssc.ac.id)
         if (!filter_var($identifier, FILTER_VALIDATE_EMAIL)) {
             $sso = app(\App\Services\BridgeSSOService::class);
             $ssoData = $sso->authenticate($identifier, $password);
             if ($ssoData) {
-                $email = !empty($ssoData['email']) ? $ssoData['email'] : "{$identifier}@uinssc.ac.id";
-                $user = User::where('email', $email)->first();
-                if (!$user) {
-                    $mhs = Mahasiswa::where('nim', $identifier)->first();
-                    if ($mhs && $mhs->user) {
-                        $user = $mhs->user;
-                    }
-                }
-                if ($user) {
-                    $user->password = Hash::make($password);
-                    $user->save();
-                    return $user;
-                }
-                return User::create([
-                    'name'     => $ssoData['nama'] ?? $ssoData['name'] ?? "Pengguna {$identifier}",
-                    'email'    => $email,
-                    'role'     => strtolower((string)($ssoData['role'] ?? 'mahasiswa')),
-                    'password' => Hash::make($password),
-                ]);
+                return $this->syncUserToDatabase($ssoData, $password);
             }
 
             // Jika autentikasi server kampus gagal untuk NIM/NIP, tolak langsung
@@ -298,13 +288,7 @@ class BridgeAuthService
         $timeout = (int) config('services.bridge_api.timeout', 8);
 
         if (empty($baseUrl)) {
-            // 3. Fallback ke BridgeSSOService mock profile
-        $ssoMock = app(\App\Services\BridgeSSOService::class)->getMockProfileData($identifier);
-        if ($ssoMock) {
-            return $ssoMock;
-        }
-
-        return null;
+            return null;
         }
 
         $loginUrl = str_ends_with($baseUrl, '/api/v2')
@@ -327,37 +311,19 @@ class BridgeAuthService
 
             if (!$response->successful()) {
                 Log::warning('Bridge API: Autentikasi ditolak dari portal untuk ' . $identifier . ' (Status HTTP ' . $response->status() . '). Mengalihkan ke fallback lokal.');
-                // 3. Fallback ke BridgeSSOService mock profile
-        $ssoMock = app(\App\Services\BridgeSSOService::class)->getMockProfileData($identifier);
-        if ($ssoMock) {
-            return $ssoMock;
-        }
-
-        return null;
+                return null;
             }
 
             $body = $response->json();
             if (!is_array($body)) {
                 Log::warning('Bridge API: Format respons login bukan JSON yang valid.');
-                // 3. Fallback ke BridgeSSOService mock profile
-        $ssoMock = app(\App\Services\BridgeSSOService::class)->getMockProfileData($identifier);
-        if ($ssoMock) {
-            return $ssoMock;
-        }
-
-        return null;
+                return null;
             }
 
             // Validasi status response login jika ada flag 'status'
             if (isset($body['status']) && !in_array($body['status'], ['success', 'true', true, 200], true)) {
                 Log::warning('Bridge API: Status login portal bukan success (' . json_encode($body) . ')');
-                // 3. Fallback ke BridgeSSOService mock profile
-        $ssoMock = app(\App\Services\BridgeSSOService::class)->getMockProfileData($identifier);
-        if ($ssoMock) {
-            return $ssoMock;
-        }
-
-        return null;
+                return null;
             }
 
             // Dapatkan Bearer token yang dikembalikan dari login (Postman: data.token atau token)
@@ -423,8 +389,13 @@ class BridgeAuthService
                 'alamat'         => $merged['alamat'] ?? null,
                 'tempat_lahir'   => $merged['tempat_lahir'] ?? $merged['place_of_birth'] ?? null,
                 'tanggal_lahir'  => $merged['tanggal_lahir'] ?? $merged['date_of_birth'] ?? null,
-                'nama_dosen_pa'  => $merged['nama_dosen_pa'] ?? $merged['dosen_pa'] ?? $merged['nama_pa'] ?? $merged['pembimbing_akademik'] ?? null,
-                'nip_dosen_pa'   => $merged['nip_dosen_pa'] ?? $merged['nip_pa'] ?? null,
+                'nama_dosen_pa'  => \App\Services\DosenService::formatNamaGelar(
+                    $merged['dosen_wali'] ?? $merged['nama_dosen_pa'] ?? $merged['dosen_pa'] ?? $merged['nama_pa'] ?? $merged['pembimbing_akademik'] ?? null,
+                    $merged['dosen_wali_username'] ?? $merged['nip_dosen_pa'] ?? $merged['nip_pa'] ?? null,
+                    $merged['dosen_wali_gelar_depan'] ?? $merged['gelar_depan_pa'] ?? null,
+                    $merged['dosen_wali_gelar_belakang'] ?? $merged['gelar_belakang_pa'] ?? null
+                ),
+                'nip_dosen_pa'   => $merged['dosen_wali_username'] ?? $merged['nip_dosen_pa'] ?? $merged['nip_pa'] ?? null,
                 'jabatan'        => $merged['jabatan'] ?? null,
                 'is_super_admin' => !empty($merged['is_super_admin']) || strtolower($merged['role'] ?? '') === 'superadmin',
             ];
@@ -435,31 +406,13 @@ class BridgeAuthService
 
         } catch (\Illuminate\Http\Client\ConnectionException $e) {
             Log::warning('Bridge API: Server portal offline atau koneksi timeout (' . $e->getMessage() . '). Mengalihkan ke fallback database lokal.');
-            // 3. Fallback ke BridgeSSOService mock profile
-        $ssoMock = app(\App\Services\BridgeSSOService::class)->getMockProfileData($identifier);
-        if ($ssoMock) {
-            return $ssoMock;
-        }
-
-        return null;
+            return null;
         } catch (\Illuminate\Http\Client\RequestException $e) {
             Log::warning('Bridge API: Respons error dari server portal (' . $e->getMessage() . '). Mengalihkan ke fallback database lokal.');
-            // 3. Fallback ke BridgeSSOService mock profile
-        $ssoMock = app(\App\Services\BridgeSSOService::class)->getMockProfileData($identifier);
-        if ($ssoMock) {
-            return $ssoMock;
-        }
-
-        return null;
+            return null;
         } catch (\Throwable $e) {
             Log::warning('Bridge API: Kendala koneksi portal (' . $e->getMessage() . '). Mengalihkan ke fallback database lokal.');
-            // 3. Fallback ke BridgeSSOService mock profile
-        $ssoMock = app(\App\Services\BridgeSSOService::class)->getMockProfileData($identifier);
-        if ($ssoMock) {
-            return $ssoMock;
-        }
-
-        return null;
+            return null;
         }
     }
 
@@ -621,16 +574,26 @@ class BridgeAuthService
                 if (!empty($profile['tanggal_lahir']) && empty($mhs->tanggal_lahir)) {
                     $updateData['tanggal_lahir'] = $profile['tanggal_lahir'];
                 }
-                // Dosen PA: selalu sync dari API karena bisa berubah kapan saja
-                if (!empty($profile['nama_dosen_pa'])) {
-                    $updateData['nama_dosen_pa'] = $profile['nama_dosen_pa'];
+                // Dosen PA: selalu sync dari API/profil dan format gelar secara rapi
+                $rawNamaDosenPa = $profile['nama_dosen_pa'] ?? $profile['dosen_pa'] ?? $profile['dosen_wali'] ?? null;
+                $rawNipDosenPa  = $profile['nip_dosen_pa'] ?? $profile['nip_pa'] ?? $profile['dosen_wali_username'] ?? null;
+                $gDepanPa       = $profile['gelar_depan_pa'] ?? $profile['dosen_wali_gelar_depan'] ?? null;
+                $gBelakangPa    = $profile['gelar_belakang_pa'] ?? $profile['dosen_wali_gelar_belakang'] ?? null;
+
+                if (!empty($rawNamaDosenPa) || !empty($rawNipDosenPa)) {
+                    $updateData['nama_dosen_pa'] = \App\Services\DosenService::formatNamaGelar($rawNamaDosenPa, $rawNipDosenPa, $gDepanPa, $gBelakangPa);
                 }
-                if (!empty($profile['nip_dosen_pa'])) {
-                    $updateData['nip_dosen_pa'] = $profile['nip_dosen_pa'];
+                if (!empty($rawNipDosenPa)) {
+                    $updateData['nip_dosen_pa'] = $rawNipDosenPa;
                 }
 
                 $mhs->update($updateData);
             } else {
+                $rawNamaDosenPa = $profile['nama_dosen_pa'] ?? $profile['dosen_pa'] ?? $profile['dosen_wali'] ?? null;
+                $rawNipDosenPa  = $profile['nip_dosen_pa'] ?? $profile['nip_pa'] ?? $profile['dosen_wali_username'] ?? null;
+                $gDepanPa       = $profile['gelar_depan_pa'] ?? $profile['dosen_wali_gelar_depan'] ?? null;
+                $gBelakangPa    = $profile['gelar_belakang_pa'] ?? $profile['dosen_wali_gelar_belakang'] ?? null;
+
                 Mahasiswa::create([
                     'user_id'       => $user->id,
                     'nim'           => $nim,
@@ -642,10 +605,13 @@ class BridgeAuthService
                     'alamat'        => $profile['alamat'] ?? null,
                     'tempat_lahir'  => $profile['tempat_lahir'] ?? null,
                     'tanggal_lahir' => $profile['tanggal_lahir'] ?? null,
-                    'nama_dosen_pa' => $profile['nama_dosen_pa'] ?? null,
-                    'nip_dosen_pa'  => $profile['nip_dosen_pa'] ?? null,
+                    'nama_dosen_pa' => (!empty($rawNamaDosenPa) || !empty($rawNipDosenPa))
+                        ? \App\Services\DosenService::formatNamaGelar($rawNamaDosenPa, $rawNipDosenPa, $gDepanPa, $gBelakangPa)
+                        : null,
+                    'nip_dosen_pa'  => $rawNipDosenPa,
                 ]);
             }
+            $user->load('mahasiswa');
         }
 
         return $user;

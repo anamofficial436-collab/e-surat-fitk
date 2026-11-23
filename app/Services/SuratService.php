@@ -22,6 +22,22 @@ class SuratService
     }
 
     /**
+     * Format dan rapikan nama Dosen Pembimbing Akademik (PA) beserta gelarnya.
+     */
+    public static function formatDosenPa(?string $nama, ?string $nip = null): string
+    {
+        return \App\Services\DosenService::formatNamaGelar($nama, $nip);
+    }
+
+    /**
+     * Format dan rapikan nama Ketua Jurusan / Ketua Program Studi beserta gelarnya.
+     */
+    public static function formatKaprodi(?string $nama, ?string $nip = null): string
+    {
+        return \App\Services\DosenService::formatNamaGelar($nama, $nip);
+    }
+
+    /**
      * Cek kelengkapan biodata mahasiswa untuk layout yang butuh biodata lengkap
      */
     public static function biodataBelumLengkap($mahasiswa): array
@@ -440,7 +456,7 @@ class SuratService
   <img src="' . $logoUrl . '" alt="Logo UINSSC" style="width:68px; height:auto; margin-bottom:6px; display:block; margin-left:auto; margin-right:auto;">
   <h4 style="font-size:11.5pt; margin:0; font-weight:bold; line-height:1.3;">KEPUTUSAN DEKAN FAKULTAS ILMU TARBIYAH DAN KEGURUAN<br>UNIVERSITAS ISLAM NEGERI SIBER SYEKH NURJATI CIREBON</h4>
   <p style="text-transform:uppercase; margin-top:4px; font-weight:bold;">NOMOR {nomor_surat} TAHUN {tahun}</p>
-  <p style="margin-top:6px; font-weight:bold;">TENTANG<br>CUTI KULIAH MAHASISWA PROGRAM S1<br>FAKULTAS ILMU TARBIYAH DAN KEGURUAN<br>UIN SIBER SYEKH NURJATI CIREBON</p>
+  <p style="margin-top:6px; font-weight:bold;">TENTANG<br>CUTI KULIAH MAHASISWA<br>FAKULTAS ILMU TARBIYAH DAN KEGURUAN<br>UIN SIBER SYEKH NURJATI CIREBON</p>
 </div>
 
 <table style="width:100%; border-collapse:collapse; margin-bottom:6px; font-size:10.5pt;">
@@ -449,7 +465,7 @@ class SuratService
     <td style="width:2%; vertical-align:top;">:</td>
     <td style="vertical-align:top; text-align:justify;">
       <div style="margin-bottom:4px;"><strong>a.</strong> surat Permohonan dari Saudara <strong>{nama}</strong> tanggal {tanggal_surat} tentang Permohonan Cuti Kuliah.;</div>
-      <div><strong>b.</strong> bahwa berdasarkan pertimbangan sebagaimana dimaksud dalam huruf a, dan untuk ketertiban dan kelancaran pelaksanaan perkuliahan, dipandang perlu menetapkan Keputusan Dekan Fakultas Ilmu Tarbiyah dan Keguruan UIN Siber Syekh Nurjati Cirebon tentang Cuti Kuliah Mahasiswa Program S1 atas nama <strong>{nama}</strong> terhitung mulai {tanggal_surat};</div>
+      <div><strong>b.</strong> bahwa berdasarkan pertimbangan sebagaimana dimaksud dalam huruf a, dan untuk ketertiban dan kelancaran pelaksanaan perkuliahan, dipandang perlu menetapkan Keputusan Dekan Fakultas Ilmu Tarbiyah dan Keguruan UIN Siber Syekh Nurjati Cirebon tentang Cuti Kuliah Mahasiswa atas nama <strong>{nama}</strong> terhitung mulai {tanggal_surat};</div>
     </td>
   </tr>
   <tr><td colspan="3" style="height:4px;"></td></tr>
@@ -474,7 +490,7 @@ class SuratService
   <tr>
     <td style="width:16%; vertical-align:top; font-weight:bold;">Menetapkan</td>
     <td style="width:2%; vertical-align:top;">:</td>
-    <td style="vertical-align:top; text-align:justify; font-weight:bold;">KEPUTUSAN DEKAN FAKULTAS ILMU TARBIYAH DAN KEGURUAN UNIVERSITAS ISLAM NEGERI SIBER SYEKH NURJATI CIREBON TENTANG CUTI KULIAH MAHASISWA PROGRAM S1 FAKULTAS ILMU TARBIYAH DAN KEGURUAN UIN SIBER SYEKH NURJATI CIREBON.</td>
+    <td style="vertical-align:top; text-align:justify; font-weight:bold;">KEPUTUSAN DEKAN FAKULTAS ILMU TARBIYAH DAN KEGURUAN UNIVERSITAS ISLAM NEGERI SIBER SYEKH NURJATI CIREBON TENTANG CUTI KULIAH MAHASISWA FAKULTAS ILMU TARBIYAH DAN KEGURUAN UIN SIBER SYEKH NURJATI CIREBON.</td>
   </tr>
   <tr>
     <td style="vertical-align:top; font-weight:bold;">KESATU</td>
@@ -967,7 +983,11 @@ class SuratService
             '{jabatan_pejabat}'     => (isset($data['jabatan_pejabat']) && strcasecmp(trim($data['jabatan_pejabat']), 'Dekan') === 0) ? 'Dekan Fakultas Ilmu Tarbiyah dan Keguruan' : ($data['jabatan_pejabat'] ?? 'Dekan Fakultas Ilmu Tarbiyah dan Keguruan'),
             '{dosen_pa_nama}'       => $data['dosen_pa_nama'] ?? ($data['mahasiswa']->nama_dosen_pa ?? '........................................'),
             '{dosen_pa_nip}'        => $data['dosen_pa_nip'] ?? ($data['mahasiswa']->nip_dosen_pa ?? '........................................'),
-            '{kajur_nama}'          => $data['kajur_nama'] ?? ($data['mahasiswa']->prodi->nama_kaprodi ?? 'Ketua Jurusan / Kaprodi'),
+            '{kajur_nama}'          => !empty($data['kajur_nama'])
+                ? \App\Services\DosenService::formatNamaGelar($data['kajur_nama'], $data['kajur_nip'] ?? null)
+                : (!empty($data['mahasiswa']->prodi->nama_kaprodi)
+                    ? \App\Services\DosenService::formatNamaGelar($data['mahasiswa']->prodi->nama_kaprodi, $data['mahasiswa']->prodi->nip_kaprodi ?? null)
+                    : 'Ketua Jurusan / Kaprodi'),
             '{kajur_nip}'           => $data['kajur_nip'] ?? ($data['mahasiswa']->prodi->nip_kaprodi ?? '........................................'),
             '{qr_code}'             => $data['qr_code'] ?? '',
             '{tabel_mahasiswa}'     => $data['tabel_mahasiswa'] ?? '',

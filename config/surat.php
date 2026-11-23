@@ -23,7 +23,7 @@ return [
             'placeholder' => 'mis. Drs. H. Mahfud, M.Ag',
             'hint' => 'Tulis nama lengkap beserta gelar akademiknya.'
         ],
-        'semester'          => ['label' => 'Semester', 'type' => 'select', 'options' => ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV']],
+        'semester'          => ['label' => 'Semester', 'type' => 'select', 'options' => ['1','2','3','4','5','6','7','8','9','10','11','12','13','14']],
         'semester_jenis'    => ['label' => 'Semester Ganjil / Genap', 'type' => 'select', 'options' => ['Ganjil', 'Genap']],
         'nama_beasiswa'     => ['label' => 'Nama Beasiswa', 'type' => 'text', 'placeholder' => 'mis. Beasiswa Kerja'],
         'tanggal_munaqosah' => ['label' => 'Tanggal Sidang Munaqosah', 'type' => 'date'],
@@ -36,7 +36,7 @@ return [
         'KETERANGAN_LULUS' => 'Surat Keterangan Lulus',
         'IZIN_OBSERVASI' => 'Surat Izin Observasi',
         'SK_PEMBIMBING' => 'SK Penetapan Dosen Pembimbing Skripsi',
-        'SK_CUTI' => 'SK Cuti Kuliah Mahasiswa S1',
+        'SK_CUTI' => 'SK Cuti Kuliah',
         'SK_AKTIF' => 'SK Aktif Kuliah Setelah Cuti',
         'SK_MUTASI' => 'Surat Pengantar Mutasi Kuliah (Keluar)',
     ],
