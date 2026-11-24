@@ -1,5 +1,400 @@
 @extends('layouts.app', ['pageTitle' => 'Ajukan Surat'])
 
+@push('styles')
+<style>
+  /* ════════════════════════════════════════════════════════════
+     LIGHT & DARK MODE COMPREHENSIVE STYLES FOR AJUKAN SURAT
+     ════════════════════════════════════════════════════════════ */
+
+  /* Light mode defaults for custom classes */
+  .docusign-card {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+  }
+  .box-alasan {
+    background: #ffffff;
+    border: 1px solid #bbf7d0;
+  }
+  .box-alasan label {
+    color: #15803d;
+  }
+  .box-alasan textarea {
+    border: 1.5px solid #a7f3d0;
+  }
+  .box-alasan .hint {
+    color: #166534;
+  }
+  .btn-docusign-ext {
+    color: #0f766e;
+    border-color: #99f6e4;
+    background: #ffffff;
+  }
+  .badge-otomatis {
+    background: #e0f2fe;
+    color: #0369a1;
+    border: 1px solid #bae6fd;
+  }
+  .select-semester-jenis {
+    background: #f8fafc;
+  }
+  #groupAnggota {
+    border-top: 1px solid #e2e8f0;
+  }
+  .anggota-ketua-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+  }
+  .badge-ketua-num {
+    background: #0F172A;
+    color: #ffffff;
+  }
+  .anggota-ketua-name {
+    color: #0f172a;
+  }
+  .badge-ketua-label {
+    background: #eff6ff;
+    color: #1e40af;
+    border: 1px solid #dbeafe;
+  }
+  .anggota-no-badge {
+    background: #f1f5f9;
+    color: #475569;
+  }
+  .slot-card-title {
+    color: #0f172a;
+  }
+  .wizard-card-confirm {
+    background: #F8FAFC;
+  }
+  .confirm-summary-box {
+    background: #ffffff;
+    border: 1px solid #E2E8F0;
+  }
+  .confirm-loading-text {
+    color: #64748B;
+  }
+  .pernyataan-label {
+    color: #334155;
+  }
+  .wizard-header-sub {
+    color: #64748B;
+  }
+  .profile-update-link {
+    color: #065f46;
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     DARK MODE OVERRIDES (Desktop & Mobile)
+     ════════════════════════════════════════════════════════════ */
+  html.dark .page-header-title {
+    color: #f8fafc !important;
+  }
+  html.dark .wizard-header-sub,
+  html.dark .text-muted {
+    color: #94a3b8 !important;
+  }
+  html.dark .profile-update-link {
+    color: #34d399 !important;
+  }
+
+  /* Wizard Steps */
+  html.dark .wizard-step:not(:last-child)::after {
+    background: #334155;
+  }
+  html.dark .wizard-step.done:not(:last-child)::after,
+  html.dark .wizard-step.active:not(:last-child)::after {
+    background: #065f46;
+  }
+  html.dark .wizard-step-dot {
+    background: #1e293b;
+    border-color: #334155;
+    color: #94a3b8;
+  }
+  html.dark .wizard-step.active .wizard-step-dot {
+    background: #059669;
+    border-color: #10b981;
+    color: #ffffff;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.25);
+  }
+  html.dark .wizard-step.done .wizard-step-dot {
+    background: #064e3b;
+    border-color: #059669;
+    color: #6ee7b7;
+  }
+  html.dark .wizard-step-label {
+    color: #94a3b8;
+  }
+  html.dark .wizard-step.active .wizard-step-label {
+    color: #34d399;
+  }
+  html.dark .wizard-step.done .wizard-step-label {
+    color: #10b981;
+  }
+
+  /* Wizard Cards (Step 1, 2, 3, 4) */
+  html.dark .wizard-card,
+  html.dark .wizard-card-confirm {
+    background: #0f172a !important;
+    border-color: #1e293b !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  }
+  html.dark .wizard-card-header {
+    border-bottom-color: #1e293b;
+  }
+  html.dark .wizard-card-icon {
+    background: rgba(6, 95, 70, 0.3) !important;
+    color: #34d399 !important;
+  }
+  html.dark .wizard-card-title {
+    color: #f8fafc;
+  }
+  html.dark .wizard-btn-bar {
+    border-top-color: #1e293b;
+  }
+
+  /* Form Labels & Hints */
+  html.dark .field label {
+    color: #f1f5f9;
+  }
+  html.dark .field .hint {
+    color: #94a3b8;
+  }
+
+  /* Form Controls (Inputs, Selects, Textareas) */
+  html.dark input[type=text],
+  html.dark input[type=email],
+  html.dark input[type=password],
+  html.dark input[type=date],
+  html.dark input[type=file],
+  html.dark input[type=number],
+  html.dark select,
+  html.dark textarea {
+    background: #1e293b !important;
+    color: #f8fafc !important;
+    border-color: #334155 !important;
+  }
+
+  html.dark input[type=text]::placeholder,
+  html.dark input[type=date]::placeholder,
+  html.dark textarea::placeholder {
+    color: #64748b !important;
+  }
+
+  html.dark input:focus,
+  html.dark select:focus,
+  html.dark textarea:focus {
+    border-color: #10b981 !important;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2) !important;
+  }
+
+  /* Disabled Inputs (Step 1 Mahasiswa data & Step 2 auto fields) */
+  html.dark input:disabled,
+  html.dark input[readonly],
+  html.dark select:disabled,
+  html.dark textarea:disabled,
+  html.dark .select-semester-jenis {
+    background: #090d16 !important;
+    border-color: #1e293b !important;
+    color: #94a3b8 !important;
+    opacity: 0.9;
+  }
+
+  /* Select Options (Ensures dropdown options render dark in browser/OS) */
+  html.dark select option {
+    background-color: #1e293b !important;
+    color: #f8fafc !important;
+  }
+  html.dark select option:checked {
+    background-color: #065f46 !important;
+    color: #ffffff !important;
+  }
+
+  /* Banners */
+  html.dark .banner-error {
+    background: rgba(220, 38, 38, 0.15) !important;
+    color: #fca5a5 !important;
+    border-color: rgba(239, 68, 68, 0.3) !important;
+  }
+  html.dark .banner-warning {
+    background: rgba(217, 119, 6, 0.15) !important;
+    color: #fcd34d !important;
+    border-color: rgba(245, 158, 11, 0.3) !important;
+  }
+  html.dark .banner-warning a {
+    color: #34d399 !important;
+  }
+
+  /* Step 2 DocuSign Card */
+  html.dark .docusign-card {
+    background: rgba(6, 78, 59, 0.25) !important;
+    border-color: rgba(5, 150, 105, 0.4) !important;
+  }
+  html.dark .box-alasan {
+    background: #1e293b !important;
+    border-color: rgba(5, 150, 105, 0.35) !important;
+  }
+  html.dark .box-alasan label {
+    color: #34d399 !important;
+  }
+  html.dark .box-alasan textarea {
+    background: #0f172a !important;
+    color: #f8fafc !important;
+    border-color: #059669 !important;
+  }
+  html.dark .box-alasan .hint {
+    color: #6ee7b7 !important;
+  }
+  html.dark .btn-docusign-ext {
+    color: #2dd4bf !important;
+    border-color: #0d9488 !important;
+    background: #1e293b !important;
+  }
+  html.dark .btn-docusign-ext:hover {
+    background: #134e4a !important;
+    border-color: #14b8a6 !important;
+  }
+
+  /* Dynamic Fields */
+  html.dark .badge-otomatis {
+    background: #0c4a6e !important;
+    color: #7dd3fc !important;
+    border-color: #0369a1 !important;
+  }
+
+  /* Step 2: Anggota Kelompok */
+  html.dark #groupAnggota {
+    border-top-color: #1e293b !important;
+  }
+  html.dark #groupAnggota > label {
+    color: #f8fafc !important;
+  }
+  html.dark .anggota-ketua-box {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+  }
+  html.dark .badge-ketua-num {
+    background: #334155 !important;
+    color: #f8fafc !important;
+  }
+  html.dark .anggota-ketua-name {
+    color: #f8fafc !important;
+  }
+  html.dark .badge-ketua-label {
+    background: #1e3a8a !important;
+    color: #93c5fd !important;
+    border-color: #1d4ed8 !important;
+  }
+  html.dark .anggota-no-badge {
+    background: #334155 !important;
+    color: #cbd5e1 !important;
+  }
+
+  /* Step 3: Slot Cards & Zone */
+  html.dark .slot-card {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+  }
+  html.dark .slot-card.slot-ok {
+    background: rgba(6, 78, 59, 0.25) !important;
+    border-color: #059669 !important;
+  }
+  html.dark .slot-card.slot-error {
+    background: rgba(127, 29, 29, 0.25) !important;
+    border-color: #dc2626 !important;
+  }
+  html.dark .slot-card-title {
+    color: #f8fafc !important;
+  }
+  html.dark .slot-zone {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+  }
+  html.dark .slot-zone.dragover {
+    background: #1e293b !important;
+    border-color: #10b981 !important;
+  }
+  html.dark .slot-zone p.text-muted {
+    color: #94a3b8 !important;
+  }
+  html.dark .badge-revisi {
+    background: rgba(220, 38, 38, 0.2) !important;
+    color: #fca5a5 !important;
+    border-color: rgba(239, 68, 68, 0.4) !important;
+  }
+  html.dark .badge-diajukan {
+    background: rgba(30, 58, 138, 0.3) !important;
+    color: #93c5fd !important;
+    border-color: rgba(59, 130, 246, 0.4) !important;
+  }
+
+  /* Generic Upload Box */
+  html.dark .upload-box {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+  }
+  html.dark .upload-box:hover,
+  html.dark .upload-box.dragover {
+    background: #1e293b !important;
+    border-color: #10b981 !important;
+  }
+  html.dark .upload-box .hint {
+    color: #94a3b8 !important;
+  }
+  html.dark .upload-file-item {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+  }
+  html.dark .upload-file-item .file-icon {
+    background: #064e3b !important;
+    color: #6ee7b7 !important;
+  }
+  html.dark .upload-filename {
+    color: #f8fafc !important;
+  }
+  html.dark .upload-filesize {
+    color: #94a3b8 !important;
+  }
+
+  /* Step 4: Konfirmasi */
+  html.dark .confirm-summary-box {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+  }
+  html.dark .confirm-loading-text {
+    color: #94a3b8 !important;
+  }
+  html.dark .confirm-summary-box dl.data-list dt {
+    color: #94a3b8 !important;
+  }
+  html.dark .confirm-summary-box dl.data-list dd {
+    color: #f8fafc !important;
+  }
+  html.dark .confirm-summary-box ul {
+    color: #cbd5e1 !important;
+  }
+  html.dark .confirm-summary-box ul strong {
+    color: #34d399 !important;
+  }
+  html.dark .pernyataan-label {
+    color: #e2e8f0 !important;
+  }
+
+  /* Buttons */
+  html.dark .btn-outline {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+  }
+  html.dark .btn-outline:hover {
+    background: #334155 !important;
+    border-color: #475569 !important;
+    color: #ffffff !important;
+  }
+</style>
+@endpush
+
 @section('content')
 @php
   $fieldTambahanDef = config('surat.field_tambahan', []);
@@ -11,7 +406,7 @@
   {{-- Header Halaman --}}
   <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:24px;">
     <div>
-      <h1 style="font-size:22px; margin:0 0 4px; display:flex; align-items:center; gap:8px; color:#0F172A;">
+      <h1 class="page-header-title text-slate-900 dark:text-slate-100" style="font-size:22px; margin:0 0 4px; display:flex; align-items:center; gap:8px;">
         <x-icon name="pencil" :size="20" style="color:#065F46;" /> Ajukan Surat
       </h1>
       <p class="text-muted" style="margin:0; font-size:13px;">Ikuti 4 langkah berikut untuk mengirim permohonan surat secara digital.</p>
@@ -59,9 +454,9 @@
           <div class="wizard-card-icon"><x-icon name="user" :size="18" /></div>
           <div>
             <div class="wizard-card-title">Data Mahasiswa</div>
-            <p style="margin:0; font-size:12px; color:#64748B;">Diambil otomatis dari profil Anda — pastikan sudah benar.</p>
+            <p class="wizard-header-sub" style="margin:0; font-size:12px;">Diambil otomatis dari profil Anda — pastikan sudah benar.</p>
           </div>
-          <a href="{{ route('mahasiswa.profil') }}" style="margin-left:auto; font-size:12px; color:#065f46; font-weight:600; text-decoration:underline; white-space:nowrap;">
+          <a href="{{ route('mahasiswa.profil') }}" class="profile-update-link" style="margin-left:auto; font-size:12px; font-weight:600; text-decoration:underline; white-space:nowrap;">
             Perbarui Profil
           </a>
         </div>
@@ -99,7 +494,7 @@
           <div class="wizard-card-icon"><x-icon name="file-text" :size="18" /></div>
           <div>
             <div class="wizard-card-title">Data Surat</div>
-            <p style="margin:0; font-size:12px; color:#64748B;">Pilih jenis surat dan isi detail keperluan.</p>
+            <p class="wizard-header-sub" style="margin:0; font-size:12px;">Pilih jenis surat dan isi detail keperluan.</p>
           </div>
         </div>
 
@@ -136,16 +531,16 @@
         </div>
 
         {{-- Card Integrasi DocuSign & 3 Draf Prasyarat SK --}}
-        <div id="docusignCard" style="display:none; background:#f0fdf4; border:1px solid #bbf7d0; margin-top:16px; padding:18px; border-radius:12px;">
+        <div id="docusignCard" class="docusign-card" style="display:none; margin-top:16px; padding:18px; border-radius:12px;">
           {{-- Kolom Input Alasan Wajib (Khusus Cuti) --}}
-          <div id="boxAlasanPersetujuan" class="field" style="margin-bottom:14px; background:#ffffff; border:1px solid #bbf7d0; padding:12px 14px; border-radius:10px;">
-            <label for="alasan_persetujuan" style="font-weight:700; color:#15803d; font-size:13px; display:block; margin-bottom:6px;">
+          <div id="boxAlasanPersetujuan" class="field box-alasan" style="margin-bottom:14px; padding:12px 14px; border-radius:10px;">
+            <label for="alasan_persetujuan" style="font-weight:700; font-size:13px; display:block; margin-bottom:6px;">
               Alasan Pengajuan <span style="color:#DC2626;">* (Wajib Diisi)</span>
             </label>
             <textarea name="alasan" id="alasan_persetujuan" rows="3"
                       placeholder="Tuliskan alasan pengajuan secara jelas (misal: kondisi kesehatan / kendala ekonomi / urusan keluarga / keperluan studi)..."
-                      style="width:100%; font-size:13px; line-height:1.5; padding:8px 10px; border:1.5px solid #a7f3d0; border-radius:8px;"></textarea>
-            <span class="hint" style="color:#166534; font-size:11.5px; margin-top:4px; display:block;">
+                      style="width:100%; font-size:13px; line-height:1.5; padding:8px 10px; border-radius:8px;"></textarea>
+            <span class="hint" style="font-size:11.5px; margin-top:4px; display:block;">
               Keterangan alasan ini wajib diisi untuk permohonan Cuti Akademik, serta otomatis terekam ke dalam draf prasyarat SK yang Anda unduh.
             </span>
           </div>
@@ -155,7 +550,7 @@
                style="background:#16a34a; border-color:#16a34a; display:inline-flex; align-items:center; gap:6px; opacity:0.5; pointer-events:none; transition:all 0.2s;">
               <x-icon name="download" :size="14" /> Unduh Draf Prasyarat SK (PDF)
             </a>
-            <a href="https://ssc.uinssc.ac.id" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline" style="color:#0f766e; border-color:#99f6e4; background:#fff; display:inline-flex; align-items:center; gap:6px;">
+            <a href="https://ssc.uinssc.ac.id" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline btn-docusign-ext" style="display:inline-flex; align-items:center; gap:6px;">
               <x-icon name="external-link" :size="14" /> Buka DocuSign UIN SSC
             </a>
           </div>
@@ -171,7 +566,7 @@
         <div class="field" id="fieldGroup-tujuan_surat" style="margin-top:14px; display:none;">
           <label for="tujuan_surat" id="labelTujuan">Tujuan Surat</label>
           <input type="text" name="tujuan_surat" id="tujuan_surat" placeholder="mis. Kepala SDN 1 Cirebon" disabled>
-          <span class="hint" id="hintTujuan" style="font-size:11.5px; color:#64748b; margin-top:4px; display:block;"></span>
+          <span class="hint" id="hintTujuan" style="font-size:11.5px; margin-top:4px; display:block;"></span>
         </div>
 
         {{-- Keperluan --}}
@@ -188,14 +583,14 @@
               <label for="{{ $key }}">
                 {{ $def['label'] }}
                 @if ($key === 'semester_jenis')
-                  <span class="badge" style="background:#e0f2fe; color:#0369a1; border:1px solid #bae6fd; font-size:10.5px; font-weight:600; margin-left:4px;">Otomatis</span>
+                  <span class="badge badge-otomatis" style="font-size:10.5px; font-weight:600; margin-left:4px;">Otomatis</span>
                 @elseif (!empty($def['optional']))
                   <span class="text-muted" style="font-weight:400;">(opsional)</span>
                 @endif
               </label>
               @if ($def['type'] === 'select')
                 <select name="{{ $key }}" id="{{ $key }}" disabled
-                  @if ($key === 'semester_jenis') style="background:#f8fafc; cursor:not-allowed;" title="Otomatis diisi berdasarkan semester yang dipilih" @endif>
+                  @if ($key === 'semester_jenis') class="select-semester-jenis" style="cursor:not-allowed;" title="Otomatis diisi berdasarkan semester yang dipilih" @endif>
                   <option value="">Pilih {{ $def['label'] }}</option>
                   @foreach ($def['options'] as $opt)
                     <option value="{{ $opt }}">{{ $opt }}</option>
@@ -207,7 +602,7 @@
                 <input type="{{ $def['type'] }}" name="{{ $key }}" id="{{ $key }}" disabled placeholder="{{ $def['placeholder'] ?? '' }}">
               @endif
               @if ($key === 'semester_jenis')
-                <span class="hint" style="font-size:11.5px; color:#64748b; margin-top:4px; display:block;">Otomatis terisi menyesuaikan dengan pilihan Semester (Ganjil untuk semester 1, 3, 5, ... / Genap untuk semester 2, 4, 6, ...).</span>
+                <span class="hint" style="font-size:11.5px; margin-top:4px; display:block;">Otomatis terisi menyesuaikan dengan pilihan Semester (Ganjil untuk semester 1, 3, 5, ... / Genap untuk semester 2, 4, 6, ...).</span>
               @elseif (!empty($def['hint']))
                 <span class="hint">{{ $def['hint'] }}</span>
               @endif
@@ -216,16 +611,16 @@
         </div>
 
         {{-- Anggota Kelompok --}}
-        <div id="groupAnggota" style="display:none; margin-top:16px; padding-top:16px; border-top:1px solid #e2e8f0;">
+        <div id="groupAnggota" style="display:none; margin-top:16px; padding-top:16px;">
           <label style="font-size:14px; font-weight:700; display:block; margin-bottom:6px;">Daftar Anggota Kelompok</label>
           <p class="text-muted" style="font-size:12.5px; margin:0 0 10px;">Pemohon utama otomatis tercantum sebagai ketua kelompok. Masukkan nama dan NIM anggota lainnya:</p>
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px 14px; margin-bottom:10px;">
+          <div class="anggota-ketua-box" style="display:flex; align-items:center; justify-content:space-between; gap:12px; border-radius:8px; padding:10px 14px; margin-bottom:10px;">
             <div style="display:flex; align-items:center; gap:10px;">
-              <span class="badge" style="background:#0F172A; color:#fff; font-size:11px; font-weight:700;">No. 1</span>
-              <span style="font-weight:600; font-size:13.5px; color:#0f172a;">{{ $mahasiswa->nama }}</span>
+              <span class="badge badge-ketua-num" style="font-size:11px; font-weight:700;">No. 1</span>
+              <span class="anggota-ketua-name" style="font-weight:600; font-size:13.5px;">{{ $mahasiswa->nama }}</span>
               <span class="text-muted" style="font-size:12.5px;">(NIM: {{ $mahasiswa->nim }})</span>
             </div>
-            <span class="badge" style="background:#eff6ff; color:#1e40af; border:1px solid #dbeafe; font-size:11px;">Ketua Pemohon</span>
+            <span class="badge badge-ketua-label" style="font-size:11px;">Ketua Pemohon</span>
           </div>
           <div id="anggotaRows"></div>
           <button type="button" class="btn btn-outline btn-sm" id="btnTambahAnggota" style="margin-top:8px;">
@@ -259,7 +654,7 @@
           <div class="wizard-card-icon"><x-icon name="upload" :size="18" /></div>
           <div>
             <div class="wizard-card-title">Upload Berkas Persyaratan</div>
-            <p style="margin:0; font-size:12px; color:#64748B;" id="instruksiBerkas">
+            <p class="wizard-header-sub" style="margin:0; font-size:12px;" id="instruksiBerkas">
               Unggah berkas dokumen persyaratan sesuai jenis surat (format PDF, JPG, atau PNG, maks. 5MB).
             </p>
           </div>
@@ -294,23 +689,23 @@
          STEP 4 — KONFIRMASI & SUBMIT
     ══════════════════════════════════════════════════════ --}}
     <div class="wizard-panel" id="wPanel-4">
-      <div class="wizard-card" style="background:#F8FAFC;">
+      <div class="wizard-card wizard-card-confirm">
         <div class="wizard-card-header">
-          <div class="wizard-card-icon" style="background:#D1FAE5; color:#065F46;"><x-icon name="check-circle" :size="18" /></div>
+          <div class="wizard-card-icon"><x-icon name="check-circle" :size="18" /></div>
           <div>
             <div class="wizard-card-title">Konfirmasi Pengajuan</div>
-            <p style="margin:0; font-size:12px; color:#64748B;">Periksa kembali dan centang pernyataan kebenaran data.</p>
+            <p class="wizard-header-sub" style="margin:0; font-size:12px;">Periksa kembali dan centang pernyataan kebenaran data.</p>
           </div>
         </div>
 
         {{-- Ringkasan --}}
-        <div id="confirmSummary" style="background:#fff; border:1px solid #E2E8F0; border-radius:10px; padding:16px; margin-bottom:16px;">
-          <p style="margin:0; font-size:13px; color:#64748B;">Memuat ringkasan pengajuan...</p>
+        <div id="confirmSummary" class="confirm-summary-box" style="border-radius:10px; padding:16px; margin-bottom:16px;">
+          <p class="confirm-loading-text" style="margin:0; font-size:13px;">Memuat ringkasan pengajuan...</p>
         </div>
 
         <div style="display:flex; align-items:flex-start; gap:10px; margin-bottom:16px;">
           <input type="checkbox" id="checkPernyataan" style="width:18px; height:18px; margin-top:2px; accent-color:#065F46; flex-shrink:0;" required>
-          <label for="checkPernyataan" style="font-size:13px; color:#334155; line-height:1.55; cursor:pointer;">
+          <label for="checkPernyataan" class="pernyataan-label" style="font-size:13px; line-height:1.55; cursor:pointer;">
             Saya menyatakan dengan sesungguhnya bahwa seluruh informasi dan berkas dokumen yang saya lampirkan adalah <strong>benar, sah, dan dapat dipertanggungjawabkan</strong> sesuai ketentuan akademik UIN Siber Cirebon.
           </label>
         </div>
@@ -822,9 +1217,9 @@ function renumberAnggota() {
 
 function tambahAnggota() {
   const idx = $('anggotaRows').children.length + 2;
-  const baris = el('div', { class: 'grid-2', style: 'margin-bottom:8px; align-items:center;' }, [
+  const baris = el('div', { class: 'grid-2 anggota-row', style: 'margin-bottom:8px; align-items:center;' }, [
     el('div', { style: 'display:flex; align-items:center; gap:8px;' }, [
-      el('span', { class: 'badge no-badge', style: 'background:#f1f5f9; color:#475569; font-size:11px; padding:3px 8px; font-weight:600; flex-shrink:0;', text: 'No. ' + idx }),
+      el('span', { class: 'badge no-badge anggota-no-badge', style: 'font-size:11px; padding:3px 8px; font-weight:600; flex-shrink:0;', text: 'No. ' + idx }),
       el('input', { type: 'text', name: 'anggota_nama[]', placeholder: 'Nama anggota ' + idx, style: 'flex:1;' }),
     ]),
     el('div', { style: 'display:flex; gap:6px;' }, [
@@ -888,7 +1283,7 @@ function rebuildSlots() {
 
     const kartu = el('div', { class: 'slot-card', 'data-id': String(p.id), 'data-wajib': p.wajib ? '1' : '0', 'data-nama': p.nama }, [
       el('div', { style: 'display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px;' }, [
-        el('span', { text: p.nama, style: 'font-weight:600; font-size:13.5px; color:#0f172a;' }), badge,
+        el('span', { class: 'slot-card-title', text: p.nama, style: 'font-weight:600; font-size:13.5px;' }), badge,
       ]),
       el('div', { class: 'slot-zone' }, [
         el('div', { style: 'min-width:0; flex:1;' }, [info]),
@@ -942,8 +1337,8 @@ function renderGenericList() {
     const item = el('div', { class: 'upload-file-item' }, [
       el('div', { class: 'file-icon' }, [el('span', { text: f.name.split('.').pop().toUpperCase(), style: 'font-size:10px; font-weight:700;' })]),
       el('div', { style: 'flex:1; min-width:0;' }, [
-        el('p', { style: 'margin:0; font-weight:600; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;', text: f.name }),
-        el('p', { style: 'margin:0; font-size:12px; color:#64748b;', text: formatSize(f.size) }),
+        el('p', { class: 'upload-filename', style: 'margin:0; font-weight:600; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;', text: f.name }),
+        el('p', { class: 'upload-filesize text-muted', style: 'margin:0; font-size:12px;', text: formatSize(f.size) }),
       ]),
       Object.assign(el('button', { type: 'button', class: 'btn btn-outline btn-sm', text: 'Hapus' }), {
         onclick: () => {

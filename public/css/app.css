@@ -1080,3 +1080,333 @@ textarea.uc, input.uc { text-transform: uppercase; }
     padding: 12px !important;
   }
 }
+
+/* ============================================================
+   WIZARD & FORM AJUKAN SURAT DARK MODE (Steps 1, 2, 3, 4)
+   Responsive Desktop & Mobile
+   ============================================================ */
+
+/* Page Header */
+html.dark .page-header-title {
+  color: #f8fafc !important;
+}
+html.dark .text-muted {
+  color: #94a3b8 !important;
+}
+
+/* Wizard Steps Navigation */
+html.dark .wizard-step:not(:last-child)::after {
+  background: #334155;
+}
+html.dark .wizard-step.done:not(:last-child)::after,
+html.dark .wizard-step.active:not(:last-child)::after {
+  background: #065f46;
+}
+html.dark .wizard-step-dot {
+  background: #1e293b;
+  border-color: #334155;
+  color: #94a3b8;
+}
+html.dark .wizard-step.active .wizard-step-dot {
+  background: #059669;
+  border-color: #10b981;
+  color: #ffffff;
+  box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.2);
+}
+html.dark .wizard-step.done .wizard-step-dot {
+  background: #064e3b;
+  border-color: #059669;
+  color: #6ee7b7;
+}
+html.dark .wizard-step-label {
+  color: #94a3b8;
+}
+html.dark .wizard-step.active .wizard-step-label {
+  color: #34d399;
+}
+html.dark .wizard-step.done .wizard-step-label {
+  color: #10b981;
+}
+
+/* Wizard Card (All Panels: Step 1, 2, 3, 4) */
+html.dark .wizard-card {
+  background: #0f172a !important;
+  border-color: #1e293b !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+}
+html.dark .wizard-card-header {
+  border-bottom-color: #1e293b;
+}
+html.dark .wizard-card-icon {
+  background: rgba(6, 95, 70, 0.3) !important;
+  color: #34d399 !important;
+}
+html.dark .wizard-card-title {
+  color: #f8fafc;
+}
+html.dark .wizard-header-sub {
+  color: #94a3b8 !important;
+}
+html.dark .profile-update-link {
+  color: #34d399 !important;
+}
+html.dark .wizard-btn-bar {
+  border-top-color: #1e293b;
+}
+
+/* Form Fields & Labels */
+html.dark .field label {
+  color: #f1f5f9;
+}
+html.dark .field .hint {
+  color: #94a3b8;
+}
+
+/* Inputs, Selects, Textareas (General) */
+html.dark input[type=text],
+html.dark input[type=email],
+html.dark input[type=password],
+html.dark input[type=date],
+html.dark input[type=file],
+html.dark input[type=number],
+html.dark select,
+html.dark textarea {
+  background: #1e293b !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
+}
+
+html.dark input[type=text]::placeholder,
+html.dark input[type=date]::placeholder,
+html.dark textarea::placeholder {
+  color: #64748b !important;
+}
+
+html.dark input:focus,
+html.dark select:focus,
+html.dark textarea:focus {
+  border-color: #10b981 !important;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2) !important;
+  outline: none;
+}
+
+/* Disabled Form Controls (Step 1 Mahasiswa data & Step 2 auto fields) */
+html.dark input:disabled,
+html.dark input[readonly],
+html.dark select:disabled,
+html.dark textarea:disabled {
+  background: #090d16 !important;
+  border-color: #1e293b !important;
+  color: #94a3b8 !important;
+  opacity: 0.9;
+  cursor: not-allowed;
+}
+
+/* Select & Dropdown Options (Crucial for dark mode option list!) */
+html.dark select option {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+}
+html.dark select option:checked {
+  background-color: #065f46 !important;
+  color: #ffffff !important;
+}
+html.dark select option:hover {
+  background-color: #334155 !important;
+}
+
+/* Banners (Errors & Warnings) */
+html.dark .banner-error {
+  background: rgba(220, 38, 38, 0.15) !important;
+  color: #fca5a5 !important;
+  border-color: rgba(239, 68, 68, 0.3) !important;
+}
+html.dark .banner-warning {
+  background: rgba(217, 119, 6, 0.15) !important;
+  color: #fcd34d !important;
+  border-color: rgba(245, 158, 11, 0.3) !important;
+}
+html.dark .banner-warning a {
+  color: #34d399 !important;
+}
+
+/* Step 2: DocuSign Card & Prasyarat SK */
+html.dark #docusignCard {
+  background: rgba(6, 78, 59, 0.25) !important;
+  border-color: rgba(5, 150, 105, 0.4) !important;
+}
+html.dark #boxAlasanPersetujuan {
+  background: #1e293b !important;
+  border-color: rgba(5, 150, 105, 0.35) !important;
+}
+html.dark #boxAlasanPersetujuan label {
+  color: #34d399 !important;
+}
+html.dark #boxAlasanPersetujuan textarea {
+  background: #0f172a !important;
+  color: #f8fafc !important;
+  border-color: #059669 !important;
+}
+html.dark #boxAlasanPersetujuan .hint {
+  color: #6ee7b7 !important;
+}
+html.dark .btn-docusign-ext {
+  color: #2dd4bf !important;
+  border-color: #0d9488 !important;
+  background: #1e293b !important;
+}
+html.dark .btn-docusign-ext:hover {
+  background: #134e4a !important;
+  border-color: #14b8a6 !important;
+}
+
+/* Dynamic field Otomatis badge */
+html.dark .badge-otomatis {
+  background: #0c4a6e !important;
+  color: #7dd3fc !important;
+  border-color: #0369a1 !important;
+}
+
+/* Group Anggota Kelompok */
+html.dark #groupAnggota {
+  border-top-color: #1e293b !important;
+}
+html.dark #groupAnggota > label {
+  color: #f8fafc !important;
+}
+html.dark .anggota-ketua-box {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+}
+html.dark .anggota-ketua-name {
+  color: #f8fafc !important;
+}
+html.dark .badge-ketua-num {
+  background: #334155 !important;
+  color: #f8fafc !important;
+}
+html.dark .badge-ketua-label {
+  background: #1e3a8a !important;
+  color: #93c5fd !important;
+  border-color: #1d4ed8 !important;
+}
+html.dark .anggota-no-badge {
+  background: #334155 !important;
+  color: #cbd5e1 !important;
+}
+
+/* Step 3: Upload Berkas Slots & Zone */
+html.dark .slot-card {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+}
+html.dark .slot-card.slot-ok {
+  background: rgba(6, 78, 59, 0.25) !important;
+  border-color: #059669 !important;
+}
+html.dark .slot-card.slot-error {
+  background: rgba(127, 29, 29, 0.25) !important;
+  border-color: #dc2626 !important;
+}
+html.dark .slot-card-title {
+  color: #f8fafc !important;
+}
+html.dark .slot-zone {
+  background: #0f172a !important;
+  border-color: #334155 !important;
+}
+html.dark .slot-zone.dragover {
+  background: #1e293b !important;
+  border-color: #10b981 !important;
+}
+html.dark .slot-zone p.text-muted {
+  color: #94a3b8 !important;
+}
+html.dark .badge-revisi {
+  background: rgba(220, 38, 38, 0.2) !important;
+  color: #fca5a5 !important;
+  border-color: rgba(239, 68, 68, 0.4) !important;
+}
+html.dark .badge-diajukan {
+  background: rgba(30, 58, 138, 0.3) !important;
+  color: #93c5fd !important;
+  border-color: rgba(59, 130, 246, 0.4) !important;
+}
+
+/* Generic Upload Box & File Items */
+html.dark .upload-box {
+  background: #0f172a !important;
+  border-color: #334155 !important;
+  color: #f8fafc !important;
+}
+html.dark .upload-box:hover,
+html.dark .upload-box.dragover {
+  background: #1e293b !important;
+  border-color: #10b981 !important;
+}
+html.dark .upload-box .hint {
+  color: #94a3b8 !important;
+}
+html.dark .upload-file-item {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #f8fafc !important;
+}
+html.dark .upload-file-item .file-icon {
+  background: #064e3b !important;
+  color: #6ee7b7 !important;
+}
+html.dark .upload-file-item p,
+html.dark .upload-filename {
+  color: #f8fafc !important;
+}
+html.dark .upload-file-item p + p,
+html.dark .upload-filesize {
+  color: #94a3b8 !important;
+}
+
+/* Step 4: Konfirmasi */
+html.dark #wPanel-4 .wizard-card {
+  background: #0f172a !important;
+  border-color: #1e293b !important;
+}
+html.dark #wPanel-4 .wizard-card-icon {
+  background: rgba(6, 95, 70, 0.3) !important;
+  color: #34d399 !important;
+}
+html.dark #confirmSummary,
+html.dark .confirm-summary-box {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+}
+html.dark #confirmSummary p,
+html.dark .confirm-loading-text {
+  color: #94a3b8 !important;
+}
+html.dark #confirmSummary dl.data-list dt {
+  color: #94a3b8 !important;
+}
+html.dark #confirmSummary dl.data-list dd {
+  color: #f8fafc !important;
+}
+html.dark #confirmSummary ul {
+  color: #cbd5e1 !important;
+}
+html.dark #confirmSummary ul strong {
+  color: #34d399 !important;
+}
+html.dark .pernyataan-label {
+  color: #e2e8f0 !important;
+}
+
+/* Buttons in Dark Mode */
+html.dark .btn-outline {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #e2e8f0 !important;
+}
+html.dark .btn-outline:hover {
+  background: #334155 !important;
+  border-color: #475569 !important;
+  color: #ffffff !important;
+}
