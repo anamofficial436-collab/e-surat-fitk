@@ -1,0 +1,61 @@
+services:
+  # 1. Aplikasi PHP-FPM Laravel 13
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: esurat_app
+    restart: unless-stopped
+    working_dir: /var/www/html
+    volumes:
+      - .:/var/www/html
+      - ./docker/php.ini:/usr/local/etc/php/conf.d/custom.ini
+    environment:
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: esurat_laravel13
+      DB_USERNAME: esurat_user
+      DB_PASSWORD: esurat_password
+    depends_on:
+      - db
+    networks:
+      - esurat_network
+
+  # 2. Web Server Nginx (Mapping Port 8096:80)
+  web:
+    image: nginx:alpine
+    container_name: esurat_web
+    restart: unless-stopped
+    ports:
+      - "8096:80"
+    volumes:
+      - .:/var/www/html:ro
+      - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app
+    networks:
+      - esurat_network
+
+  # 3. Database MariaDB 11
+  db:
+    image: mariadb:11
+    container_name: esurat_db
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: root_secret_password
+      MARIADB_DATABASE: esurat_laravel13
+      MARIADB_USER: esurat_user
+      MARIADB_PASSWORD: esurat_password
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    networks:
+      - esurat_network
+
+volumes:
+  mariadb_data:
+    driver: local
+
+networks:
+  esurat_network:
+    driver: bridge
